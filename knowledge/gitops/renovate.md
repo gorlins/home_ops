@@ -4,6 +4,7 @@ title: Renovate
 description: Automated updates for images, charts, Talos, Terraform providers and VM images, and the auto-merge policy.
 tags: [maintenance, renovate]
 generated: { by: "process:claude-code", at: "2026-11-30T01:45:00Z" }
+verified: { by: "human:gorlins", at: "2026-11-30T03:27:46Z" }
 sources:
   - id: renovate-config
     resource: ../../.renovaterc.json5

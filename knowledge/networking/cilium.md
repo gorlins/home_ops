@@ -4,6 +4,7 @@ title: Cilium
 description: Cilium as the CNI in both clusters, replacing kube-proxy, with L2-announced LoadBalancer IPs.
 tags: [network, cni, cilium]
 generated: { by: "process:claude-code", at: "2026-11-30T03:30:00Z" }
+verified: { by: "human:gorlins", at: "2026-11-30T03:31:21Z" }
 sources:
   - id: talos-cilium-patch
     resource: ../../talos/patches/global/cilium.yaml

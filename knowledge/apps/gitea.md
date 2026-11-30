@@ -4,6 +4,7 @@ title: Gitea
 description: Self-hosted git for private repos with sensitive content, plus an Actions runner that uses a privileged Docker-in-Docker sidecar.
 tags: [ci, gitea, security]
 generated: { by: "process:claude-code", at: "2026-11-30T03:42:24Z" }
+verified: { by: "human:gorlins", at: "2026-11-30T03:42:24Z" }
 sources:
   - id: gitea
     resource: ../../kubernetes/apps/gitea

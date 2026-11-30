@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-11-30
+* **Verification**: Verified by the owner through file-level PR comments: `apps/gitea`, `clusters/talos-cluster`, `hardware/nodes`, `hardware/proxmox`, `gitops/flux`, `gitops/renovate`, `gitops/secrets`, `hardware/external-services`, `networking/cilium`, `networking/ingress-and-dns`, `observability/monitoring`, `security/identity`, `storage/postgres`, `storage/storage-classes`. The four relabelled concepts are verified at the relabel time, per the owner's instruction.
 * **Update**: Relabelled the remaining inferred decisions in `apps/gitea`, `clusters/talos-cluster`, `hardware/nodes` and `hardware/proxmox` as confirmed, per the owner. A file-level `confirmed` PR comment now counts as verification (see Conventions).
 * **Verification**: `apps/compose-stacks` verified by the owner (PR review comment, 2026-11-30T03:22:35Z).
 * **Update**: Agents can now add `verified` for concepts the owner explicitly names as verified (see Conventions), including through a PR review comment that just says `verified` on the file.

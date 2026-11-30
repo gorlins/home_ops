@@ -4,6 +4,7 @@ title: Identity and SSO
 description: Authentik as the identity provider for the Talos cluster's apps, Dex being trialled, and whether a simpler provider would do.
 tags: [security, identity, sso, authentik, dex]
 generated: { by: "process:claude-code", at: "2026-11-30T03:30:00Z" }
+verified: { by: "human:gorlins", at: "2026-11-30T03:34:04Z" }
 sources:
   - id: authentik
     resource: ../../kubernetes/apps/authentik

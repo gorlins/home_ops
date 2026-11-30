@@ -4,6 +4,7 @@ title: Secrets
 description: How secrets are kept in git, encrypted with SOPS + age, and decrypted by Flux and Terraform.
 tags: [security, secrets, sops]
 generated: { by: "process:claude-code", at: "2026-11-30T01:45:00Z" }
+verified: { by: "human:gorlins", at: "2026-11-30T03:28:29Z" }
 sources:
   - id: sops-config
     resource: ../../.sops.yaml

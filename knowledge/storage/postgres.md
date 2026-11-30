@@ -4,6 +4,7 @@ title: Postgres
 description: A CloudNativePG cluster per app, with barman-cloud WAL and base backups to Backblaze B2.
 tags: [database, postgres, backup, cnpg]
 generated: { by: "process:claude-code", at: "2026-11-30T03:30:00Z" }
+verified: { by: "human:gorlins", at: "2026-11-30T03:34:37Z" }
 sources:
   - id: cnpg-backup
     resource: ../../kubernetes/components/cnpg-backup

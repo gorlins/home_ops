@@ -4,6 +4,7 @@ title: Monitoring
 description: Metrics, dashboards, logs and uptime checks, plus the tools that were tried and archived.
 tags: [observability, monitoring, prometheus, grafana]
 generated: { by: "process:claude-code", at: "2026-11-30T03:30:00Z" }
+verified: { by: "human:gorlins", at: "2026-11-30T03:32:45Z" }
 sources:
   - id: observability-apps
     resource: ../../kubernetes/apps/observability
