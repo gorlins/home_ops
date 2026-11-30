@@ -3,7 +3,7 @@ type: Inventory
 title: Nodes
 description: Every machine in the Talos and k3s clusters, with IPs, roles, disks and boot settings.
 tags: [inventory, hardware, network]
-generated: { by: "process:claude-code", at: "2026-11-30T01:45:00Z" }
+generated: { by: "process:claude-code", at: "2026-11-30T03:42:24Z" }
 sources:
   - id: talconfig
     resource: ../../talos/talconfig.yaml
@@ -49,7 +49,7 @@ API endpoint: `https://10.10.10.8:6443`, a Talos VIP shared by the control plane
 
 | Host | Role | OS | Notes |
 |------|------|----|-------|
-| uk3s-1, uk3s-2, uk3s-3 | server | openSUSE MicroOS | Probably Proxmox VMs from the `microos` template (inferred) |
+| uk3s-1, uk3s-2, uk3s-3 | server | openSUSE MicroOS | Proxmox VMs from the `microos` template |
 | mini | server | openSUSE MicroOS | Mac mini with an Apple NVMe. Partitions 4 and 5 are set aside for local-path and Longhorn |
 
 - k3s version `v1.37.1+k3s1`. API VIP `10.10.10.88` via kube-vip.

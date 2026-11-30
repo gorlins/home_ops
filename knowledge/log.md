@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-11-30
+* **Update**: Relabelled the remaining inferred decisions in `apps/gitea`, `clusters/talos-cluster`, `hardware/nodes` and `hardware/proxmox` as confirmed, per the owner. A file-level `confirmed` PR comment now counts as verification (see Conventions).
 * **Verification**: `apps/compose-stacks` verified by the owner (PR review comment, 2026-11-30T03:22:35Z).
 * **Update**: Agents can now add `verified` for concepts the owner explicitly names as verified (see Conventions), including through a PR review comment that just says `verified` on the file.
 * **Update**: Applied the second owner review: storage principles and known gaps, Cilium/Multus limits, the forward-auth blocker and Gateway API options, identity-provider options, Talos VMs on local storage, and a trimmed backlog. The validator is now fetched at a pinned commit instead of vendored.

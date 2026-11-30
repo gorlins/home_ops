@@ -3,7 +3,7 @@ type: Cluster
 title: Talos cluster
 description: The main Kubernetes cluster, named kubernetes. Talos Linux on Proxmox VMs plus one bare-metal node, configured with talhelper.
 tags: [kubernetes, talos, secureboot]
-generated: { by: "process:claude-code", at: "2026-11-30T03:30:00Z" }
+generated: { by: "process:claude-code", at: "2026-11-30T03:42:24Z" }
 sources:
   - id: talconfig
     resource: ../../talos/talconfig.yaml
@@ -29,7 +29,7 @@ sources:
 
 ## Use Talos Linux for the main cluster
 
-- **Confidence:** inferred
+- **Confidence:** confirmed
 
 **Why:** The nodes are immutable and managed only through an API, so there are no hosts to SSH into and keep patched.
 Renovate bumps the Talos and Kubernetes versions in `talos/talenv.yaml`, and upgrades run one node at a time.
@@ -52,14 +52,14 @@ Tracked in [open questions](../open-questions.md).
 - *Terraform `siderolabs/talos` provider*: a module exists (`modules/talos_cluster`, `talos.tf`), but it's
   commented out in `main.tf`. The current provider doesn't seem to give fully declarative cluster management,
   so it's unclear whether it's the right path compared with Omni or k3s.
-- *Omni*: a self-hosted stack exists in `stacks/omni`. It's another stateful service, and it would own the cluster (inferred).
+- *Omni*: a self-hosted stack exists in `stacks/omni`. It's another stateful service, and it would own the cluster.
 - *k3s*: drop Talos and converge on the [k3s cluster](k3s-cluster.md).
 
 **Trade-offs:** Applying config is a manual step outside GitOps.
 
 ## Secure Boot with TPM on the VM nodes
 
-- **Confidence:** inferred
+- **Confidence:** confirmed
 
 **Why:** A verified boot chain, and it opens the door to Talos disk encryption sealed by the TPM.
 

@@ -3,7 +3,7 @@ type: Guide
 title: Conventions for this knowledge bundle
 description: How the bundle is organised, how to record a decision, and how to mark content as reviewed.
 tags: [meta, docs]
-generated: { by: "process:claude-code", at: "2026-11-30T03:20:23Z" }
+generated: { by: "process:claude-code", at: "2026-11-30T03:42:24Z" }
 sources:
   - id: okf-spec
     resource: https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md
@@ -48,7 +48,8 @@ To mark a concept *human-reviewed*, either add `verified: { by: "human:gorlins",
 yourself, or tell an agent which concepts you've verified. Either works:
 
 - in chat or a PR comment, naming them: "verified: storage/storage-classes, networking/cilium"
-- as a PR review comment whose whole text is `verified`, left on any line of the concept's file
+- as a PR review comment on the whole file (GitHub's file-level comment) whose text is just `verified` or `confirmed`,
+  or a comment saying just `verified` on any line of the file
 
 The agent then adds that entry with `at` set to the time you said it.
 
@@ -57,16 +58,21 @@ the content no longer counts, so a changed concept needs verifying again.
 
 ### Verification on request (for agents)
 
-- Add `verified` only for concepts the owner explicitly marks as verified. That means either
-  naming them ("verified: <concept>, ..."), or leaving a PR review comment from the owner's account
-  whose entire text is `verified` (any case, optional trailing punctuation) on a concept file. That comment
-  verifies the whole file. Never infer verification from PR approval, "looks good", "confirmed"
-  (which confirms one decision, not the file), or a comment with any other text.
+- Add `verified` only for concepts the owner explicitly marks as verified. That means one of:
+  - naming them ("verified: <concept>, ...")
+  - a file-level PR review comment from the owner's account whose entire text is `verified` or `confirmed`
+  - a line comment whose entire text is `verified`
+
+  Any case, with optional trailing punctuation. Each verifies the whole file. A line comment saying just `confirmed`
+  confirms that one decision (set its `Confidence` to confirmed), not the file. Never infer verification from
+  PR approval, "looks good", or a comment with any other text.
 - Use `by: "human:gorlins"` and `at` = the time of the owner's statement (for a PR comment, its
   `created_at`), as an RFC 3339 UTC date-time.
 - Only verify a concept if its `generated.at` is no later than that time. If it changed after the
   owner's statement, don't add the entry. Say which concepts need re-checking instead.
 - If the concept already has a `verified` entry, replace it with the new one. Don't change `generated`.
+- If the owner asks for an edit and verification together (e.g. "relabel them and treat them as verified"),
+  make the edit, bump `generated.at`, and set `verified.at` to the same time.
 - Make it its own commit and add a `**Verification**` entry to `log.md` listing the concepts.
 
 ## Recording decisions
