@@ -17,6 +17,9 @@ When you make a change:
 - Add a dated entry to `knowledge/log.md` for meaningful changes.
 - If it resolves something in `knowledge/open-questions.md`, remove that bullet.
 - Keep `index.md` files in sync when adding or moving concepts.
+- Work on a branch named for the change, `<type>/<short-description>` with a conventional-commit type
+  (e.g. `fix/rook-cephcsi-pin-x86-64-v2`), not a generated or random name. If your environment assigned
+  a random branch name, create a meaningful one before pushing.
 - Run `scripts/okf/validate.sh` before pushing. CI runs it too (`OKF Validate`).
 - Never put secrets in the knowledge bundle. Kubernetes secrets go in `*.sops.yaml`, Terraform secrets in `*.enc.yaml`.
 
