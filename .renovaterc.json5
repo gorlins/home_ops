@@ -74,6 +74,15 @@
       matchCurrentVersion: "!/^0/",
       automerge: true,
       automergeType: "branch",
+      minimumReleaseAge: "3 days",
+      ignoreTests: false,
+    },
+    {
+      description: "Auto-merge patches",
+      matchUpdateTypes: ["patch"],
+      automerge: true,
+      automergeType: "branch",
+      minimumReleaseAge: "3 days",
       ignoreTests: false,
     },
     {
