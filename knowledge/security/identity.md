@@ -6,13 +6,13 @@ tags: [security, identity, sso, authentik, dex]
 generated: { by: "process:claude-code", at: "2026-11-30T01:00:00Z" }
 sources:
   - id: authentik
-    resource: https://github.com/gorlins/home_ops/tree/main/kubernetes/apps/authentik
+    resource: ../../kubernetes/apps/authentik
   - id: traefik-authentik
-    resource: https://github.com/gorlins/home_ops/blob/main/kubernetes/apps/traefik/traefik/app/authentik.yaml
+    resource: ../../kubernetes/apps/traefik/traefik/app/authentik.yaml
   - id: omni-dex
-    resource: https://github.com/gorlins/home_ops/blob/main/stacks/omni/dex.yaml
+    resource: ../../stacks/omni/dex.yaml
   - id: k3s-dex
-    resource: https://github.com/gorlins/home_ops/tree/main/clusters/infra/dex
+    resource: ../../clusters/infra/dex
 ---
 
 # Current state

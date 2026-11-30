@@ -7,19 +7,19 @@ status: draft
 generated: { by: "process:claude-code", at: "2026-11-30T01:00:00Z" }
 sources:
   - id: ansible-inventory
-    resource: https://github.com/gorlins/home_ops/blob/main/inventory.yml
+    resource: ../../inventory.yml
   - id: k3s-playbooks
-    resource: https://github.com/gorlins/home_ops/tree/main/playbooks/k3s
+    resource: ../../playbooks/k3s
   - id: k3s-flux
-    resource: https://github.com/gorlins/home_ops/tree/main/clusters/k3s
+    resource: ../../clusters/k3s
   - id: shared-infra
-    resource: https://github.com/gorlins/home_ops/tree/main/clusters/infra
+    resource: ../../clusters/infra
 ---
 
 # Current state
 
 - Nodes `uk3s-1..3` + `mini`, all servers. API VIP `10.10.10.88` via kube-vip. See [Nodes](../hardware/nodes.md).
-- Installed and upgraded with Ansible ([`playbooks/k3s/`](https://github.com/gorlins/home_ops/tree/main/playbooks/k3s), [`roles/`](https://github.com/gorlins/home_ops/tree/main/roles)).
+- Installed and upgraded with Ansible ([`playbooks/k3s/`](../../playbooks/k3s), [`roles/`](../../roles)).
   The `partition` and `k3s_storage` roles carve out local-path and Longhorn partitions.
 - Flux syncs `./clusters/k3s`, which pulls in the shared `./clusters/infra`:
   Cilium with its own Gateway API implementation (Gateway `cilium` on 10.10.10.160), cert-manager,

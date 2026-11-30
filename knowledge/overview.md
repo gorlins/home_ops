@@ -6,9 +6,9 @@ tags: [overview, architecture]
 generated: { by: "process:claude-code", at: "2026-11-30T01:00:00Z" }
 sources:
   - id: talconfig
-    resource: https://github.com/gorlins/home_ops/blob/main/talos/talconfig.yaml
+    resource: ../talos/talconfig.yaml
   - id: flux-cluster
-    resource: https://github.com/gorlins/home_ops/blob/main/kubernetes/flux/cluster/ks.yaml
+    resource: ../kubernetes/flux/cluster/ks.yaml
 ---
 
 # Layers

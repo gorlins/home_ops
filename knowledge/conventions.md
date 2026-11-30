@@ -36,7 +36,7 @@ generated: { by: "human:gorlins", at: "2026-11-30T10:00:00Z" }   # last meaningf
 verified:  { by: "human:gorlins", at: "2026-11-30T10:05:00Z" }   # owner reviewed it
 sources:                      # config this knowledge is derived from
   - id: cilium-values
-    resource: https://github.com/gorlins/home_ops/blob/main/kubernetes/apps/kube-system/cilium/app/helmrelease.yaml
+    resource: ../kubernetes/apps/kube-system/cilium/app/helmrelease.yaml
 ---
 ```
 
@@ -72,7 +72,8 @@ concept for it and link to it from the topic.
 
 1. **No secrets.** The repo may be public. Secrets stay in `*.sops.yaml` / `*.enc.yaml`.
 2. **Link to config, don't copy it.** List the files a concept describes in `sources`
-   and link them from the body, so drift is easy to spot.
+   and link them from the body, so drift is easy to spot. Use relative paths to files in this repo
+   (for example `../../talos/talconfig.yaml`), not GitHub URLs, so links work on any branch and offline.
 3. **Validate** with the vendored OKF reference validator (needs PyYAML):
    `python3 scripts/okf/validate.py knowledge/ --strict`. CI runs the same check on every PR that touches `knowledge/`.
 

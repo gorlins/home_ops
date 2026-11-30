@@ -3,27 +3,29 @@ type: Inventory
 title: Nodes
 description: Every machine in the Talos and k3s clusters, with IPs, roles, disks and boot settings.
 tags: [inventory, hardware, network]
-generated: { by: "process:claude-code", at: "2026-11-30T01:00:00Z" }
+generated: { by: "process:claude-code", at: "2026-11-30T01:45:00Z" }
 sources:
   - id: talconfig
-    resource: https://github.com/gorlins/home_ops/blob/main/talos/talconfig.yaml
+    resource: ../../talos/talconfig.yaml
   - id: talenv
-    resource: https://github.com/gorlins/home_ops/blob/main/talos/talenv.yaml
+    resource: ../../talos/talenv.yaml
   - id: ansible-inventory
-    resource: https://github.com/gorlins/home_ops/blob/main/inventory.yml
+    resource: ../../inventory.yml
   - id: host-vars
-    resource: https://github.com/gorlins/home_ops/tree/main/host_vars
+    resource: ../../host_vars
 ---
 
 # Nodes
 
-The source of truth is [`talos/talconfig.yaml`](https://github.com/gorlins/home_ops/blob/main/talos/talconfig.yaml) for the Talos
-cluster and [`inventory.yml`](https://github.com/gorlins/home_ops/blob/main/inventory.yml) for the k3s cluster. This page adds
-context the config can't hold. Update both together.
+[`talos/talconfig.yaml`](../../talos/talconfig.yaml) is the source of truth for the Talos cluster only.
+For everything else, the inventory is split between Terraform state ([`proxmox.tf`](../../proxmox.tf)),
+[`inventory.yml`](../../inventory.yml), and a separate private repo of Ansible roles and inventory.
+That repo is due to be merged into this one (see [open questions](../open-questions.md)).
+This page adds context the config can't hold. Update both together.
 
 ## Talos cluster `kubernetes`
 
-Versions are in [`talos/talenv.yaml`](https://github.com/gorlins/home_ops/blob/main/talos/talenv.yaml) and managed by Renovate.
+Versions are in [`talos/talenv.yaml`](../../talos/talenv.yaml) and managed by Renovate.
 API endpoint: `https://10.10.10.8:6443`, a Talos VIP shared by the control planes.
 
 | Host | IP | Role | Runs on | Secure Boot | Image schematic |

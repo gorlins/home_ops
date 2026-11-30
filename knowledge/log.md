@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-11-30
+* **Update**: Applied owner review. Confirmed the Flux, Renovate and SOPS decisions, and recorded the Helm-first reason for Flux, the age-key backup, Komodo, the per-stack plans for Compose apps, Gitea's scope, the talhelper replacement, and the private Ansible repo merge. Repo links are now relative paths.
 * **Update**: Vendored the OKF reference validator into `scripts/okf/` and added the `OKF Validate` CI workflow.
 * **Restructure**: Converted the knowledge base to an Open Knowledge Format v0.3 bundle. Organised it by theme instead of numbered ADRs; decisions now live in the topic they concern.
 * **Update**: The k3s cluster is described as a second, in-progress cluster rather than a retired one. Recorded the plan to converge on `clusters/` for multiple clusters.

@@ -1,23 +1,25 @@
 ---
 type: Application
 title: Gitea
-description: Self-hosted git with an Actions runner that uses a privileged Docker-in-Docker sidecar.
+description: Self-hosted git for private repos with sensitive content, plus an Actions runner that uses a privileged Docker-in-Docker sidecar.
 tags: [ci, gitea, security]
-generated: { by: "process:claude-code", at: "2026-11-30T01:00:00Z" }
+generated: { by: "process:claude-code", at: "2026-11-30T01:45:00Z" }
 sources:
   - id: gitea
-    resource: https://github.com/gorlins/home_ops/tree/main/kubernetes/apps/gitea
+    resource: ../../kubernetes/apps/gitea
   - id: runner-readme
-    resource: https://github.com/gorlins/home_ops/blob/main/kubernetes/apps/gitea-runner/README.md
+    resource: ../../kubernetes/apps/gitea-runner/README.md
 ---
 
 # Current state
 
+- **Scope:** Gitea is only for personal repos with sensitive content that shouldn't be hosted externally.
+  The runner only runs tests for those repos. All other code lives on an external host.
 - Gitea runs with a CloudNativePG database and Authentik login, on `envoy-internal` only.
 - The runner uses the official `gitea/helm-actions` chart: a `gitea/runner` container plus a privileged
   `docker:dind` native sidecar, in a namespace labelled `pod-security.kubernetes.io/enforce: privileged`.
   Its `/data` is on Longhorn. It registers with an instance-level token.
-- Setup is in the [runner README](https://github.com/gorlins/home_ops/blob/main/kubernetes/apps/gitea-runner/README.md).
+- Setup is in the [runner README](../../kubernetes/apps/gitea-runner/README.md).
 
 # Decisions
 
@@ -31,3 +33,14 @@ sources:
 Rootless dind, Kaniko and BuildKit haven't been tried.
 
 **Trade-offs:** **Any workflow on this runner effectively has root on its node.** Only trusted repos may use it.
+That's acceptable here because it only runs my own private repos.
+
+## Keep Gitea for sensitive repos
+
+- **Confidence:** confirmed · **Status:** under review
+
+**Why:** Gitea is light and has worked well locally.
+
+**Trade-offs:** Its MCP server and Claude integration are weaker than GitHub's. For example, Claude can't
+reply directly to PR comments. Self-hosted GitLab would give a better MCP experience, but is probably
+overkill. Tracked in [open questions](../open-questions.md).

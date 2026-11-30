@@ -6,11 +6,11 @@ tags: [network, ingress, dns, gateway-api]
 generated: { by: "process:claude-code", at: "2026-11-30T01:00:00Z" }
 sources:
   - id: envoy
-    resource: https://github.com/gorlins/home_ops/blob/main/kubernetes/apps/network/envoy-gateway/app/envoy.yaml
+    resource: ../../kubernetes/apps/network/envoy-gateway/app/envoy.yaml
   - id: network-apps
-    resource: https://github.com/gorlins/home_ops/tree/main/kubernetes/apps/network
+    resource: ../../kubernetes/apps/network
   - id: traefik
-    resource: https://github.com/gorlins/home_ops/tree/main/kubernetes/apps/traefik
+    resource: ../../kubernetes/apps/traefik
 ---
 
 # Current state (Talos cluster)

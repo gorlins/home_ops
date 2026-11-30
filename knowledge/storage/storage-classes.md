@@ -6,13 +6,13 @@ tags: [storage, ceph, rook, longhorn]
 generated: { by: "process:claude-code", at: "2026-11-30T01:00:00Z" }
 sources:
   - id: rook-ceph-pve
-    resource: https://github.com/gorlins/home_ops/blob/main/kubernetes/apps/rook-ceph-pve/rook-ceph-pve/helmrelease.yaml
+    resource: ../../kubernetes/apps/rook-ceph-pve/rook-ceph-pve/helmrelease.yaml
   - id: longhorn
-    resource: https://github.com/gorlins/home_ops/blob/main/kubernetes/apps/longhorn-system/longhorn/helmrelease.yaml
+    resource: ../../kubernetes/apps/longhorn-system/longhorn/helmrelease.yaml
   - id: local-path
-    resource: https://github.com/gorlins/home_ops/blob/main/kubernetes/apps/local-path-storage/local-path-storage/helmrelease.yaml
+    resource: ../../kubernetes/apps/local-path-storage/local-path-storage/helmrelease.yaml
   - id: notes
-    resource: https://github.com/gorlins/home_ops/blob/main/NOTES.md
+    resource: ../../NOTES.md
 ---
 
 # Current state
@@ -23,7 +23,7 @@ sources:
 | `longhorn` | Longhorn on worker disks, backups to B2 | Small replicated app state | gitea-runner `/data` |
 | `local-path` | `/var/mnt/data` on each worker | Data that the app replicates itself | CloudNativePG Postgres |
 
-To move a PVC between classes, use `korb` (see [`NOTES.md`](https://github.com/gorlins/home_ops/blob/main/NOTES.md)).
+To move a PVC between classes, use `korb` (see [`NOTES.md`](../../NOTES.md)).
 
 # Decisions
 
@@ -46,7 +46,7 @@ Proxmox cluster's Ceph directly avoids both problems.
 waste space and I/O.
 
 **Trade-offs:** local-path volumes are tied to a node. If a worker is lost, CloudNativePG has to rebuild
-that replica (see "Check and fix a cnpg cluster" in [`NOTES.md`](https://github.com/gorlins/home_ops/blob/main/NOTES.md)).
+that replica (see "Check and fix a cnpg cluster" in [`NOTES.md`](../../NOTES.md)).
 
 ## Keep Longhorn for small replicated volumes
 

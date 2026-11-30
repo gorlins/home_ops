@@ -6,11 +6,11 @@ tags: [proxmox, ceph, terraform, iac]
 generated: { by: "process:claude-code", at: "2026-11-30T01:00:00Z" }
 sources:
   - id: proxmox-tf
-    resource: https://github.com/gorlins/home_ops/blob/main/proxmox.tf
+    resource: ../../proxmox.tf
   - id: main-tf
-    resource: https://github.com/gorlins/home_ops/blob/main/main.tf
+    resource: ../../main.tf
   - id: proxmox-modules
-    resource: https://github.com/gorlins/home_ops/tree/main/modules/proxmox
+    resource: ../../modules/proxmox
 ---
 
 # Current state
@@ -19,7 +19,7 @@ sources:
 - Datastores: `local-lvm` (one per node), `cephy` (Ceph RBD, shared), `cephfs` (ISOs and snippets).
 - The Ceph manager metrics endpoints are 10.10.10.63, .64 and .72 (port 9283). These are probably the Ceph hosts.
 - The cluster VMs use the `cluster` bridge.
-- Templates are defined in [`proxmox.tf`](https://github.com/gorlins/home_ops/blob/main/proxmox.tf): Ubuntu 20/22/24/26 LTS, Debian 12/13, openSUSE MicroOS.
+- Templates are defined in [`proxmox.tf`](../../proxmox.tf): Ubuntu 20/22/24/26 LTS, Debian 12/13, openSUSE MicroOS.
   A cloud-init vendor snippet installs `qemu-guest-agent`.
 - Terraform state lives in HCP Terraform (org `soybagel`, workspace `local`). Secrets come from SOPS (see [Secrets](../gitops/secrets.md)).
 
@@ -45,5 +45,5 @@ cloud images into shared storage with pinned checksums, which Renovate can updat
 **Alternatives:** Building them by hand. Packer.
 
 **Trade-offs:** The Talos VMs themselves aren't (fully) managed by Terraform. A Talos
-module exists in [`modules/talos_cluster`](https://github.com/gorlins/home_ops/tree/main/modules/talos_cluster), but the call to it
+module exists in [`modules/talos_cluster`](../../modules/talos_cluster), but the call to it
 in `main.tf` is commented out. See [Talos cluster](../clusters/talos-cluster.md).

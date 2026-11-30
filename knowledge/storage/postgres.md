@@ -6,11 +6,11 @@ tags: [database, postgres, backup, cnpg]
 generated: { by: "process:claude-code", at: "2026-11-30T01:00:00Z" }
 sources:
   - id: cnpg-backup
-    resource: https://github.com/gorlins/home_ops/tree/main/kubernetes/components/cnpg-backup
+    resource: ../../kubernetes/components/cnpg-backup
   - id: cnpg-objectstore
-    resource: https://github.com/gorlins/home_ops/blob/main/kubernetes/components/cnpg-backup/backblaze/object_store.yaml
+    resource: ../../kubernetes/components/cnpg-backup/backblaze/object_store.yaml
   - id: notes
-    resource: https://github.com/gorlins/home_ops/blob/main/NOTES.md
+    resource: ../../NOTES.md
 ---
 
 # Current state
@@ -18,7 +18,7 @@ sources:
 - Immich, Gitea and Authentik each have their own CloudNativePG `Cluster` (`kubernetes/apps/<app>/postgres/`) on `local-path`.
 - Backups use the **barman-cloud plugin**, writing to `s3://…/cnpg` on Backblaze B2 with gzip WAL and 30-day retention.
 - The `cnpg-backup` Kustomize component adds the `ObjectStore` and credentials to any namespace that includes it.
-- Runbooks (status, replacing a broken replica) are in [`NOTES.md`](https://github.com/gorlins/home_ops/blob/main/NOTES.md).
+- Runbooks (status, replacing a broken replica) are in [`NOTES.md`](../../NOTES.md).
 - `cnpg-system/cluster-example` is still deployed. See [open questions](../open-questions.md).
 
 # Decisions

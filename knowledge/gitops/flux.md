@@ -3,16 +3,16 @@ type: Platform Component
 title: Flux and repo layout
 description: How Flux turns this repo into cluster state, the two directory layouts (kubernetes/ and clusters/), and the plan to converge on clusters/.
 tags: [gitops, flux, layout]
-generated: { by: "process:claude-code", at: "2026-11-30T01:00:00Z" }
+generated: { by: "process:claude-code", at: "2026-11-30T01:45:00Z" }
 sources:
   - id: flux-cluster
-    resource: https://github.com/gorlins/home_ops/blob/main/kubernetes/flux/cluster/ks.yaml
+    resource: ../../kubernetes/flux/cluster/ks.yaml
   - id: k3s-sync
-    resource: https://github.com/gorlins/home_ops/blob/main/clusters/k3s/flux-system/gotk-sync.yaml
+    resource: ../../clusters/k3s/flux-system/gotk-sync.yaml
   - id: bootstrap
-    resource: https://github.com/gorlins/home_ops/tree/main/bootstrap/helmfile.d
+    resource: ../../bootstrap/helmfile.d
   - id: flux-local
-    resource: https://github.com/gorlins/home_ops/blob/main/.github/workflows/flux-local.yaml
+    resource: ../../.github/workflows/flux-local.yaml
 ---
 
 # Current state
@@ -44,9 +44,10 @@ them means re-pointing that cluster's Flux sync path without pruning running wor
 
 ## Use Flux for GitOps
 
-- **Confidence:** inferred
+- **Confidence:** confirmed
 
-**Why:** The template ecosystem (flux-local, Renovate presets, community repos to borrow from) is built on Flux.
-A webhook lets Flux reconcile within seconds of a push.
+**Why:** I want to deploy with Helm as much as possible, and Flux's `HelmRelease` keeps Helm as the
+deployment mechanism. The template ecosystem (flux-local, Renovate presets, community repos to borrow from)
+is also built on Flux, and a webhook lets Flux reconcile within seconds of a push.
 
-**Alternatives:** Argo CD has a better UI, but there are fewer examples in this ecosystem (inferred).
+**Alternatives:** Argo CD renders charts itself instead of using Helm releases, so it doesn't fit the Helm-first approach.

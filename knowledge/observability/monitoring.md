@@ -6,11 +6,11 @@ tags: [observability, monitoring, prometheus, grafana]
 generated: { by: "process:claude-code", at: "2026-11-30T01:00:00Z" }
 sources:
   - id: observability-apps
-    resource: https://github.com/gorlins/home_ops/tree/main/kubernetes/apps/observability
+    resource: ../../kubernetes/apps/observability
   - id: controller-patch
-    resource: https://github.com/gorlins/home_ops/blob/main/talos/patches/controller/cluster.yaml
+    resource: ../../talos/patches/controller/cluster.yaml
   - id: archived
-    resource: https://github.com/gorlins/home_ops/tree/main/archived/observability
+    resource: ../../archived/observability
 ---
 
 # Current state
