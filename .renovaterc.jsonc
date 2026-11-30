@@ -166,6 +166,12 @@
       "description": "Ignore .0 releases to avoid initial release issues",
       "matchPackageNames": ["*"],
       "allowedVersions": "!/\\.0($|\\.)/"
+    },
+    {
+      "description": "Ceph CSI v3.18+ is built on Rocky Linux 10 and needs x86-64-v3 CPUs, which not every Proxmox host has",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["quay.io/cephcsi/cephcsi"],
+      "allowedVersions": "<3.18.0"
     }
   ],
   "customManagers": [

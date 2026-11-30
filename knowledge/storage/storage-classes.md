@@ -3,11 +3,13 @@ type: Platform Component
 title: Storage classes
 description: The storage classes on the Talos cluster (ceph-rbd from Proxmox Ceph, Longhorn, local-path), the principles for choosing between them, and the known gaps.
 tags: [storage, ceph, rook, longhorn]
-generated: { by: "process:claude-code", at: "2026-11-30T03:30:00Z" }
+generated: { by: "process:claude-code", at: "2026-11-30T18:00:00Z" }
 verified: { by: "human:gorlins", at: "2026-11-30T03:37:32Z" }
 sources:
   - id: rook-ceph-pve
     resource: ../../kubernetes/apps/rook-ceph-pve/rook-ceph-pve/helmrelease.yaml
+  - id: rook-ceph-operator
+    resource: ../../kubernetes/apps/rook-ceph/rook-ceph/helmrelease.yaml
   - id: longhorn
     resource: ../../kubernetes/apps/longhorn-system/longhorn/helmrelease.yaml
   - id: local-path
@@ -36,6 +38,8 @@ sources:
 
 The Talos VMs' own disks are on **local Proxmox storage**, not on Ceph. Only PVs using `ceph-rbd` touch Ceph.
 
+The Rook operator (`rook-ceph`) pins the Ceph CSI image to **v3.17.x** (see Decisions).
+
 To move a PVC between classes, use `korb` (see [`NOTES.md`](../../NOTES.md)).
 
 ## Known gaps
@@ -59,6 +63,21 @@ To move a PVC between classes, use `korb` (see [`NOTES.md`](../../NOTES.md)).
 
 **Trade-offs:** Large data on the Talos cluster depends on Proxmox. I'd reconsider in-cluster Rook if it turns out to be the right design
 and the storage network problem can be solved (see [Cilium](../networking/cilium.md)).
+
+## Pin Ceph CSI below v3.18 until every Proxmox host is x86-64-v3
+
+- **Decided:** 2026-11-30 · **Confidence:** confirmed
+
+**Why:** From v3.18 the `quay.io/cephcsi/cephcsi` image is built on Rocky Linux 10, whose glibc refuses to start
+on CPUs below x86-64-v3 (`Fatal glibc error: CPU does not support x86-64-v3`). The Talos VMs use `cpu_type = "host"`,
+and not every Proxmox host is v3 (the `racks_v3` HA rule in [`proxmox.tf`](../../proxmox.tf) exists for the same reason),
+so the CSI pods crashed. v3.17.x is still built on `quay.io/ceph/ceph:v20` (EL9). The tag is set in the Rook operator
+chart values (`csi.cephcsi`), and Renovate is capped at `<3.18.0` for that image.
+
+**Alternatives:** Pin the Talos VMs to v3 hosts with an HA rule, at the cost of losing a node's worth of placement.
+
+**Trade-offs:** The CSI driver will fall behind the version Rook ships. Revisit when Rook stops supporting
+v3.17 or all hosts are v3.
 
 ## Put databases on local-path, not replicated storage
 
