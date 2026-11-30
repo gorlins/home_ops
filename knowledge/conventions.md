@@ -73,8 +73,8 @@ concept for it and link to it from the topic.
 1. **No secrets.** The repo may be public. Secrets stay in `*.sops.yaml` / `*.enc.yaml`.
 2. **Link to config, don't copy it.** List the files a concept describes in `sources`
    and link them from the body, so drift is easy to spot.
-3. **Validate** with the OKF reference validator:
-   `python3 validate.py knowledge/` (from the OKF repo, `skills/okf-generate/scripts/validate.py`, needs PyYAML).
+3. **Validate** with the vendored OKF reference validator (needs PyYAML):
+   `python3 scripts/okf/validate.py knowledge/ --strict`. CI runs the same check on every PR that touches `knowledge/`.
 
 # Decisions
 

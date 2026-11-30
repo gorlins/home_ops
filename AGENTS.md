@@ -16,6 +16,7 @@ When you make a change:
 - Add a dated entry to `knowledge/log.md` for meaningful changes.
 - If it resolves something in `knowledge/open-questions.md`, remove that bullet.
 - Keep `index.md` files in sync when adding or moving concepts.
+- Run `python3 scripts/okf/validate.py knowledge/ --strict` before pushing. CI runs it too (`OKF Validate`).
 - Never put secrets in the knowledge bundle. Kubernetes secrets go in `*.sops.yaml`, Terraform secrets in `*.enc.yaml`.
 
 Layout: the Talos cluster's apps live in `kubernetes/apps/<namespace>/<app>/` (`ks.yaml` + `app/`).
