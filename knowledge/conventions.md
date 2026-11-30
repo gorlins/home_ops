@@ -3,7 +3,7 @@ type: Guide
 title: Conventions for this knowledge bundle
 description: How the bundle is organised, how to record a decision, and how to mark content as reviewed.
 tags: [meta, docs]
-generated: { by: "process:claude-code", at: "2026-11-30T03:19:53Z" }
+generated: { by: "process:claude-code", at: "2026-11-30T03:20:23Z" }
 sources:
   - id: okf-spec
     resource: https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md
@@ -45,18 +45,25 @@ and no `verified` entry, so OKF tools show it as *unverified*. It's fine to merg
 unverified content: the metadata says how far to trust it.
 
 To mark a concept *human-reviewed*, either add `verified: { by: "human:gorlins", at: <now> }`
-yourself, or tell an agent which concepts you've verified (in chat or a PR comment,
-e.g. "verified: storage/storage-classes, networking/cilium"). The agent then adds that
-entry with `at` set to the time you said it.
+yourself, or tell an agent which concepts you've verified. Either works:
+
+- in chat or a PR comment, naming them: "verified: storage/storage-classes, networking/cilium"
+- as a PR review comment whose whole text is `verified`, left on any line of the concept's file
+
+The agent then adds that entry with `at` set to the time you said it.
 
 Change `generated.at` whenever the content meaningfully changes. A review older than
 the content no longer counts, so a changed concept needs verifying again.
 
 ### Verification on request (for agents)
 
-- Add `verified` only for concepts the owner explicitly names as verified. Never infer it from
-  approval of a PR, a "looks good", or a comment on a single line.
-- Use `by: "human:gorlins"` and `at` = the time of the owner's statement, as an RFC 3339 UTC date-time.
+- Add `verified` only for concepts the owner explicitly marks as verified. That means either
+  naming them ("verified: <concept>, ..."), or leaving a PR review comment from the owner's account
+  whose entire text is `verified` (any case, optional trailing punctuation) on a concept file. That comment
+  verifies the whole file. Never infer verification from PR approval, "looks good", "confirmed"
+  (which confirms one decision, not the file), or a comment with any other text.
+- Use `by: "human:gorlins"` and `at` = the time of the owner's statement (for a PR comment, its
+  `created_at`), as an RFC 3339 UTC date-time.
 - Only verify a concept if its `generated.at` is no later than that time. If it changed after the
   owner's statement, don't add the entry. Say which concepts need re-checking instead.
 - If the concept already has a `verified` entry, replace it with the new one. Don't change `generated`.
