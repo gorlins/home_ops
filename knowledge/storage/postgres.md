@@ -3,7 +3,7 @@ type: Platform Component
 title: Postgres
 description: A CloudNativePG cluster per app, with barman-cloud WAL and base backups to Backblaze B2.
 tags: [database, postgres, backup, cnpg]
-generated: { by: "process:claude-code", at: "2026-11-30T01:00:00Z" }
+generated: { by: "process:claude-code", at: "2026-11-30T03:30:00Z" }
 sources:
   - id: cnpg-backup
     resource: ../../kubernetes/components/cnpg-backup
@@ -15,7 +15,7 @@ sources:
 
 # Current state
 
-- Immich, Gitea and Authentik each have their own CloudNativePG `Cluster` (`kubernetes/apps/<app>/postgres/`) on `local-path`.
+- CloudNativePG provides the database for any Kubernetes app that needs one: a `Cluster` per app (`kubernetes/apps/<app>/postgres/`) on `local-path`.
 - Backups use the **barman-cloud plugin**, writing to `s3://…/cnpg` on Backblaze B2 with gzip WAL and 30-day retention.
 - The `cnpg-backup` Kustomize component adds the `ObjectStore` and credentials to any namespace that includes it.
 - Runbooks (status, replacing a broken replica) are in [`NOTES.md`](../../NOTES.md).
@@ -25,7 +25,7 @@ sources:
 
 ## One CloudNativePG cluster per app
 
-- **Confidence:** inferred
+- **Confidence:** confirmed
 
 **Why:** Each app's database has its own failure domain and its own Postgres major version,
 and the backup and restore runbook is the same for all of them.

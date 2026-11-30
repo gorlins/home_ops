@@ -3,7 +3,7 @@ type: Platform Component
 title: Proxmox
 description: The Proxmox VE cluster, its Ceph storage, and the Terraform-built VM templates.
 tags: [proxmox, ceph, terraform, iac]
-generated: { by: "process:claude-code", at: "2026-11-30T01:00:00Z" }
+generated: { by: "process:claude-code", at: "2026-11-30T03:30:00Z" }
 sources:
   - id: proxmox-tf
     resource: ../../proxmox.tf
@@ -25,19 +25,20 @@ sources:
 
 # Decisions
 
-## Run cluster nodes as Proxmox VMs
+## Run cluster nodes as Proxmox VMs on local storage
 
 - **Confidence:** inferred
 
-**Why:** VMs give snapshots, quick rebuilds and access to the shared Ceph pool. The
-Optiplex runs Talos on bare metal, probably so it has direct access to its Intel iGPU
+**Why:** VMs give snapshots and quick rebuilds. Talos VM disks are on **local Proxmox storage only**, not Ceph.
+Ceph is reached only through `ceph-rbd` PVs (Rook in external mode; see [Storage classes](../storage/storage-classes.md)).
+The Optiplex runs Talos on bare metal, probably so it has direct access to its Intel iGPU
 (its image includes `i915`/`xe`).
 
-**Trade-offs:** The Talos cluster depends on Proxmox and its Ceph being healthy.
+**Trade-offs:** The Talos cluster depends on Proxmox. Only PVs using `ceph-rbd` depend on Ceph.
 
 ## Build VM templates with Terraform (bpg/proxmox)
 
-- **Confidence:** inferred
+- **Confidence:** confirmed
 
 **Why:** Building templates by hand can't be reproduced. Terraform downloads
 cloud images into shared storage with pinned checksums, which Renovate can update.

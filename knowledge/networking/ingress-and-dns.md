@@ -3,7 +3,7 @@ type: Platform Component
 title: Ingress and DNS
 description: How traffic reaches apps. Envoy Gateway with internal and external Gateways, a Cloudflare tunnel, split DNS via k8s-gateway, and cert-manager.
 tags: [network, ingress, dns, gateway-api]
-generated: { by: "process:claude-code", at: "2026-11-30T01:00:00Z" }
+generated: { by: "process:claude-code", at: "2026-11-30T03:30:00Z" }
 sources:
   - id: envoy
     resource: ../../kubernetes/apps/network/envoy-gateway/app/envoy.yaml
@@ -22,7 +22,7 @@ sources:
 | external-dns (`cloudflare-dns`) | Creates public Cloudflare records for external routes |
 | k8s-gateway | Answers LAN DNS for `${SECRET_DOMAIN}`. Home DNS conditionally forwards that domain to it (split-horizon) |
 | cert-manager | Wildcard certificate via Cloudflare DNS-01 |
-| Traefik | Legacy. Still serves the Longhorn UI Ingress and the Authentik forward-auth middleware |
+| Traefik | Still runs only for forward auth (Authentik middleware) and the Longhorn UI Ingress |
 
 Public today: Immich, Authentik, the Flux webhook. Everything else (Grafana, Gitea, Gatus, ...) is internal only.
 
@@ -30,23 +30,36 @@ The k3s cluster uses **Cilium's** Gateway API instead (see [k3s cluster](../clus
 
 # Decisions
 
-## Use Gateway API through Envoy Gateway
+## Use Gateway API (implementation not settled)
 
-- **Confidence:** inferred
+- **Confidence:** confirmed (Gateway API) · **Status:** implementation under review
 
-**Why:** Gateway API is the direction Kubernetes ingress is heading, and the upstream template moved to Envoy Gateway.
-Making an app public or private is a one-line `parentRefs` change.
+**Why:** Gateway API is where Kubernetes ingress is heading, and making an app public or private is a
+one-line `parentRefs` change. **I have no preference for which implementation**. I want the simplest
+one that does the job. I don't remember why I moved the Talos cluster to Envoy Gateway instead of
+Cilium's built-in Gateway (probably because the upstream template did).
 
-**Previously:** Traefik with Ingress objects. It hasn't been fully retired (see [open questions](../open-questions.md)).
+**Previously:** Traefik with Ingress objects. It's still running for forward auth.
 
-**Trade-offs:** Two ingress controllers run until Traefik is gone.
+**The blocker is forward auth.** Traefik's ForwardAuth middleware is the only way I know to put apps behind
+Authentik, which is why Traefik hasn't been retired. How each implementation handles it (to verify before migrating):
 
-## Expose public apps through a Cloudflare tunnel
+| Implementation | Forward auth / SSO | Notes |
+|----------------|--------------------|-------|
+| Envoy Gateway | `SecurityPolicy` with `extAuth` (Authentik's proxy outpost has an Envoy endpoint) or native `oidc` | Already runs on Talos; would let Traefik go |
+| Traefik (Gateway API provider) | ForwardAuth middleware attached to an `HTTPRoute` through an `ExtensionRef` filter | Ships with k3s (weak preference); one tool for Ingress and Gateway API; needs Cilium for LoadBalancer IPs |
+| Cilium Gateway | No external-auth filter | Simplest, but auth would need a separate proxy (e.g. oauth2-proxy) |
 
-- **Confidence:** inferred
+**Trade-offs:** Two ingress controllers run on Talos until this is settled. See [open questions](../open-questions.md).
 
-**Why:** No port forwarding, and the home IP isn't exposed.
+## Nothing exposed directly; public apps go through a Cloudflare tunnel
 
-**Alternatives:** Port forwarding to a public IP. A VPN (Tailscale/WireGuard) for remote access. Neither is used. Why not isn't recorded.
+- **Confidence:** confirmed
+
+**Why:** Nothing should be directly reachable from the internet without a good reason. The tunnel needs no port
+forwarding and doesn't expose the home IP.
+
+**Alternatives:** A VPN (Tailscale/WireGuard) hasn't been tried. Some apps are hosted for family, and pointing
+them at a web page is much easier than setting up a VPN on their machines. There is no other remote access.
 
 **Trade-offs:** Public access depends on Cloudflare.

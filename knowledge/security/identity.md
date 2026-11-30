@@ -1,9 +1,9 @@
 ---
 type: Platform Component
 title: Identity and SSO
-description: Authentik as the identity provider for the Talos cluster's apps. Dex for Omni and the k3s cluster.
+description: Authentik as the identity provider for the Talos cluster's apps, Dex being trialled, and whether a simpler provider would do.
 tags: [security, identity, sso, authentik, dex]
-generated: { by: "process:claude-code", at: "2026-11-30T01:00:00Z" }
+generated: { by: "process:claude-code", at: "2026-11-30T03:30:00Z" }
 sources:
   - id: authentik
     resource: ../../kubernetes/apps/authentik
@@ -20,24 +20,25 @@ sources:
 - **Authentik** runs in the Talos cluster, with a CloudNativePG database, exposed on `envoy-external`.
   It provides OIDC (Gitea logs in with it) and an LDAP outpost (`ldap_route.yaml`). Apps with no
   login of their own sit behind Traefik forward-auth (the `traefik-authentik` middleware).
-- **Dex** provides OIDC for Omni (`stacks/omni`) and is deployed in the k3s cluster's shared infra (`clusters/infra/dex`).
+- **Dex** is configured for Omni (`stacks/omni`) and in the k3s cluster's shared infra (`clusters/infra/dex`), but it **isn't fully set up yet**.
+  I tried it because Omni recommends it.
 
 # Decisions
 
 ## Use Authentik as the main identity provider
 
-- **Confidence:** inferred
+- **Confidence:** confirmed · **Status:** open to replacing
 
-**Why:** One login for every app, with a full admin UI, OIDC, LDAP and forward-auth.
+**Why:** One login for every app, with OIDC, LDAP and forward auth.
 
-**Alternatives:** Authelia is lighter but has no full identity provider or admin UI. Keycloak is heavier.
+**Reconsidering:** I don't need customisable login flows, which are Authentik's main strength. I may move to an
+Active Directory (e.g. a Samba AD DC) plus social logins. Then a simpler identity provider could do the job:
 
-**Trade-offs:** If Authentik is down, SSO logins fail. Keep local admin accounts for Gitea, Grafana and Proxmox.
-Forward-auth currently depends on Traefik. An Envoy Gateway `SecurityPolicy` (ext-auth or OIDC) would
-replace it once Traefik is retired.
+| Option | Fit (to verify) |
+|--------|-----------------|
+| Dex | OIDC broker with LDAP/AD and social-login connectors. No forward auth of its own (pair it with oauth2-proxy). Omni recommends it |
+| Authelia | Forward auth + OIDC provider with an LDAP/AD backend. Lighter than Authentik |
+| Authentik (current) | Does everything, heaviest to run |
 
-## Use Dex for Omni
-
-- **Confidence:** inferred
-
-**Why:** Omni lives outside the cluster it would manage, so its login can't depend on Authentik running in that cluster.
+**Trade-offs:** If the identity provider is down, SSO logins fail. Keep local admin accounts for Gitea, Grafana and Proxmox.
+Forward auth currently depends on Traefik (see [Ingress and DNS](../networking/ingress-and-dns.md)).

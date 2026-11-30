@@ -3,7 +3,7 @@ type: Platform Component
 title: Cilium
 description: Cilium as the CNI in both clusters, replacing kube-proxy, with L2-announced LoadBalancer IPs.
 tags: [network, cni, cilium]
-generated: { by: "process:claude-code", at: "2026-11-30T01:00:00Z" }
+generated: { by: "process:claude-code", at: "2026-11-30T03:30:00Z" }
 sources:
   - id: talos-cilium-patch
     resource: ../../talos/patches/global/cilium.yaml
@@ -23,14 +23,16 @@ sources:
 
 # Decisions
 
-## Use Cilium instead of Flannel + MetalLB
+## Use Cilium as the CNI and load balancer
 
-- **Confidence:** inferred
+- **Confidence:** confirmed
 
-**Why:** One component handles the CNI, service load balancing and network policy.
+**Why:** It's the recommended setup for Talos. One component handles the CNI, service load balancing and network policy.
 
-**Previously:** MetalLB (`archived/metallb`).
+MetalLB (`archived/metallb`) was only an experiment and was never used in earnest.
 
-**Alternatives:** Multus for a second storage NIC was tried and archived (`archived/multus`).
-
-**Trade-offs:** Cilium has to be installed before anything else. It's in the helmfile bootstrap.
+**Trade-offs:**
+- Cilium has to be installed before anything else. It's in the helmfile bootstrap.
+- **No dedicated storage network.** I tried Multus (`archived/multus`) to give Longhorn/Rook a second NIC on the
+  storage network (10.10.11.0/24, MTU 9000) and couldn't get it working on Talos. Cilium doesn't bundle the
+  extra CNI plugins Multus needs (e.g. `macvlan`). This is what blocks in-cluster Rook (see [Storage classes](../storage/storage-classes.md)).

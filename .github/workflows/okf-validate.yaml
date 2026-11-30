@@ -37,5 +37,6 @@ jobs:
           "$RUNNER_TEMP/venv/bin/pip" install --quiet pyyaml==6.0.2
 
       - name: Validate
-        run: |
-          "$RUNNER_TEMP/venv/bin/python" scripts/okf/validate.py knowledge/ --strict
+        env:
+          PYTHON: ${{ runner.temp }}/venv/bin/python
+        run: scripts/okf/validate.sh

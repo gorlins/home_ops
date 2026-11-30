@@ -74,8 +74,8 @@ concept for it and link to it from the topic.
 2. **Link to config, don't copy it.** List the files a concept describes in `sources`
    and link them from the body, so drift is easy to spot. Use relative paths to files in this repo
    (for example `../../talos/talconfig.yaml`), not GitHub URLs, so links work on any branch and offline.
-3. **Validate** with the vendored OKF reference validator (needs PyYAML):
-   `python3 scripts/okf/validate.py knowledge/ --strict`. CI runs the same check on every PR that touches `knowledge/`.
+3. **Validate** with the OKF reference validator, fetched at a pinned commit (needs PyYAML):
+   `scripts/okf/validate.sh` (runs `validate.py knowledge/ --strict`). CI runs the same check on every PR that touches `knowledge/`.
 
 # Decisions
 
