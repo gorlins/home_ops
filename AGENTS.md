@@ -1,19 +1,24 @@
 # Agent guide
 
-This is a homelab GitOps repo: Talos Linux on Proxmox, reconciled by Flux.
+This is a homelab GitOps repo: a Talos Linux cluster on Proxmox plus a k3s cluster, both reconciled by Flux.
 
-**Read [`docs/`](./docs/README.md) first.** It holds the system overview,
-inventory, and the decision log (`docs/decisions/`) explaining why things are
-the way they are. Don't re-litigate an accepted ADR without saying so explicitly.
+**Read [`knowledge/`](./knowledge/index.md) first.** It is an
+[Open Knowledge Format](https://github.com/open-knowledge-format/open-knowledge-format) v0.3 bundle,
+organised by theme. Each concept describes the current state of a topic and the decisions behind it.
+[`knowledge/conventions.md`](./knowledge/conventions.md) explains the format.
+Don't reverse a recorded decision without saying so explicitly.
 
 When you make a change:
 
-- If it changes or reverses a decision, add a new ADR (copy `docs/decisions/_template.md`,
-  next free number) and mark the old one `superseded`. Update `docs/decisions/README.md`.
-- If it resolves something in `docs/open-questions.md`, remove that bullet.
-- If it changes nodes, IPs or external services, update `docs/inventory.md`.
-- Never put secrets in docs. Kubernetes secrets go in `*.sops.yaml`, Terraform secrets in `*.enc.yaml`.
+- Update the concept that covers it: its current state, and its `# Decisions` section if the reasoning changed.
+  Keep the old reasoning as a `**Previously:**` line. Bump `generated.at`.
+- Never add a `verified` entry. Only the owner marks content as reviewed.
+- Add a dated entry to `knowledge/log.md` for meaningful changes.
+- If it resolves something in `knowledge/open-questions.md`, remove that bullet.
+- Keep `index.md` files in sync when adding or moving concepts.
+- Never put secrets in the knowledge bundle. Kubernetes secrets go in `*.sops.yaml`, Terraform secrets in `*.enc.yaml`.
 
-Layout: apps live in `kubernetes/apps/<namespace>/<app>/` (`ks.yaml` + `app/`);
-Talos config in `talos/` (talhelper); Proxmox templates in `proxmox.tf`;
-disabled apps in `archived/`; runbook snippets in `NOTES.md`.
+Layout: the Talos cluster's apps live in `kubernetes/apps/<namespace>/<app>/` (`ks.yaml` + `app/`).
+The k3s cluster lives in `clusters/k3s` + `clusters/infra`, which is the layout to converge on.
+Talos config is in `talos/` (talhelper), Proxmox templates in `proxmox.tf`, disabled apps in `archived/`,
+and runbook snippets in `NOTES.md`.

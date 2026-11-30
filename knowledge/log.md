@@ -1,0 +1,8 @@
+# Directory Update Log
+
+## 2026-11-30
+* **Restructure**: Converted the knowledge base to an Open Knowledge Format v0.3 bundle. Organised it by theme instead of numbered ADRs; decisions now live in the topic they concern.
+* **Update**: The k3s cluster is described as a second, in-progress cluster rather than a retired one. Recorded the plan to converge on `clusters/` for multiple clusters.
+
+## 2026-11-29
+* **Creation**: Initial knowledge dump reconstructed from the repo contents.
