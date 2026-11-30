@@ -12,7 +12,8 @@ When you make a change:
 
 - Update the concept that covers it: its current state, and its `# Decisions` section if the reasoning changed.
   Keep the old reasoning as a `**Previously:**` line. Bump `generated.at`.
-- Never add a `verified` entry. Only the owner marks content as reviewed.
+- Never add a `verified` entry on your own judgement. Add one only when the owner explicitly says
+  which concepts they've verified, following "Verification on request" in `knowledge/conventions.md`.
 - Add a dated entry to `knowledge/log.md` for meaningful changes.
 - If it resolves something in `knowledge/open-questions.md`, remove that bullet.
 - Keep `index.md` files in sync when adding or moving concepts.
