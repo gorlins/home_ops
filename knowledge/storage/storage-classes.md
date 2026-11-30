@@ -1,0 +1,84 @@
+---
+type: Platform Component
+title: Storage classes
+description: The storage classes on the Talos cluster (ceph-rbd from Proxmox Ceph, Longhorn, local-path), the principles for choosing between them, and the known gaps.
+tags: [storage, ceph, rook, longhorn]
+generated: { by: "process:claude-code", at: "2026-11-30T03:30:00Z" }
+verified: { by: "human:gorlins", at: "2026-11-30T03:37:32Z" }
+sources:
+  - id: rook-ceph-pve
+    resource: ../../kubernetes/apps/rook-ceph-pve/rook-ceph-pve/helmrelease.yaml
+  - id: longhorn
+    resource: ../../kubernetes/apps/longhorn-system/longhorn/helmrelease.yaml
+  - id: local-path
+    resource: ../../kubernetes/apps/local-path-storage/local-path-storage/helmrelease.yaml
+  - id: immich-pvc
+    resource: ../../kubernetes/apps/immich/immich/pvc.yaml
+  - id: notes
+    resource: ../../NOTES.md
+---
+
+# Principles
+
+- **Kubernetes should mostly use in-cluster storage.** The cluster shouldn't depend on Proxmox Ceph
+  for data it can hold itself, especially data that can be rebuilt (e.g. Prometheus).
+- **Large or important files go on Ceph.** Ceph on Proxmox mainly holds Proxmox VM drives. CephFS holds
+  important file storage (Paperless, Immich, ...), especially large data.
+- **Apps that replicate themselves get plain local disk.**
+
+# Current state
+
+| Class | Backend | Use for | Examples |
+|-------|---------|---------|----------|
+| `longhorn` | Longhorn on worker disks, backups to B2 | In-cluster state, especially data that can be rebuilt | gitea-runner `/data` |
+| `local-path` | `/var/mnt/data` on each worker | Apps that replicate their own data | CloudNativePG Postgres |
+| `ceph-rbd` | Proxmox's Ceph cluster, consumed by **Rook in external mode** (`rook-ceph-pve`) | Large or important data | Immich library |
+
+The Talos VMs' own disks are on **local Proxmox storage**, not on Ceph. Only PVs using `ceph-rbd` touch Ceph.
+
+To move a PVC between classes, use `korb` (see [`NOTES.md`](../../NOTES.md)).
+
+## Known gaps
+
+- **Longhorn has no bitrot protection** of the kind Ceph's scrubbing gives. That makes me less comfortable trusting it with important data.
+- **A Longhorn volume can't be bigger than one disk.** Ceph can spread a volume across disks.
+- **Proxmox-managed Ceph is awkward**: it doesn't work well with the Ceph dashboard, and S3 (RGW) isn't easy to set up.
+- There is **no cohesive storage plan** yet. See [open questions](../open-questions.md).
+
+# Decisions
+
+## Use the hypervisor's Ceph instead of running Ceph in the cluster
+
+- **Confidence:** confirmed
+
+**Why:** In-cluster Rook didn't work out on Talos:
+- I couldn't get Multus working with Cilium, and didn't want Ceph on a single network without a dedicated storage network.
+- There were no spare disks. The only candidate was the 500 GB NVMe passed through by PCI to the Talos VMs.
+
+**Previously:** Rook ran a Ceph cluster inside Kubernetes (`archived/rook-ceph`, `scripts/purge_ceph.sh`).
+
+**Trade-offs:** Large data on the Talos cluster depends on Proxmox. I'd reconsider in-cluster Rook if it turns out to be the right design
+and the storage network problem can be solved (see [Cilium](../networking/cilium.md)).
+
+## Put databases on local-path, not replicated storage
+
+- **Confidence:** confirmed
+
+**Why:** CloudNativePG already keeps 3 replicas. Replicated block storage underneath would
+waste space and I/O.
+
+**Trade-offs:** Being tied to a node is how this works, not a side effect. The real cost is recovery: if a worker is lost,
+the CloudNativePG instance on it can't move until its PVC is deleted by hand. CloudNativePG then re-clones it from the
+primary, which takes longer as the database grows (see "Check and fix a cnpg cluster" in [`NOTES.md`](../../NOTES.md)).
+
+**Alternatives:** Topology-aware, single-replica Longhorn (e.g. `dataLocality: strict-local`) gives the same
+node-local layout plus Longhorn snapshots and tooling. It's an option if needed, but local-path is simpler.
+
+## Keep Longhorn for in-cluster replicated volumes
+
+- **Confidence:** confirmed
+
+**Why:** Built-in backups to B2 and per-volume replication, with no dependency on Proxmox. It suits
+data that can be rebuilt, rather than relying on external Ceph. The k3s cluster uses Longhorn as well.
+
+**Trade-offs:** No bitrot protection, and volumes are limited to one disk (see Known gaps).

@@ -1,0 +1,57 @@
+---
+type: Backlog
+title: Open questions and loose ends
+description: Migrations in progress, decisions still to make, and the few facts worth recording.
+tags: [backlog]
+generated: { by: "process:claude-code", at: "2026-11-30T03:30:00Z" }
+---
+
+# Open questions and loose ends
+
+When one is resolved, record the outcome in the concept it concerns, add a `log.md` entry, and delete the bullet here.
+This bundle doesn't try to document everything: only what is worth knowing later.
+
+## Migrations in progress
+
+- [ ] **Converge on `clusters/`.** Move the Talos cluster's apps out of `kubernetes/` into `clusters/<talos-cluster>/`
+      plus shared `clusters/infra/`. Re-point its Flux sync path without pruning, and update `flux-local` and Renovate paths.
+      ([Flux and repo layout](gitops/flux.md))
+- [ ] **Merge the private Ansible repo into this one**, moving its roles and inventory here and its secrets to SOPS. Then the inventory
+      has one source of truth. ([Nodes](hardware/nodes.md), [External services](hardware/external-services.md))
+- [ ] **Prune what doesn't add value.** Delete `archived/observability/` and other template leftovers that do nothing useful.
+      ([Monitoring](observability/monitoring.md))
+- [ ] **Replace the template `README.md`** with a short description of this lab that links to `knowledge/`.
+- [ ] Empty files at the repo root: `config_rook_external.sh`, `mtest.yaml`.
+
+## Decisions to make
+
+- [ ] **One Gateway API implementation for both clusters that does forward auth.** Forward auth is the only reason Traefik
+      still runs on Talos. The candidates are Envoy Gateway (`SecurityPolicy` ext auth), Traefik (k3s default, ForwardAuth
+      middleware) and Cilium Gateway (no ext auth). Simplest wins. ([Ingress and DNS](networking/ingress-and-dns.md))
+- [ ] **Identity provider.** Keep Authentik, or move to something simpler (Dex, Authelia), possibly with a Samba AD DC
+      and social logins. Best decided together with the gateway, since both affect forward auth. ([Identity](security/identity.md))
+- [ ] **Replace talhelper (abandoned).** Manage Talos with Omni or Terraform (`talos.tf` and `modules/talos_cluster` already exist),
+      or drop Talos for k3s. Whatever is picked decides the fate of `stacks/omni` and the Terraform Talos module.
+      ([Talos cluster](clusters/talos-cluster.md))
+- [ ] **A cohesive storage plan.** Longhorn lacks bitrot protection and can't span disks. Proxmox-managed Ceph is awkward
+      (Ceph dashboard, S3). In-cluster Rook is blocked on a storage network. ([Storage classes](storage/storage-classes.md))
+- [ ] **Storage network** (10.10.11.0/24, MTU 9000, the Ceph network): commented out on every Talos worker. It's only useful if
+      Rook or Longhorn get a dedicated storage NIC, which needs Multus working with Cilium. ([Cilium](networking/cilium.md))
+- [ ] **What the k3s cluster is for.** ([k3s cluster](clusters/k3s-cluster.md))
+- [ ] **Gitea vs. self-hosted GitLab** for sensitive repos, given GitLab's better MCP/Claude support. Probably overkill. ([Gitea](apps/gitea.md))
+- [ ] **Paperless and Nextcloud AIO in Kubernetes?** Paperless has no official chart. Nextcloud's Helm release lacks AIO features
+      such as backup. ([Compose stacks](apps/compose-stacks.md))
+- [ ] **One Cloudflare tunnel or two?** Docker apps and the cluster each have their own. Merging them would be simpler, but Docker apps
+      would then depend on Kubernetes. ([Compose stacks](apps/compose-stacks.md))
+- [ ] **CoreDNS**: the Flux app and the helmfile bootstrap entry are both commented out, so Talos's built-in CoreDNS is in use.
+      If that's intended, delete `kubernetes/apps/kube-system/coredns`.
+- [ ] **Headlamp in the cluster**: I use Headlamp locally, and couldn't get RBAC working for the in-cluster deployment.
+      Is a deployed copy worth it, or should `kubernetes/apps/kube-system/headlamp` go?
+- [ ] **Talos disk encryption** with the TPM, and Secure Boot for `talos-opti`. ([Talos cluster](clusters/talos-cluster.md))
+- [ ] **`cnpg-system/cluster-example`**: a sample cluster that is still deployed?
+
+## Worth recording
+
+- [ ] Date of the last **restore test** for CloudNativePG and Longhorn. ([Postgres](storage/postgres.md))
+- [ ] How the **Compose stacks' data is backed up**. ([Compose stacks](apps/compose-stacks.md))
+- [ ] Where **alerts** go (Alertmanager receiver, Gatus notifications), and what ships logs to Loki. ([Monitoring](observability/monitoring.md))

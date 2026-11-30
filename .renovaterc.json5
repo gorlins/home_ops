@@ -180,5 +180,15 @@
       ],
       datasourceTemplate: "{{#if datasource}}{{{datasource}}}{{else}}github-releases{{/if}}",
     },
+    {
+      description: "Process pinned git commits",
+      customType: "regex",
+      managerFilePatterns: ["/(^|/).+\\.sh$/"],
+      matchStrings: [
+        // # renovate: datasource=git-refs depName=https://github.com/org/repo currentValue=main
+        // SOME_REF=<40-char commit sha>
+        "datasource=(?<datasource>git-refs) depName=(?<depName>\\S+) currentValue=(?<currentValue>\\S+)\\n[A-Z_]+=(?<currentDigest>[0-9a-f]{40})",
+      ],
+    },
   ],
 }
