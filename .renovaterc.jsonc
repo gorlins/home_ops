@@ -163,8 +163,13 @@
       "addLabels": ["renovate/github-release"]
     },
     {
-      "description": "Hold .0 releases until they are 60 days old, then open a PR instead of auto-merging",
-      "matchNewValue": "/\\.0($|\\.)/",
+      "description": "Hold new feature releases (x.y.0) for 60 days; they may then auto-merge like other minor updates",
+      "matchNewValue": "/\\.0$/",
+      "minimumReleaseAge": "60 days"
+    },
+    {
+      "description": "Hold major (breaking) updates for 60 days, then open a PR; never auto-merge",
+      "matchUpdateTypes": ["major"],
       "minimumReleaseAge": "60 days",
       "automerge": false
     },

@@ -3,7 +3,7 @@
 ## 2026-12-01
 * **Update**: Pinned the HelmReleases that had no chart version (dex, authentik, cloudnative-pg, plugin-barman-cloud, headlamp, traefik, rook-ceph-cluster) so Renovate tracks them, and fixed the `.mise.toml` entry in Renovate's `ignorePaths` (`gitops/renovate`).
 * **Update**: Pinned `rook-ceph-pve`'s Ceph image to v20.2.5 to match Proxmox Ceph Tentacle, and capped Renovate to v20.2.x patches for it and the Grafana Ceph dashboards' tag (`storage/storage-classes`). Renovate now ignores everything under `archived/` (the old `archived/*` pattern missed nested files).
-* **Update**: Renovate now offers `.0` releases once they are 60 days old instead of never, as PRs that are not auto-merged (`gitops/renovate`).
+* **Update**: Renovate now offers `x.y.0` releases once they are 60 days old instead of never. Minor ones may auto-merge. Major updates also wait 60 days and are never auto-merged (`gitops/renovate`).
 
 ## 2026-11-30
 * **Update**: Pinned Ceph CSI to v3.17.2 in the Rook operator values and capped Renovate below v3.18, because v3.18 needs x86-64-v3 CPUs (`storage/storage-classes`).
