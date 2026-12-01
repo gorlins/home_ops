@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-12-01
+* **Update**: Pinned `rook-ceph-pve`'s Ceph image to v20.2.4 to match Proxmox Ceph Tentacle, and capped Renovate to v20.2.x patches (`storage/storage-classes`).
 * **Update**: Renovate now offers `.0` releases once they are 60 days old instead of never (`gitops/renovate`).
 
 ## 2026-11-30

@@ -172,6 +172,12 @@
       "matchDatasources": ["docker"],
       "matchPackageNames": ["quay.io/cephcsi/cephcsi"],
       "allowedVersions": "<3.18.0"
+    },
+    {
+      "description": "Keep Rook's Ceph image on the release Proxmox runs (Tentacle v20.2); patches only",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["quay.io/ceph/ceph"],
+      "allowedVersions": "/^v20\\.2\\.\\d+$/"
     }
   ],
   "customManagers": [

@@ -15,7 +15,8 @@ sources:
 Renovate ([`.renovaterc.jsonc`](../../.renovaterc.jsonc)) runs with semantic commits and a dependency
 dashboard. Minor, patch and digest updates **auto-merge straight to `main`** (branch automerge),
 some only after a 3-day minimum release age. `.0` releases (any version containing `.0.` or ending in `.0`)
-wait **60 days** before Renovate offers them. Major updates get PRs. Most commits in the git history are Renovate's.
+wait **60 days** before Renovate offers them. Some packages are capped: Ceph CSI below v3.18 and the Ceph image at v20.2.x
+(see [Storage classes](../storage/storage-classes.md)). Major updates get PRs. Most commits in the git history are Renovate's.
 
 # Decisions
 
