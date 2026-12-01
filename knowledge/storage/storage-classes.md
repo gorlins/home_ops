@@ -3,7 +3,7 @@ type: Platform Component
 title: Storage classes
 description: The storage classes on the Talos cluster (ceph-rbd from Proxmox Ceph, Longhorn, local-path), the principles for choosing between them, and the known gaps.
 tags: [storage, ceph, rook, longhorn]
-generated: { by: "process:claude-code", at: "2026-12-01T19:00:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-01T19:30:00Z" }
 verified: { by: "human:gorlins", at: "2026-11-30T03:37:32Z" }
 sources:
   - id: rook-ceph-pve
@@ -86,7 +86,9 @@ v3.17 or all hosts are v3.
 
 **Why:** Rook here only connects to Proxmox's Ceph (external mode). Its Ceph client should match the release
 Proxmox runs, Tentacle (v20.2), not whatever the Rook chart ships next. `cephImage.tag` is set in
-`rook-ceph-pve` with a `# renovate:` annotation. Renovate only offers `v20.2.x` patches for `quay.io/ceph/ceph`.
+`rook-ceph-pve` with a `# renovate:` annotation. The Grafana Ceph dashboards are fetched at the same release
+(`CEPH_TAG` in [`grafana/ks.yaml`](../../kubernetes/apps/observability/grafana/ks.yaml)). Renovate only offers `v20.2.x`
+patches for both `quay.io/ceph/ceph` and `ceph/ceph`.
 
 **Trade-offs:** Upgrading Proxmox's Ceph to a new release means raising this cap by hand.
 

@@ -17,10 +17,11 @@ spec:
   values:
     operatorNamespace: rook-ceph
     # Match the Ceph release Proxmox runs (Tentacle, v20.2). Renovate only offers v20.2.x patches.
+    # Keep in step with CEPH_TAG in observability/grafana/ks.yaml (Ceph dashboards).
     cephImage:
       repository: quay.io/ceph/ceph
       # renovate: datasource=docker depName=quay.io/ceph/ceph
-      tag: v20.2.4
+      tag: v20.2.5
     # All values below are taken from the CephCluster CRD
     # -- Cluster configuration.
     # @default -- See [below](#ceph-cluster-spec)

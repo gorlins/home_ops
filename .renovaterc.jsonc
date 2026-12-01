@@ -14,7 +14,7 @@
     "title": "Renovate Dashboard 🤖"
   },
   "schedule": ["every weekend"],
-  "ignorePaths": ["**/*.sops.*", ",.mise.toml'", "archived/*", "templates/*"],
+  "ignorePaths": ["**/*.sops.*", ",.mise.toml'", "archived/**", "templates/**"],
   "flux": {
     "managerFilePatterns": [
       "/(^|/)kubernetes/.+\\.ya?ml(?:\\.j2)?$/",
@@ -174,9 +174,8 @@
       "allowedVersions": "<3.18.0"
     },
     {
-      "description": "Keep Rook's Ceph image on the release Proxmox runs (Tentacle v20.2); patches only",
-      "matchDatasources": ["docker"],
-      "matchPackageNames": ["quay.io/ceph/ceph"],
+      "description": "Keep Ceph (Rook's image and the Grafana dashboards' tag) on the release Proxmox runs (Tentacle v20.2); patches only",
+      "matchPackageNames": ["quay.io/ceph/ceph", "ceph/ceph"],
       "allowedVersions": "/^v20\\.2\\.\\d+$/"
     }
   ],

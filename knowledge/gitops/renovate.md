@@ -3,7 +3,7 @@ type: Platform Component
 title: Renovate
 description: Automated updates for images, charts, Talos, Terraform providers and VM images, and the auto-merge policy.
 tags: [maintenance, renovate]
-generated: { by: "process:claude-code", at: "2026-12-01T18:00:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-01T19:30:00Z" }
 verified: { by: "human:gorlins", at: "2026-11-30T03:27:46Z" }
 sources:
   - id: renovate-config
@@ -16,7 +16,8 @@ Renovate ([`.renovaterc.jsonc`](../../.renovaterc.jsonc)) runs with semantic com
 dashboard. Minor, patch and digest updates **auto-merge straight to `main`** (branch automerge),
 some only after a 3-day minimum release age. `.0` releases (any version containing `.0.` or ending in `.0`)
 wait **60 days** before Renovate offers them. Some packages are capped: Ceph CSI below v3.18 and the Ceph image at v20.2.x
-(see [Storage classes](../storage/storage-classes.md)). Major updates get PRs. Most commits in the git history are Renovate's.
+(see [Storage classes](../storage/storage-classes.md)), including the `ceph/ceph` tag the Grafana Ceph dashboards use.
+Renovate ignores SOPS files and everything under `archived/` and `templates/`. Major updates get PRs. Most commits in the git history are Renovate's.
 
 # Decisions
 
