@@ -14,7 +14,7 @@
     "title": "Renovate Dashboard 🤖"
   },
   "schedule": ["every weekend"],
-  "ignorePaths": ["**/*.sops.*", ",.mise.toml'", "archived/*", "templates/*"],
+  "ignorePaths": ["**/*.sops.*", ".mise.toml", "archived/**", "templates/**"],
   "flux": {
     "managerFilePatterns": [
       "/(^|/)kubernetes/.+\\.ya?ml(?:\\.j2)?$/",
@@ -163,15 +163,26 @@
       "addLabels": ["renovate/github-release"]
     },
     {
-      "description": "Ignore .0 releases to avoid initial release issues",
-      "matchPackageNames": ["*"],
-      "allowedVersions": "!/\\.0($|\\.)/"
+      "description": "Hold new feature releases (x.y.0) for 60 days; they may then auto-merge like other minor updates",
+      "matchNewValue": "/\\.0$/",
+      "minimumReleaseAge": "60 days"
+    },
+    {
+      "description": "Hold major (breaking) updates for 60 days, then open a PR; never auto-merge",
+      "matchUpdateTypes": ["major"],
+      "minimumReleaseAge": "60 days",
+      "automerge": false
     },
     {
       "description": "Ceph CSI v3.18+ is built on Rocky Linux 10 and needs x86-64-v3 CPUs, which not every Proxmox host has",
       "matchDatasources": ["docker"],
       "matchPackageNames": ["quay.io/cephcsi/cephcsi"],
       "allowedVersions": "<3.18.0"
+    },
+    {
+      "description": "Keep Ceph (Rook's image and the Grafana dashboards' tag) on the release Proxmox runs (Tentacle v20.2); patches only",
+      "matchPackageNames": ["quay.io/ceph/ceph", "ceph/ceph"],
+      "allowedVersions": "/^v20\\.2\\.\\d+$/"
     }
   ],
   "customManagers": [
