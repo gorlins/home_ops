@@ -14,7 +14,7 @@
     "title": "Renovate Dashboard 🤖"
   },
   "schedule": ["every weekend"],
-  "ignorePaths": ["**/*.sops.*", ",.mise.toml'", "archived/**", "templates/**"],
+  "ignorePaths": ["**/*.sops.*", ".mise.toml", "archived/**", "templates/**"],
   "flux": {
     "managerFilePatterns": [
       "/(^|/)kubernetes/.+\\.ya?ml(?:\\.j2)?$/",
