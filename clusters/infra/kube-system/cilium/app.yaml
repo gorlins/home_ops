@@ -40,6 +40,12 @@ spec:
       enabled: true
       relay:
         enabled: true
+      tls:
+        auto:
+          # The default "helm" method reuses its certs on every upgrade and never renews them;
+          # they expired after a year. certgen regenerates them on a schedule instead.
+          method: cronJob
+          schedule: "0 0 1 */4 *"
       ui:
         enabled: true
 

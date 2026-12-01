@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-12-01
+* **Update**: Hubble TLS certs now rotate via Cilium's certgen CronJob in both clusters. The chart's default `helm` method never renewed them, and they expired, breaking `hubble-relay` and the Cilium HelmRelease (`networking/cilium`).
 * **Update**: Pinned the HelmReleases that had no chart version (dex, authentik, cloudnative-pg, plugin-barman-cloud, headlamp, traefik, rook-ceph-cluster) so Renovate tracks them, and fixed the `.mise.toml` entry in Renovate's `ignorePaths` (`gitops/renovate`).
 * **Update**: Pinned `rook-ceph-pve`'s Ceph image to v20.2.5 to match Proxmox Ceph Tentacle, and capped Renovate to v20.2.x patches for it and the Grafana Ceph dashboards' tag (`storage/storage-classes`). Renovate now ignores everything under `archived/` (the old `archived/*` pattern missed nested files).
 * **Update**: Renovate now offers `x.y.0` releases once they are 60 days old instead of never. Minor ones may auto-merge. Major updates also wait 60 days and are never auto-merged (`gitops/renovate`).
