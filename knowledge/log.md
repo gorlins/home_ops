@@ -1,5 +1,8 @@
 # Directory Update Log
 
+## 2026-12-01
+* **Update**: Renovate now offers `.0` releases once they are 60 days old instead of never (`gitops/renovate`).
+
 ## 2026-11-30
 * **Update**: Pinned Ceph CSI to v3.17.2 in the Rook operator values and capped Renovate below v3.18, because v3.18 needs x86-64-v3 CPUs (`storage/storage-classes`).
 * **Verification**: Verified by the owner through file-level PR comments: `apps/gitea`, `clusters/talos-cluster`, `hardware/nodes`, `hardware/proxmox`, `gitops/flux`, `gitops/renovate`, `gitops/secrets`, `hardware/external-services`, `networking/cilium`, `networking/ingress-and-dns`, `observability/monitoring`, `security/identity`, `storage/postgres`, `storage/storage-classes`. The four relabelled concepts are verified at the relabel time, per the owner's instruction.

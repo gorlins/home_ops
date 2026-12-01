@@ -163,9 +163,9 @@
       "addLabels": ["renovate/github-release"]
     },
     {
-      "description": "Ignore .0 releases to avoid initial release issues",
-      "matchPackageNames": ["*"],
-      "allowedVersions": "!/\\.0($|\\.)/"
+      "description": "Hold .0 releases until they are 60 days old, to avoid initial release issues",
+      "matchNewValue": "/\\.0($|\\.)/",
+      "minimumReleaseAge": "60 days"
     },
     {
       "description": "Ceph CSI v3.18+ is built on Rocky Linux 10 and needs x86-64-v3 CPUs, which not every Proxmox host has",
