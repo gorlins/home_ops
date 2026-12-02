@@ -3,7 +3,7 @@ type: Backlog
 title: Open questions and loose ends
 description: Migrations in progress, decisions still to make, and the few facts worth recording.
 tags: [backlog]
-generated: { by: "process:claude-code", at: "2026-12-02T18:00:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-02T20:00:00Z" }
 ---
 
 # Open questions and loose ends
@@ -53,14 +53,13 @@ This bundle doesn't try to document everything: only what is worth knowing later
 ## Security (design-level only)
 
 This file is public. Findings that can be read from config are in [Exposure and threat model](security/exposure.md).
-Questions about live state (ports, token scopes, firewall rules) are tracked privately. Design choices:
+Questions about live state (ports, token scopes, firewall rules) are tracked in draft GitHub security advisories. Design choices:
 
 - [ ] Cloudflare Access in front of public hostnames, and/or Authentik moved internal. ([Identity](security/identity.md))
 - [ ] Split the age key so no cluster can decrypt the Talos PKI or Terraform secrets. ([Secrets](gitops/secrets.md))
 - [ ] Allow only labelled namespaces on `envoy-external`, and default-deny NetworkPolicies where apps are public.
 - [ ] Move the Compose tunnel's routes into git, and take the email and placeholder secret out of `stacks/omni/dex.yaml`.
 - [ ] Document the network segments and their intended isolation. ([LAN and VLANs](networking/lan.md))
-- [ ] Where should private security notes live? (A private repo, draft GitHub security advisories, or a password-manager note.)
 
 ## Worth recording
 

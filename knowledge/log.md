@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-12-02
+* **Decision**: Private security findings (live state the repo doesn't show) are kept in draft GitHub security advisories on this repo, never published (`conventions` rule 5, `security/exposure`).
 * **Creation**: Security review, design level only. Added `security/exposure` (threat model, exposure by design, hardening plan),
   `security/secret-inventory` (what each committed credential is, how to revoke it, its target scope) and a draft `networking/lan`.
   Proposed splitting the age key (`gitops/secrets`) and listed ways to shrink Authentik's public exposure, including Cloudflare Access

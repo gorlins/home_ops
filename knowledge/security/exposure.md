@@ -4,7 +4,7 @@ title: External exposure and threat model
 description: What may be reachable from the internet, the LAN and the management plane, the principles for each, and the design-level hardening plan.
 tags: [security, exposure, threat-model, cloudflare, network]
 status: draft
-generated: { by: "process:claude-code", at: "2026-12-02T19:00:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-02T20:00:00Z" }
 sources:
   - id: envoy
     resource: ../../kubernetes/apps/network/envoy-gateway/app/envoy.yaml
@@ -148,4 +148,5 @@ helps get it fixed. Live state the repo doesn't show is different: publishing it
 
 **How:** Public: principles, architecture, plans, and anything derivable from the repo. Private: which ports are actually forwarded,
 actual token scopes and permissions, firewall and inter-VLAN rules, device models and firmware, where key backups are kept,
-and confirmed exploitability. When a gap is fixed, the resulting control can be documented here.
+and confirmed exploitability. These go in **draft GitHub security advisories** on this repo, which stay private
+unless published (never publish them). When a gap is fixed, close the advisory and document the resulting control here.

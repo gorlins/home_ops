@@ -3,7 +3,7 @@ type: Guide
 title: Conventions for this knowledge bundle
 description: How the bundle is organised, how to record a decision, and how to mark content as reviewed.
 tags: [meta, docs]
-generated: { by: "process:claude-code", at: "2026-12-02T19:00:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-02T20:00:00Z" }
 sources:
   - id: okf-spec
     resource: https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md
@@ -113,7 +113,8 @@ concept for it and link to it from the topic.
    weaknesses included: anyone else can find it too, and recording it helps get it fixed. Keep private anything that reveals
    **live state the repo doesn't show**: which ports are actually forwarded, actual token scopes and permissions, firewall and
    inter-VLAN rules, device models and firmware, where key backups are kept, confirmed exploitability, and personal details.
-   Track those privately, and document the control here once the gap is fixed.
+   Track those in **draft GitHub security advisories** on this repo (Security → Advisories). Drafts are visible only to
+   the owner and invited collaborators. Never publish them. Close one when its gap is fixed, and document the resulting control here.
    See [Exposure and threat model](security/exposure.md).
 
 # Decisions
