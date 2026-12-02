@@ -3,13 +3,15 @@ type: Platform Component
 title: Storage classes
 description: The storage classes on the Talos cluster (ceph-rbd from Proxmox Ceph, Longhorn, local-path), the principles for choosing between them, and the known gaps.
 tags: [storage, ceph, rook, longhorn]
-generated: { by: "process:claude-code", at: "2026-12-01T19:30:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-02T05:00:00Z" }
 verified: { by: "human:gorlins", at: "2026-11-30T03:37:32Z" }
 sources:
   - id: rook-ceph-pve
     resource: ../../kubernetes/apps/rook-ceph-pve/rook-ceph-pve/helmrelease.yaml
   - id: rook-ceph-operator
     resource: ../../kubernetes/apps/rook-ceph/rook-ceph/helmrelease.yaml
+  - id: ceph-csi-drivers
+    resource: ../../kubernetes/apps/rook-ceph/ceph-csi-drivers/image-set.yaml
   - id: longhorn
     resource: ../../kubernetes/apps/longhorn-system/longhorn/helmrelease.yaml
   - id: local-path
@@ -38,7 +40,7 @@ sources:
 
 The Talos VMs' own disks are on **local Proxmox storage**, not on Ceph. Only PVs using `ceph-rbd` touch Ceph.
 
-The Rook operator (`rook-ceph`) pins the Ceph CSI image to **v3.17.x** (see Decisions).
+`ceph-csi-drivers` pins the Ceph CSI image to **v3.17.x** (see Decisions).
 `rook-ceph-pve` pins the Ceph image to Proxmox's release, **Tentacle v20.2.x** (see Decisions).
 
 To move a PVC between classes, use `korb` (see [`NOTES.md`](../../NOTES.md)).
@@ -72,8 +74,14 @@ and the storage network problem can be solved (see [Cilium](../networking/cilium
 **Why:** From v3.18 the `quay.io/cephcsi/cephcsi` image is built on Rocky Linux 10, whose glibc refuses to start
 on CPUs below x86-64-v3 (`Fatal glibc error: CPU does not support x86-64-v3`). The Talos VMs use `cpu_type = "host"`,
 and not every Proxmox host is v3 (the `racks_v3` HA rule in [`proxmox.tf`](../../proxmox.tf) exists for the same reason),
-so the CSI pods crashed. v3.17.x is still built on `quay.io/ceph/ceph:v20` (EL9). The tag is set in the Rook operator
-chart values (`csi.cephcsi`), and Renovate is capped at `<3.18.0` for that image.
+so the CSI pods crashed. v3.17.x is still built on `quay.io/ceph/ceph:v20` (EL9). The rbd and cephfs drivers each point
+`imageSet` at a ConfigMap of their own (`ceph-csi-drivers/image-set.yaml`). The tag is `CEPHCSI_TAG` in that app's
+`ks.yaml`, and Renovate is capped at `<3.18.0` for that image. The ConfigMap's name includes the tag, because the
+ceph-csi-operator doesn't watch image-set ConfigMaps. A new name changes the Driver specs, so the pods roll.
+
+**Previously:** The tag was set in the Rook operator chart (`csi.cephcsi`), as Rook's docs describe. It never took effect.
+Rook v1.21 blanks `rook-csi-operator-image-set-configmap` whenever its plugin image starts with
+`quay.io/cephcsi/cephcsi:v3.17`, treating it as a stale v1.20 default.
 
 **Alternatives:** Pin the Talos VMs to v3 hosts with an HA rule, at the cost of losing a node's worth of placement.
 

@@ -1,5 +1,8 @@
 # Directory Update Log
 
+## 2026-12-02
+* **Update**: Moved the Ceph CSI pin from the Rook chart to a per-driver image-set ConfigMap in `ceph-csi-drivers`. Rook v1.21 was blanking the old pin because it starts with `quay.io/cephcsi/cephcsi:v3.17` (`storage/storage-classes`).
+
 ## 2026-12-01
 * **Update**: Hubble TLS certs now rotate via Cilium's certgen CronJob in both clusters. The chart's default `helm` method never renewed them, and they expired, breaking `hubble-relay` and the Cilium HelmRelease (`networking/cilium`).
 * **Update**: Pinned the HelmReleases that had no chart version (dex, authentik, cloudnative-pg, plugin-barman-cloud, headlamp, traefik, rook-ceph-cluster) so Renovate tracks them, and fixed the `.mise.toml` entry in Renovate's `ignorePaths` (`gitops/renovate`).

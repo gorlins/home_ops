@@ -29,15 +29,8 @@ spec:
 #      # Metrics port for the CephFS plugin
 #      cephfsLivenessMetricsPort: 9081
 
-    csi:
-      # Pinned below v3.18: from v3.18 the cephcsi image is built on Rocky Linux 10, whose glibc
-      # needs x86-64-v3 ("Fatal glibc error: CPU does not support x86-64-v3"). Not every Proxmox
-      # host has a v3 CPU (see the racks_v3 HA rule in proxmox.tf), and the Talos VMs use cpu_type=host.
-      # v3.17.x is still built on quay.io/ceph/ceph:v20 (EL9). Renovate is capped to match.
-      # Rook renders this into rook-csi-operator-image-set-configmap, which ceph-csi-drivers uses.
-      cephcsi:
-        repository: quay.io/cephcsi/cephcsi
-        tag: v3.17.2
+    # The cephcsi pin lives in ceph-csi-drivers (image-set.yaml), not csi.cephcsi here: Rook v1.21 blanks
+    # rook-csi-operator-image-set-configmap whenever its plugin image starts with quay.io/cephcsi/cephcsi:v3.17.
 
     rbacEnable: true
     rbacAggregate:
