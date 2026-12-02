@@ -3,7 +3,7 @@ type: Backlog
 title: Open questions and loose ends
 description: Migrations in progress, decisions still to make, and the few facts worth recording.
 tags: [backlog]
-generated: { by: "process:claude-code", at: "2026-11-30T03:30:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-02T18:00:00Z" }
 ---
 
 # Open questions and loose ends
@@ -49,6 +49,42 @@ This bundle doesn't try to document everything: only what is worth knowing later
       Is a deployed copy worth it, or should `kubernetes/apps/kube-system/headlamp` go?
 - [ ] **Talos disk encryption** with the TPM, and Secure Boot for `talos-opti`. ([Talos cluster](clusters/talos-cluster.md))
 - [ ] **`cnpg-system/cluster-example`**: a sample cluster that is still deployed?
+
+## Security review (2026-12)
+
+Findings are in [Exposure and threat model](security/exposure.md). These need facts that aren't in the repo.
+
+**Public surface**
+- [ ] **Which hostnames does the Docker-host tunnel** (`stacks/cloudflared`) route, and to what? Is there a catch-all 404?
+- [ ] **Are any ports forwarded** on the router? In particular UDP 50180 for Omni SideroLink (`HOST_PUBLIC_IP`), and is UPnP off?
+- [ ] **Is Cloudflare Access (Zero Trust) used** on any hostname today? Is Cloudflare's WAF or bot protection on?
+- [ ] **Immich login:** password login enabled, or OAuth only? Which clients need it (mobile app, public share links)?
+- [ ] **Is Omni still running**, and who can reach :443, :8090, :8100 and Dex's :5556?
+
+**Credential scope** (fill in [Secret inventory](security/secret-inventory.md))
+- [ ] **Cloudflare:** is each credential a scoped API token, or is any of them the **Global API Key** (Traefik's `CF_API_EMAIL` suggests so)?
+      Which permissions and zones? Are any IP-restricted? Is the same token reused across cert-manager, external-dns, Traefik, Omni and Nextcloud?
+- [ ] **Proxmox:** which user is the Terraform token for (`root@pam`?), is privilege separation on, and which roles does it have?
+- [ ] **B2:** is the key limited to one bucket, and can it delete files? Is Object Lock or file versioning on?
+- [ ] **Cloud-init:** are `ci.keys` public keys only? Is SSH password login disabled on templated VMs?
+- [ ] **GitHub:** 2FA type, branch protection or rulesets on `main`, and which apps (Renovate, Claude, ...) have write access?
+- [ ] Where else is the age key? Only the laptop, LastPass and the cluster?
+
+**Network** (fill in [LAN and VLANs](networking/lan.md))
+- [ ] Router/firewall make and model, and is its config backed up anywhere?
+- [ ] **Which VLANs exist** (IDs, subnets), and which are `cluster` and `home` on Proxmox? Is there a separate management, IoT or guest VLAN?
+- [ ] **Inter-VLAN rules:** can family, IoT or guest devices reach 10.10.10.0/24, especially Proxmox :8006, Talos :50000 and the APIs on :6443?
+- [ ] Where are the Proxmox hosts' own management IPs, and any IPMI/iDRAC?
+- [ ] Why is the NAS `alexandria` dual-homed on `cluster` and `home`? Does it route between them?
+- [ ] Is 10.10.11.0/24 (Ceph) isolated, i.e. not routed?
+- [ ] Does the Talos LoadBalancer pool (the whole /24) overlap with the router's DHCP range?
+
+**Changes to decide** (doc-only review; nothing changed yet)
+- [ ] Put Cloudflare Access in front of public hostnames, and/or move Authentik internal. ([Identity](security/identity.md))
+- [ ] Split the age key so the cluster can't decrypt the Talos PKI or Terraform secrets. ([Secrets](gitops/secrets.md))
+- [ ] Restrict `envoy-external` to labelled namespaces, and add default-deny NetworkPolicies where apps are public.
+- [ ] Move the Docker tunnel's routes into git, or merge the two tunnels.
+- [ ] Take the email address and placeholder client secret out of `stacks/omni/dex.yaml`.
 
 ## Worth recording
 
