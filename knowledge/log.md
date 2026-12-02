@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-12-02
+* **Update**: Set `metadata.namespace` on the `gitea` and `gitea-runner` HelmRepositories and HelmReleases. Both repositories are named `gitea`, so Renovate matched each release to both and logged `Excess registryUrls found for datasource lookup` (`gitops/renovate`).
 * **Update**: Moved the Ceph CSI pin from the Rook chart to a per-driver image-set ConfigMap in `ceph-csi-drivers`. Rook v1.21 was blanking the old pin because it starts with `quay.io/cephcsi/cephcsi:v3.17` (`storage/storage-classes`).
 
 ## 2026-12-01

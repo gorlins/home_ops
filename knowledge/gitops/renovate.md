@@ -3,7 +3,7 @@ type: Platform Component
 title: Renovate
 description: Automated updates for images, charts, Talos, Terraform providers and VM images, and the auto-merge policy.
 tags: [maintenance, renovate]
-generated: { by: "process:claude-code", at: "2026-12-01T21:30:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-02T12:00:00Z" }
 verified: { by: "human:gorlins", at: "2026-11-30T03:27:46Z" }
 sources:
   - id: renovate-config
@@ -18,7 +18,11 @@ some only after a 3-day minimum release age. New feature releases (`x.y.0`)
 and all major updates wait **60 days**. After that, minor ones auto-merge as usual; majors always get a PR. Some packages are capped: Ceph CSI below v3.18 and the Ceph image at v20.2.x
 (see [Storage classes](../storage/storage-classes.md)), including the `ceph/ceph` tag the Grafana Ceph dashboards use.
 Renovate ignores SOPS files, `.mise.toml` (its tools are commented out) and everything under `archived/` and `templates/`.
-Every HelmRelease sets `chart.spec.version` so Renovate can track it. A release without a version silently follows the latest chart. Major updates get PRs. Most commits in the git history are Renovate's.
+Every HelmRelease sets `chart.spec.version` so Renovate can track it. A release without a version silently follows the latest chart. Major updates get PRs.
+Renovate's Flux manager matches a HelmRelease to its HelmRepository by name and `metadata.namespace` as written in the file
+(kustomize's `namespace:` isn't applied), so HelmRepositories and HelmReleases that share a name with another app's set
+`metadata.namespace` explicitly. Otherwise a release matches several repositories and Renovate warns
+`Excess registryUrls found for datasource lookup`. Most commits in the git history are Renovate's.
 
 # Decisions
 
