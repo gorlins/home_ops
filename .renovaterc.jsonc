@@ -173,8 +173,22 @@
       "minimumReleaseAge": "60 days",
       "automerge": false
     },
+    // TODO: Workaround for a Renovate bug; remove once upstream resolves github.com galaxy collections itself.
+    // Symptom: "Failed to look up github-tags package https://github.com/k3s-io/k3s-ansible.git: no-result"
+    // (requirements.yaml), although the tag exists. No upstream issue or docs found as of 2026-12-02.
+    // Cause, in Renovate's source at a869e4f:
+    //   - The ansible-galaxy manager gives `type: git` collections on github.com the github-tags datasource
+    //     but sets packageName to the full URL (handleGitDep):
+    //     https://github.com/renovatebot/renovate/blob/a869e4f8b64c700bd2846004df682422d4608592/lib/modules/manager/ansible-galaxy/collections.ts#L53-L75
+    //   - github-tags splits packageName on "/" into owner and repo, so it queries owner "https:" and an empty repo:
+    //     https://github.com/renovatebot/renovate/blob/a869e4f8b64c700bd2846004df682422d4608592/lib/util/github/graphql/datasource-fetcher.ts#L102-L103
+    //   Upstream tests expect the full URL as packageName, so an upgrade alone won't fix it.
+    // Fix: rewrite https://github.com/<owner>/<repo>[.git] to <owner>/<repo>. Checked with Renovate 41's template engine.
+    // Rejected: overrideDatasource "git-tags" (accepts the URL). It has no release timestamps, and the default
+    // minimumReleaseAgeBehaviour "timestamp-required" would block these updates for good under the 3-day minimumReleaseAge.
+    // Not covered: collections given as git@github.com: SSH URLs.
     {
-      "description": "Ansible Galaxy git collections on github.com get the github-tags datasource but the full URL as packageName, which it can't resolve; rewrite it to owner/repo (see knowledge/gitops/renovate.md)",
+      "description": "Workaround (TODO: remove when fixed upstream): resolve ansible-galaxy github.com git collections as owner/repo for github-tags; see comment above",
       "matchManagers": ["ansible-galaxy"],
       "matchDatasources": ["github-tags"],
       "matchPackageNames": ["/^https://github\\.com//"],

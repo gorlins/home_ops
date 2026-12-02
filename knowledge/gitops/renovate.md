@@ -8,18 +8,6 @@ verified: { by: "human:gorlins", at: "2026-11-30T03:27:46Z" }
 sources:
   - id: renovate-config
     resource: ../../.renovaterc.jsonc
-  - id: renovate-ansible-galaxy-git-dep
-    resource: https://github.com/renovatebot/renovate/blob/a869e4f8b64c700bd2846004df682422d4608592/lib/modules/manager/ansible-galaxy/collections.ts#L53-L75
-    title: Renovate ansible-galaxy manager, handleGitDep (github.com URLs get github-tags with the full URL as packageName)
-  - id: renovate-template-replace
-    resource: https://github.com/renovatebot/renovate/blob/a869e4f8b64c700bd2846004df682422d4608592/lib/util/template/index.ts#L49-L50
-    title: Renovate template helper `replace` (regex find, global)
-  - id: renovate-minimum-release-age-behaviour
-    resource: https://github.com/renovatebot/renovate/blob/a869e4f8b64c700bd2846004df682422d4608592/lib/config/options/index.ts#L2499-L2507
-    title: Renovate option minimumReleaseAgeBehaviour (default timestamp-required)
-  - id: renovate-github-graphql-fetcher
-    resource: https://github.com/renovatebot/renovate/blob/a869e4f8b64c700bd2846004df682422d4608592/lib/util/github/graphql/datasource-fetcher.ts#L102-L103
-    title: Renovate GitHub GraphQL fetcher (splits packageName on '/' into owner and repo)
 ---
 
 # Current state
@@ -35,8 +23,8 @@ Renovate's Flux manager matches a HelmRelease to its HelmRepository by name and 
 (kustomize's `namespace:` isn't applied), so HelmRepositories and HelmReleases that share a name with another app's set
 `metadata.namespace` explicitly. Otherwise a release matches several repositories and Renovate warns
 `Excess registryUrls found for datasource lookup`.
-Ansible Galaxy collections pinned by git URL in [`requirements.yaml`](../../requirements.yaml) (k3s-ansible) have their package name rewritten
-from the full URL to `owner/repo` so `github-tags` can find them (see the decision below). Most commits in the git history are Renovate's.
+Package rules marked `TODO` in [`.renovaterc.jsonc`](../../.renovaterc.jsonc) are temporary workarounds for Renovate bugs; the details are in the comments there.
+Most commits in the git history are Renovate's.
 
 # Decisions
 
@@ -63,26 +51,3 @@ versions like `1.0.4`, because the old pattern also matched `.0.`.
 
 **Trade-offs:** Packages whose registry gives no release timestamp can't pass a minimum release age,
 so their new releases still won't be offered.
-
-## Rewrite Ansible Galaxy git collections to `owner/repo` for `github-tags`
-
-- **Decided:** 2026-12-02 · **Confidence:** inferred
-
-**Why:** Renovate logged `Failed to look up github-tags package https://github.com/k3s-io/k3s-ansible.git: no-result`
-for `requirements.yaml`, although tag `1.2.2` exists. No upstream issue or docs describe it; the cause is in Renovate's source
-(checked at commit `a869e4f`, 2026-12-02). For a `type: git` collection on github.com, the ansible-galaxy manager's
-[`handleGitDep`](https://github.com/renovatebot/renovate/blob/a869e4f8b64c700bd2846004df682422d4608592/lib/modules/manager/ansible-galaxy/collections.ts#L53-L75)
-picks the `github-tags` datasource but sets `packageName` to the whole URL. `github-tags` queries GitHub's GraphQL API, and its
-[fetcher](https://github.com/renovatebot/renovate/blob/a869e4f8b64c700bd2846004df682422d4608592/lib/util/github/graphql/datasource-fetcher.ts#L102-L103)
-splits `packageName` on `/` into owner and repo, so it asks for owner `https:` and an empty repo name, and finds nothing.
-The upstream tests expect the full URL as `packageName`, so a Renovate upgrade won't fix it.
-A package rule in [`.renovaterc.jsonc`](../../.renovaterc.jsonc) uses `overridePackageName` with Renovate's
-[`replace` template helper](https://github.com/renovatebot/renovate/blob/a869e4f8b64c700bd2846004df682422d4608592/lib/util/template/index.ts#L49-L50) to turn
-`https://github.com/<owner>/<repo>[.git]` into `<owner>/<repo>` for `ansible-galaxy` deps on `github-tags`.
-The template was checked against Renovate 41's template engine.
-
-**Rejected:** switching these deps to the `git-tags` datasource, which accepts the full URL. It returns no release dates, and
-[`minimumReleaseAgeBehaviour`](https://github.com/renovatebot/renovate/blob/a869e4f8b64c700bd2846004df682422d4608592/lib/config/options/index.ts#L2499-L2507) defaults to `timestamp-required`,
-so the 3-day `minimumReleaseAge` on minor and patch updates would have blocked k3s-ansible updates for good.
-
-**Trade-offs:** Collections listed as `git@github.com:` SSH URLs aren't matched by the rule.

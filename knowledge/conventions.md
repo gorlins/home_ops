@@ -3,7 +3,7 @@ type: Guide
 title: Conventions for this knowledge bundle
 description: How the bundle is organised, how to record a decision, and how to mark content as reviewed.
 tags: [meta, docs]
-generated: { by: "process:claude-code", at: "2026-11-30T03:42:24Z" }
+generated: { by: "process:claude-code", at: "2026-12-02T15:00:00Z" }
 sources:
   - id: okf-spec
     resource: https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md
@@ -103,7 +103,10 @@ concept for it and link to it from the topic.
 2. **Link to config, don't copy it.** List the files a concept describes in `sources`
    and link them from the body, so drift is easy to spot. Use relative paths to files in this repo
    (for example `../../talos/talconfig.yaml`), not GitHub URLs, so links work on any branch and offline.
-3. **Validate** with the OKF reference validator, fetched at a pinned commit (needs PyYAML):
+3. **Higher level only.** Details that concern one piece of code (bug notes, upstream links, workaround `TODO`s)
+   go in comments beside that code. Concepts hold cross-cutting decisions, priorities and preferences, and point
+   to the code. See "Where documentation goes" in [`AGENTS.md`](../AGENTS.md).
+4. **Validate** with the OKF reference validator, fetched at a pinned commit (needs PyYAML):
    `scripts/okf/validate.sh` (runs `validate.py knowledge/ --strict`). CI runs the same check on every PR that touches `knowledge/`.
 
 # Decisions

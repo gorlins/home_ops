@@ -1,7 +1,8 @@
 # Directory Update Log
 
 ## 2026-12-02
-* **Update**: Renovate now rewrites Ansible Galaxy git collections on github.com (k3s-ansible in `requirements.yaml`) to `owner/repo` before the `github-tags` lookup, which got the full repo URL and failed with `no-result`. The cause, with links to Renovate's source, is recorded as a decision (`gitops/renovate`).
+* **Update**: Added a temporary Renovate workaround that rewrites Ansible Galaxy git collections on github.com (k3s-ansible in `requirements.yaml`) to `owner/repo`, because the `github-tags` lookup got the full repo URL and failed with `no-result`. The details and TODO are in `.renovaterc.jsonc` (`gitops/renovate`).
+* **Update**: Agent instructions now say to put details in comments next to the code and keep the knowledge bundle for higher-level material, and to mark workarounds with a `TODO` until upstream is fixed (`AGENTS.md`).
 * **Update**: Set `metadata.namespace` on the `gitea` and `gitea-runner` HelmRepositories and HelmReleases. Both repositories are named `gitea`, so Renovate matched each release to both and logged `Excess registryUrls found for datasource lookup` (`gitops/renovate`).
 * **Update**: Moved the Ceph CSI pin from the Rook chart to a per-driver image-set ConfigMap in `ceph-csi-drivers`. Rook v1.21 was blanking the old pin because it starts with `quay.io/cephcsi/cephcsi:v3.17` (`storage/storage-classes`).
 

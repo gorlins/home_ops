@@ -8,6 +8,19 @@ organised by theme. Each concept describes the current state of a topic and the 
 [`knowledge/conventions.md`](./knowledge/conventions.md) explains the format.
 Don't reverse a recorded decision without saying so explicitly.
 
+Where documentation goes:
+
+- **Next to the code first.** Explain what a piece of config or code does, and why it looks the way it does,
+  in comments and docstrings right beside it, following the usual practice for that file type
+  (YAML/JSONC/HCL comments, shell and Python comments, READMEs for a directory). That covers bug details,
+  upstream links, version pins and rejected alternatives that only concern that code.
+- **The knowledge bundle is for the higher level:** decisions that affect many places, priorities, preferences,
+  trade-offs between options, and how the pieces fit together. A concept should point to the code rather than
+  repeat its comments. Don't move existing knowledge into comments unless asked; apply this to what you write.
+- **Mark workarounds as temporary.** A workaround for an upstream bug or missing feature gets a `TODO:` comment
+  at the code that says what it works around, links the upstream issue or source if there is one, and says
+  when it can be removed (e.g. `# TODO: remove once <project> fixes <bug> (<link>)`).
+
 When you make a change:
 
 - Update the concept that covers it: its current state, and its `# Decisions` section if the reasoning changed.
