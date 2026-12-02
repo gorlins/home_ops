@@ -40,7 +40,7 @@ description: How this homelab is built and why. Covers hardware, clusters, GitOp
 
 # Security
 
-* [Exposure and threat model](security/exposure.md) - What is reachable from where, security principles, review findings
+* [Exposure and threat model](security/exposure.md) - What is reachable from where, security principles, findings from config
 * [Secret inventory](security/secret-inventory.md) - Every credential, what it grants, how to revoke it
 * [Identity and SSO](security/identity.md) - Authentik, Dex
 

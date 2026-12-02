@@ -43,10 +43,9 @@ dependency at bootstrap. Sealed Secrets ties secrets to one cluster's key, which
 - **Proposed:** 2026-12-02 (security review) · **Confidence:** inferred · **Status:** not decided
 
 **Why:** The single key is loaded into the cluster as `flux-system/sops-age`. Anyone who can read that Secret can also decrypt
-`talos/talsecret.sops.yaml` (the Talos PKI) and `*.enc.yaml` (the Proxmox token, the cloud-init password). A compromised cluster
-then becomes a compromised hypervisor. Flux never needs those files.
+`talos/talsecret.sops.yaml` (the Talos PKI) and `*.enc.yaml` (the Proxmox token, the cloud-init password). Flux never needs those files.
 
-**How:** Add a second age recipient used only on the admin laptop (backed up in LastPass like the first). In `.sops.yaml`, put
+**How:** Add a second age recipient used only on the admin laptop (backed up like the first). In `.sops.yaml`, put
 `path_regex` rules for `talos/` and `*.enc.yaml` **before** the general `*.sops.yaml` rule, listing only the infra key. Run
 `sops updatekeys` on those files. Then rotate the Proxmox token and the cloud-init password, because the old ciphertext stays in history.
 The Talos PKI can't be rotated as easily, so it stays protected mainly by network reachability (see [LAN and VLANs](../networking/lan.md)).

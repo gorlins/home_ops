@@ -41,8 +41,9 @@ Active Directory (e.g. a Samba AD DC) plus social logins. Then a simpler identit
 | Authelia | Forward auth + OIDC provider with an LDAP/AD backend. Lighter than Authentik |
 | Authentik (current) | Does everything, heaviest to run |
 
-**Exposure matters as much as features.** Authentik is public today, admin UI included
-(see [Exposure and threat model](exposure.md), finding 2). Ways to shrink that, which can be combined:
+**Exposure matters as much as features.** Authentik is on the public gateway, so its whole surface faces the internet.
+It's the most valuable target, because it gates every app. Ways to shrink that, which can be combined
+(see [Exposure and threat model](exposure.md)):
 
 | Option | What's public | Notes |
 |--------|---------------|-------|

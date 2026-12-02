@@ -3,7 +3,7 @@ type: Guide
 title: Conventions for this knowledge bundle
 description: How the bundle is organised, how to record a decision, and how to mark content as reviewed.
 tags: [meta, docs]
-generated: { by: "process:claude-code", at: "2026-12-02T15:00:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-02T19:00:00Z" }
 sources:
   - id: okf-spec
     resource: https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md
@@ -99,7 +99,7 @@ concept for it and link to it from the topic.
 
 ## Rules
 
-1. **No secrets.** The repo may be public. Secrets stay in `*.sops.yaml` / `*.enc.yaml`.
+1. **No secrets.** The repo is public. Secrets stay in `*.sops.yaml` / `*.enc.yaml`.
 2. **Link to config, don't copy it.** List the files a concept describes in `sources`
    and link them from the body, so drift is easy to spot. Use relative paths to files in this repo
    (for example `../../talos/talconfig.yaml`), not GitHub URLs, so links work on any branch and offline.
@@ -108,6 +108,13 @@ concept for it and link to it from the topic.
    to the code. See "Where documentation goes" in [`AGENTS.md`](../AGENTS.md).
 4. **Validate** with the OKF reference validator, fetched at a pinned commit (needs PyYAML):
    `scripts/okf/validate.sh` (runs `validate.py knowledge/ --strict`). CI runs the same check on every PR that touches `knowledge/`.
+5. **Everything here is public, and so are PRs, commit messages and review comments.** The test is whether writing it
+   down **raises the risk**. Anything a reader could work out from the repo itself (config, history) may be written here,
+   weaknesses included: anyone else can find it too, and recording it helps get it fixed. Keep private anything that reveals
+   **live state the repo doesn't show**: which ports are actually forwarded, actual token scopes and permissions, firewall and
+   inter-VLAN rules, device models and firmware, where key backups are kept, confirmed exploitability, and personal details.
+   Track those privately, and document the control here once the gap is fixed.
+   See [Exposure and threat model](security/exposure.md).
 
 # Decisions
 

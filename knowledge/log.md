@@ -1,10 +1,10 @@
 # Directory Update Log
 
 ## 2026-12-02
-* **Creation**: Security review (documentation only). Added `security/exposure` (threat model, what is reachable from where, findings),
-  `security/secret-inventory` (every credential, what it grants, how to revoke it) and a draft `networking/lan`. Proposed splitting the
-  age key (`gitops/secrets`) and listed options for shrinking Authentik's public exposure, including Cloudflare Access and a public Dex
-  (`security/identity`). Questions for the owner are in `open-questions`. Checked that no plaintext secret has ever been committed.
+* **Creation**: Security review, design level only. Added `security/exposure` (threat model, exposure by design, hardening plan),
+  `security/secret-inventory` (what each committed credential is, how to revoke it, its target scope) and a draft `networking/lan`.
+  Proposed splitting the age key (`gitops/secrets`) and listed ways to shrink Authentik's public exposure, including Cloudflare Access
+  and a public Dex (`security/identity`). Records 12 findings that can be read from config. New rule: the bundle is public, so live state the repo doesn't show is tracked privately (`conventions`, `AGENTS.md`).
 * **Update**: Added a temporary Renovate workaround that rewrites Ansible Galaxy git collections on github.com (k3s-ansible in `requirements.yaml`) to `owner/repo`, because the `github-tags` lookup got the full repo URL and failed with `no-result`. The details and TODO are in `.renovaterc.jsonc` (`gitops/renovate`).
 * **Update**: Agent instructions now say to put details in comments next to the code and keep the knowledge bundle for higher-level material, and to mark workarounds with a `TODO` until upstream is fixed (`AGENTS.md`).
 * **Update**: Set `metadata.namespace` on the `gitea` and `gitea-runner` HelmRepositories and HelmReleases. Both repositories are named `gitea`, so Renovate matched each release to both and logged `Excess registryUrls found for datasource lookup` (`gitops/renovate`).
