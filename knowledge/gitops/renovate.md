@@ -3,7 +3,7 @@ type: Platform Component
 title: Renovate
 description: Automated updates for images, charts, Talos, Terraform providers and VM images, and the auto-merge policy.
 tags: [maintenance, renovate]
-generated: { by: "process:claude-code", at: "2026-12-02T12:00:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-02T14:00:00Z" }
 verified: { by: "human:gorlins", at: "2026-11-30T03:27:46Z" }
 sources:
   - id: renovate-config
@@ -22,7 +22,9 @@ Every HelmRelease sets `chart.spec.version` so Renovate can track it. A release 
 Renovate's Flux manager matches a HelmRelease to its HelmRepository by name and `metadata.namespace` as written in the file
 (kustomize's `namespace:` isn't applied), so HelmRepositories and HelmReleases that share a name with another app's set
 `metadata.namespace` explicitly. Otherwise a release matches several repositories and Renovate warns
-`Excess registryUrls found for datasource lookup`. Most commits in the git history are Renovate's.
+`Excess registryUrls found for datasource lookup`.
+Package rules marked `TODO` in [`.renovaterc.jsonc`](../../.renovaterc.jsonc) are temporary workarounds for Renovate bugs; the details are in the comments there.
+Most commits in the git history are Renovate's.
 
 # Decisions
 
