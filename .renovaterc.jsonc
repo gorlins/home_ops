@@ -174,11 +174,11 @@
       "automerge": false
     },
     {
-      "description": "Ansible Galaxy git collections on github.com get the github-tags datasource but a full URL as packageName, which it can't resolve; git-tags can",
+      "description": "Ansible Galaxy git collections on github.com get the github-tags datasource but the full URL as packageName, which it can't resolve; rewrite it to owner/repo (see knowledge/gitops/renovate.md)",
       "matchManagers": ["ansible-galaxy"],
       "matchDatasources": ["github-tags"],
       "matchPackageNames": ["/^https://github\\.com//"],
-      "overrideDatasource": "git-tags"
+      "overridePackageName": "{{{replace '^https://github\\.com/(.+?)(\\.git)?$' '$1' packageName}}}"
     },
     {
       "description": "Ceph CSI v3.18+ is built on Rocky Linux 10 and needs x86-64-v3 CPUs, which not every Proxmox host has",
