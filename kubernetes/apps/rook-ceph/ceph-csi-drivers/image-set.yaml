@@ -1,0 +1,18 @@
+---
+# Image overrides for the rbd and cephfs drivers (set as each driver's imageSet in helmrelease.yaml).
+# ceph-csi-operator applies a driver's own image set last, over its built-in defaults and the
+# OperatorConfig image set (Rook's rook-csi-operator-image-set-configmap).
+#
+# Don't set csi.cephcsi in the rook-ceph chart instead: Rook v1.21 blanks every value in
+# rook-csi-operator-image-set-configmap whenever its plugin image starts with
+# "quay.io/cephcsi/cephcsi:v3.17" (a one-time v1.20 → v1.21 migration that also catches deliberate pins).
+#
+# Empty values keep the operator's defaults. CEPHCSI_TAG is set in ks.yaml.
+# The tag is in the name because the operator doesn't watch image-set ConfigMaps: a new name changes
+# the Driver specs, which makes the operator roll the plugin pods.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ceph-csi-drivers-image-set-${CEPHCSI_TAG}
+data:
+  plugin: quay.io/cephcsi/cephcsi:${CEPHCSI_TAG}
