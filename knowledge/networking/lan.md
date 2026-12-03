@@ -4,7 +4,7 @@ title: LAN and VLANs
 description: The home network's VLANs, what lives on each, and the isolation they're meant to provide.
 tags: [network, vlan, lan, security]
 status: draft
-generated: { by: "process:claude-code", at: "2026-12-03T10:00:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-03T11:00:00Z" }
 sources:
   - id: talconfig
     resource: ../../talos/talconfig.yaml
@@ -30,20 +30,39 @@ The network config lives in the router's controller, not in this repo. This tabl
 | VLAN | ID | Subnet | Routed by | Used for |
 |------|----|--------|-----------|----------|
 | Default | 1 | 192.168.1.0/24 | Gateway | **Proxmox host management** (UI/API) |
-| Home | 20 | 192.168.20.0/24 | Gateway | Family devices |
+| Home | 20 | 192.168.20.0/24 | Gateway | Family devices (Proxmox `home` bridge) |
 | Things | 99 | 10.10.99.0/24 | Gateway | IoT |
 | SoyGuest | 42 | 10.10.42.0/24 | Gateway | Guest Wi-Fi |
 | iDRAC | 222 | 192.168.222.0/24 | Gateway | Out-of-band server management |
-| DMZ | 666 | 10.66.6.0/24 | Gateway | ? |
+| DMZ | 666 | 10.66.6.0/24 | Gateway | Unused for now |
 | corosync | 101 | 10.101.0.0/24 | Gateway | Proxmox cluster heartbeat |
 | Cluster Public | 1010 | 10.10.10.0/24 | Core switch (L3) | Cluster nodes and VMs (Proxmox `cluster` bridge), API VIPs (.8, .88), LoadBalancer IPs, Ceph public network (.63/.64/.72) |
 | Cluster Storage | 1011 | 10.10.11.0/24 | Core switch (L3) | Ceph cluster network, MTU 9000. The Talos side is commented out (see [Cilium](cilium.md)) |
 | Inter-VLAN routing | 4040 | 10.255.253.0/24 | Gateway ↔ core switch | Transit link between the switch-routed VLANs and the gateway |
 
-The Proxmox `home` bridge (to confirm: VLAN 20) gives the NAS VM `alexandria` a second NIC, so it sits on both Cluster Public and Home.
+The NAS VM `alexandria` has NICs on both the `cluster` (1010) and `home` (20) bridges, so it sits on both Cluster Public and Home.
 
-LoadBalancer pools are carved from Cluster Public: Talos uses the whole of 10.10.10.0/24 (pinned IPs .2, .3, .4, .6), and k3s uses
-10.10.10.160/27. Cilium answers ARP for them (L2 announcements), so they share a broadcast domain with the nodes.
+## Proxmox host networking
+
+Each Proxmox host has three NICs:
+
+| NIC | Network | Carries |
+|-----|---------|---------|
+| 1 GbE | corosync (101) | Proxmox cluster heartbeat only, kept off the busy links |
+| 10 GbE SFP+ | Default (1), as the parent for the VM bridges | Host management (untagged), plus tagged VM traffic: `cluster` (1010), `home` (20) |
+| 10 GbE SFP+ | Cluster Storage (1011) | Ceph replication |
+
+Because the VM bridges share a parent with management, **every VM NIC must be tagged**. An untagged VM NIC would land on Default, next to the Proxmox UI.
+
+## Addressing
+
+- **Same last octet for the same machine** on every subnet it has an address on.
+- **A VM's last octet matches its Proxmox VM ID** where possible (e.g. `talos-w3` is 10.10.10.112 and VM 112).
+- **Low addresses are static and high ones are DHCP**, split by hand on each VLAN.
+
+LoadBalancer pools are carved from Cluster Public. Talos's pool is the whole of 10.10.10.0/24, but its pinned IPs (.2, .3, .4, .6) sit in the
+static range. k3s uses 10.10.10.160/27. Cilium answers ARP for them (L2 announcements), so they share a broadcast domain with the nodes.
+A new LoadBalancer IP must be pinned to a free static address so it can't collide with a DHCP lease.
 
 # Intended isolation
 
@@ -55,7 +74,7 @@ LoadBalancer pools are carved from Cluster Public: Talos uses the whole of 10.10
 | Cluster Storage | Nothing else | Ceph hosts and storage clients only |
 | Home | The internet, Cluster Public's app endpoints | — |
 | Things, SoyGuest | The internet only | — |
-| DMZ | The internet only | — |
+| DMZ | The internet only | — (a natural home for hosts that run a public tunnel connector, e.g. the Compose stacks' cloudflared) |
 
 # Decisions
 
@@ -64,7 +83,8 @@ LoadBalancer pools are carved from Cluster Public: Talos uses the whole of 10.10
 - **Decided:** before 2026 (approx) · **Confidence:** inferred
 
 **Why:** Family, IoT and guest devices are kept apart from the servers. The cluster VLANs are routed by the core switch,
-so cluster and storage traffic doesn't hairpin through the gateway.
+so cluster and storage traffic doesn't hairpin through the gateway. Corosync and Ceph get their own NICs so heavy VM or storage traffic
+can't starve the cluster heartbeat.
 
 **Trade-offs:** Traffic between switch-routed VLANs doesn't pass the gateway's firewall, so isolation between Cluster Public and
 Cluster Storage depends on the switch's ACLs.
