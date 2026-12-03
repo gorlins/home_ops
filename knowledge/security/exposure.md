@@ -4,7 +4,7 @@ title: External exposure and threat model
 description: What may be reachable from the internet, the LAN and the management plane, the principles for each, and the design-level hardening plan.
 tags: [security, exposure, threat-model, cloudflare, network]
 status: draft
-generated: { by: "process:claude-code", at: "2026-12-02T20:00:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-03T02:30:00Z" }
 sources:
   - id: envoy
     resource: ../../kubernetes/apps/network/envoy-gateway/app/envoy.yaml
@@ -22,7 +22,7 @@ sources:
 
 This repo, this bundle and every PR on it are **public**. Weaknesses that can be read from the repo itself are recorded
 here, because anyone else can find them too. **Live state the repo doesn't show** (which ports are actually forwarded, actual
-token scopes, firewall rules, device models and firmware, key-backup locations) is tracked **privately**, never here.
+token scopes, firewall rules, firmware versions and patch state, key-backup locations) is tracked **privately**, never here.
 See "Public bundle: document what the repo shows, keep live state private" below and rule 5 in [Conventions](../conventions.md).
 
 # Threat model
@@ -31,12 +31,15 @@ Because the repo is public:
 
 - Anyone can read the full config and history, including every SOPS ciphertext. Git history is permanent:
   rotating the age key doesn't make old ciphertext unreadable to someone who later gets the old key.
-- So the plan is to **assume the age key might leak one day** and keep the damage small:
-  1. Committed credentials are revocable, narrowly scoped app tokens (see [Secret inventory](secret-inventory.md)).
-  2. Credentials that can't be revoked (Talos PKI, the age key itself) are only useful from inside the network,
-     so **network reachability is the real control** for them.
+- So the plan is to **assume the age key might leak one day** and make sure that gains nothing from outside the home:
+  1. **Nothing committed, even encrypted, grants access from the public internet.** Committed credentials only work from
+     inside the home network, so the encryption is a second layer behind network access, not the only one. A credential that works from
+     the internet (a cloud API token, a backup key, a tunnel token) is raised as an issue, rotated, and stored outside the repo
+     (see [Secret inventory](secret-inventory.md)).
+  2. That makes **network reachability the real control**, including for credentials that can't be revoked (Talos PKI, the age key itself).
   3. Nothing is reachable from the internet except through Cloudflare, ideally only after a login at Cloudflare's edge.
-- `${SECRET_DOMAIN}` is encrypted, but that is obscurity, not protection. The domain appears in Certificate Transparency logs and public DNS.
+- The domain is not a secret. It appears in Certificate Transparency logs and public DNS. It is encrypted as `${SECRET_DOMAIN}`
+  only because the upstream template did that, and it could become a plain variable.
 
 The attackers that matter:
 
@@ -44,23 +47,29 @@ The attackers that matter:
 |----------|-----------------|------------|
 | Internet scanner / bot | A public hostname | Cloudflare tunnel only, edge login, patching |
 | Supply chain | A compromised image or chart that Renovate merges | Pinned versions, review of risky updates, in-cluster isolation |
-| Someone who gets the age key | Decrypts the whole repo, history included | Scoped, revocable tokens. Unrevocable keys only usable from the LAN |
+| Someone who gets the age key | Decrypts the whole repo, history included | Nothing committed works from outside the home network |
 | Compromised device on the home network | The LAN | Network segmentation (see [LAN and VLANs](../networking/lan.md)) |
 | Someone with push access to `main` | Flux applies whatever lands there | GitHub account security and branch protection |
 
-# Exposure by design (Talos cluster)
+# Exposure by design
 
 ## Internet
 
-Public traffic arrives only through the **cluster's Cloudflare tunnel**, which forwards `*.${SECRET_DOMAIN}` to
-**`envoy-external` only**, with a catch-all `http_status:404` ([config](../../kubernetes/apps/network/cloudflare-tunnel/app/helmrelease.yaml)).
-An app is public only if its `HTTPRoute` attaches to `envoy-external`. The public apps are listed in [Ingress and DNS](../networking/ingress-and-dns.md).
-The Flux webhook is one of them; it checks GitHub's HMAC signature, and a forged call can only trigger a reconcile.
+These rules apply to **every public service**: in either cluster, and on any VM or Docker host (such as Nextcloud through the
+Compose stacks' tunnel):
 
-Compose stacks outside Kubernetes have their own Cloudflare tunnel (see [Compose stacks](../apps/compose-stacks.md)). The same
-principles apply to it.
+- It is reached only through a **Cloudflare tunnel**. No port forwards.
+- The tunnel's routes are **in git**, end in a catch-all `http_status:404`, and point only at a gateway or proxy that serves
+  routes meant to be public. A service is public only through a deliberate, reviewable change.
+- Ideally, a login at Cloudflare's edge comes first (see Decisions below).
 
-Properties that hold, checked in config:
+| Where | Public path today |
+|-------|-------------------|
+| Talos cluster | The cluster tunnel forwards `*.${SECRET_DOMAIN}` to **`envoy-external` only**, with a catch-all 404 ([config](../../kubernetes/apps/network/cloudflare-tunnel/app/helmrelease.yaml)). An app is public only if its `HTTPRoute` attaches to `envoy-external`. The public apps are listed in [Ingress and DNS](../networking/ingress-and-dns.md). The Flux webhook is one of them; it checks GitHub's HMAC signature, and a forged call can only trigger a reconcile |
+| k3s cluster | No tunnel; nothing is public |
+| Compose stacks | Their own tunnel ([`stacks/cloudflared`](../../stacks/cloudflared/docker-compose.yml)), whose routes are not yet in git (finding 5). See [Compose stacks](../apps/compose-stacks.md) |
+
+Properties that hold for the Talos cluster, checked in config:
 
 - The cluster tunnel can only reach `envoy-external`. Apps attached only to `envoy-internal` can't be reached from the internet, even if someone guesses their hostname.
 - external-dns only publishes routes on `envoy-external` (`--gateway-name=envoy-external`), so internal hostnames and private IPs stay out of public DNS.
@@ -100,6 +109,7 @@ actually forwarded) is tracked privately.
 | 10 | **The Gitea runner token is instance-level** (per its commit history), so a leaked token can register a runner for every repo | Register at org or repo level |
 | 11 | **Push to `main` is cluster-admin.** Flux applies whatever lands there, and Renovate can merge minor and patch updates | Branch protection, hardware-key 2FA. Optionally, manual merges for public-facing apps |
 | 12 | `.sops.yaml` sets `mac_only_encrypted: true`, so names, namespaces and kinds aren't covered by the MAC | Accepted: changing them needs push access, which is already game over |
+| 13 | **Several committed credentials work from the public internet**: the Cloudflare tunnel token, the Cloudflare API tokens (unless IP-restricted), the B2 backup key, and Authentik's signing key (while Authentik is public). See [Secret inventory](secret-inventory.md) | Rotate each one and store it outside the repo, or restrict it so it only works from the home network |
 
 # Hardening plan
 
@@ -108,6 +118,7 @@ These are design choices that follow from the findings above.
 | Change | Why | Where |
 |--------|-----|-------|
 | Cloudflare Access (social login) in front of public hostnames | Unauthenticated requests never reach the origin, so an app's CVE isn't reachable from the internet | [Identity](identity.md) |
+| Move internet-usable credentials out of the repo, and rotate them | Nothing committed should work from outside the home | [Secret inventory](secret-inventory.md) |
 | Split the age key so no cluster can decrypt the Talos PKI or Terraform secrets | Reading `flux-system/sops-age` shouldn't unlock the hypervisor | [Secrets](../gitops/secrets.md) |
 | Allow only labelled namespaces on `envoy-external` (`allowedRoutes.namespaces.from: Selector`) | Making an app public should need two deliberate changes, not one `parentRefs` line | [Ingress and DNS](../networking/ingress-and-dns.md) |
 | Default-deny NetworkPolicies where apps are public, and block pod egress to the management plane | Contain a compromised public app | [Cilium](../networking/cilium.md) |
@@ -147,6 +158,6 @@ can't be revoked. Network reachability is what stands between a leaked age key a
 helps get it fixed. Live state the repo doesn't show is different: publishing it does tell attackers where to look.
 
 **How:** Public: principles, architecture, plans, and anything derivable from the repo. Private: which ports are actually forwarded,
-actual token scopes and permissions, firewall and inter-VLAN rules, device models and firmware, where key backups are kept,
+actual token scopes and permissions, firewall and inter-VLAN rules, firmware versions and patch state, where key backups are kept,
 and confirmed exploitability. These go in **draft GitHub security advisories** on this repo, which stay private
 unless published (never publish them). When a gap is fixed, close the advisory and document the resulting control here.

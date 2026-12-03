@@ -1,10 +1,10 @@
 ---
 type: Inventory
 title: Secret inventory
-description: Every credential committed to this public repo, what it is for, how to revoke it, and the scope it should have.
+description: Every credential committed to this public repo, whether it works from the internet, how to revoke it, and the scope it should have.
 tags: [security, secrets, sops, inventory]
 status: draft
-generated: { by: "process:claude-code", at: "2026-12-02T19:00:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-03T02:30:00Z" }
 sources:
   - id: sops-config
     resource: ../../.sops.yaml
@@ -18,37 +18,40 @@ sources:
 
 # Secret inventory
 
-**This page is public.** It names each secret and the scope it **should** have. It never holds values. What can be read from
-the repo is noted, but a token's actual scope and permissions in the live system are not. Those gaps are tracked privately
-(see [Exposure and threat model](exposure.md)).
+**This page is public.** It names each secret, never its value. What can be read from the repo is noted. A token's actual scope
+and restrictions in the live system are tracked privately (see [Exposure and threat model](exposure.md)).
 
-The goal: if the age key leaked tomorrow, every committed credential would be either **revocable in minutes and narrowly scoped**,
-or **useless without network access to the LAN**. Key names are readable in the repo because SOPS only encrypts `data` / `stringData`.
+**The rule:** nothing committed, even encrypted, may grant access from the public internet. SOPS is a second layer behind
+network access, not the only one. A credential that works from the internet is raised as an issue, rotated, and moved out of
+the repo, or restricted so it only works from the home network.
+
+Key names are readable in the repo because SOPS only encrypts `data` / `stringData`.
 
 ## Committed to git (SOPS + age)
 
-| File | What it is | How to revoke | Target scope |
-|------|------------|---------------|--------------|
-| [`components/common/sops/sops-age.sops.yaml`](../../kubernetes/components/common/sops/sops-age.sops.yaml) | The age private key for Flux | Can't be revoked, only replaced. History stays readable with the old key | Only the files Flux needs (see [Secrets](../gitops/secrets.md)) |
-| [`talos/talsecret.sops.yaml`](../../talos/talsecret.sops.yaml) | Talos machine secrets (cluster CAs, signing keys, bootstrap tokens) | Can't be revoked. Needs CA rotation (`talosctl rotate-ca`); the etcd CA can't be rotated in place | Usable only from the management network |
-| [`secrets.enc.yaml`](../../secrets.enc.yaml) | Proxmox API token for Terraform | Delete the token in Proxmox | A dedicated user, a privilege-separated token, and only the roles Terraform needs for templates and VMs |
-| [`terraform_data_secrets.enc.yaml`](../../terraform_data_secrets.enc.yaml) | Cloud-init user for templated VMs | Change it on every VM built since | SSH public keys only. No password login over SSH |
-| [`network/cloudflare-tunnel`](../../kubernetes/apps/network/cloudflare-tunnel/app/secret.sops.yaml) | Cluster tunnel token | Refresh the tunnel token in Cloudflare | One tunnel |
-| [`network/cloudflare-dns`](../../kubernetes/apps/network/cloudflare-dns/app/secret.sops.yaml) | external-dns | Revoke the API token | `Zone:DNS:Edit` on one zone, IP-restricted where possible |
-| [`cert-manager`](../../kubernetes/apps/cert-manager/cert-manager/app/secret.sops.yaml), [`clusters/infra/cert-manager`](../../clusters/infra/cert-manager/secret.sops.yaml) | DNS-01 challenges (Talos, k3s) | Revoke the API token | As above, one token per cluster |
-| [`traefik/cloudflare.sops.yaml`](../../kubernetes/apps/traefik/traefik/app/cloudflare.sops.yaml) | Traefik ACME | Revoke the API token | As above. Scoped API tokens only, never the account-wide Global API Key |
-| [`components/cnpg-backup/backblaze`](../../kubernetes/components/cnpg-backup/backblaze/backup-creds.sops.yaml) | B2 key for CNPG and Longhorn backups | Delete the key in B2 | One bucket, no `deleteFiles`. Object Lock or versioning on the bucket |
-| [`authentik/secret.sops.yaml`](../../kubernetes/apps/authentik/authentik/secret.sops.yaml) | Authentik signing key | Change it and restart (all sessions end) | Authentik only |
-| [`gitea-runner`](../../kubernetes/apps/gitea-runner/runner/app/secret.sops.yaml) | Runner registration token | Reset it in Gitea admin | The narrowest level that works (repo or org rather than instance) |
-| [`gitea/authentik.sops.yaml`](../../kubernetes/apps/gitea/gitea/authentik.sops.yaml), [`headlamp/oidc.sops.yaml`](../../kubernetes/apps/kube-system/headlamp/oidc.sops.yaml) | OIDC client credentials | Regenerate in Authentik | One client |
-| [`grafana`](../../kubernetes/apps/observability/grafana/app/secret.sops.yaml) | Grafana admin user | Change the password | Break-glass only; daily use through SSO |
-| [`flux-instance`](../../kubernetes/apps/flux-system/flux-instance/app/secret.sops.yaml) | GitHub webhook HMAC secret | Change it in both places | Triggers a reconcile only |
-| [`cluster-secrets`](../../kubernetes/components/common/sops/cluster-secrets.sops.yaml), [`default/config`](../../kubernetes/apps/default/config/config.sops.yaml) | `SECRET_DOMAIN` | n/a | Not a secret (public in CT logs and DNS) |
-| `archived/` | Credentials of retired apps | Revoke them upstream | Delete once the apps are gone for good |
+"From the internet?" asks whether someone holding the value, anywhere, could use it without first getting into the home network.
 
-Observations from config: the Traefik secret's `CF_API_EMAIL` key suggests a Global API Key; the Gitea runner token is instance-level;
-the Omni Dex client secret is a plaintext placeholder in [`stacks/omni/dex.yaml`](../../stacks/omni/dex.yaml). See the findings in
-[Exposure and threat model](exposure.md).
+| File | What it is | From the internet? | How to revoke | Target scope |
+|------|------------|--------------------|---------------|--------------|
+| [`network/cloudflare-tunnel`](../../kubernetes/apps/network/cloudflare-tunnel/app/secret.sops.yaml) | Cluster tunnel token | **Yes.** Anyone can run a connector and answer requests for the public hostnames | Refresh the tunnel token in Cloudflare | **Move out of the repo** |
+| [`network/cloudflare-dns`](../../kubernetes/apps/network/cloudflare-dns/app/secret.sops.yaml) | external-dns API token | **Yes, unless IP-restricted** | Revoke the API token | `Zone:DNS:Edit` on one zone, limited to the home IP, **or move out** |
+| [`cert-manager`](../../kubernetes/apps/cert-manager/cert-manager/app/secret.sops.yaml), [`clusters/infra/cert-manager`](../../clusters/infra/cert-manager/secret.sops.yaml) | DNS-01 API tokens (Talos, k3s) | **Yes, unless IP-restricted** | Revoke the API token | As above, one per cluster |
+| [`traefik/cloudflare.sops.yaml`](../../kubernetes/apps/traefik/traefik/app/cloudflare.sops.yaml) | Traefik ACME. The `CF_API_EMAIL` key suggests a Global API Key, which can't be IP-restricted | **Yes** | Revoke the key or token | As above, or retire with Traefik |
+| [`components/cnpg-backup/backblaze`](../../kubernetes/components/cnpg-backup/backblaze/backup-creds.sops.yaml) | B2 key for CNPG and Longhorn backups | **Yes.** B2 is a public service | Delete the key in B2 | **Move out of the repo.** One bucket, no `deleteFiles`, Object Lock or versioning on the bucket |
+| [`authentik/secret.sops.yaml`](../../kubernetes/apps/authentik/authentik/secret.sops.yaml) | Authentik signing key | **Yes, while Authentik is public.** It signs sessions for an internet-facing service | Change it and restart (all sessions end) | Move out, or make Authentik internal-only |
+| [`gitea/authentik.sops.yaml`](../../kubernetes/apps/gitea/gitea/authentik.sops.yaml), [`headlamp/oidc.sops.yaml`](../../kubernetes/apps/kube-system/headlamp/oidc.sops.yaml) | OIDC client credentials | Only alongside a user's login, and only while Authentik is public | Regenerate in Authentik | One client. Resolved if Authentik goes internal |
+| [`flux-instance`](../../kubernetes/apps/flux-system/flux-instance/app/secret.sops.yaml) | GitHub webhook HMAC secret | Yes, but it can only trigger a reconcile of the public repo | Change it in GitHub and the repo | Proposed exception (see below) |
+| [`talos/talsecret.sops.yaml`](../../talos/talsecret.sops.yaml) | Talos machine secrets (cluster CAs, signing keys, bootstrap tokens) | No. The Talos and Kubernetes APIs are LAN-only | Can't be revoked. Needs CA rotation (`talosctl rotate-ca`); the etcd CA can't be rotated in place | Usable only from the management network |
+| [`secrets.enc.yaml`](../../secrets.enc.yaml) | Proxmox API token for Terraform | No. Proxmox is LAN-only | Delete the token in Proxmox | A dedicated user, a privilege-separated token, only the roles Terraform needs |
+| [`terraform_data_secrets.enc.yaml`](../../terraform_data_secrets.enc.yaml) | Cloud-init user for templated VMs | No | Change it on every VM built since | SSH public keys only. No password login over SSH |
+| [`gitea-runner`](../../kubernetes/apps/gitea-runner/runner/app/secret.sops.yaml) | Runner registration token (instance-level) | No. Gitea is LAN-only | Reset it in Gitea admin | Org or repo level rather than instance |
+| [`grafana`](../../kubernetes/apps/observability/grafana/app/secret.sops.yaml) | Grafana admin user | No | Change the password | Break-glass only; daily use through SSO |
+| [`components/common/sops/sops-age.sops.yaml`](../../kubernetes/components/common/sops/sops-age.sops.yaml) | The age private key for Flux | Decrypts the rows above | Can't be revoked, only replaced. History stays readable with the old key | Only the files Flux needs (see [Secrets](../gitops/secrets.md)) |
+| [`cluster-secrets`](../../kubernetes/components/common/sops/cluster-secrets.sops.yaml), [`default/config`](../../kubernetes/apps/default/config/config.sops.yaml) | `SECRET_DOMAIN` | Not a credential | n/a | Not a secret (public in CT logs and DNS). The name and encryption come from the upstream template; it could be a plain variable |
+| `archived/` | Credentials of retired apps (Rook dashboard, Superset) | No | Revoke upstream if still live | Delete once the apps are gone for good |
+
+The Omni Dex client secret is a plaintext placeholder in [`stacks/omni/dex.yaml`](../../stacks/omni/dex.yaml) (see the findings in
+[Exposure and threat model](exposure.md)).
 
 Not committed: CloudNativePG app credentials, Longhorn and Rook internals (generated in-cluster), and the secrets the Compose stacks
 keep on their hosts. Flux pulls this public repo with **no credential**, so there is no deploy key. The flip side is that push access
@@ -56,15 +59,21 @@ to `main` is cluster-admin.
 
 # Decisions
 
-## Commit only revocable, scoped credentials
+## Nothing committed grants access from outside the home network
 
-- **Decided:** 2026-12-02 (goal stated by owner) · **Confidence:** confirmed
+- **Decided:** 2026-12-03 (owner, PR review) · **Confidence:** confirmed · **Status:** several credentials still to move (rows marked **Yes** above)
 
 **Why:** The repo is public and git history is permanent. SOPS protects the values only as long as the age key stays private.
-An app token that can be revoked and does one thing turns a key leak into an afternoon of rotation instead of a rebuild.
+If every committed credential only works from inside the home network, a leaked age key gains nothing on its own. An attacker
+would also have to get onto the network, and the encryption becomes a second layer rather than the only one.
 
-**Exceptions:** The Talos PKI and the age key can't be revoked. They are kept useful only from the LAN, and ideally under a
-separate age key that never enters a cluster (see [Secrets](../gitops/secrets.md)).
+**How:** A credential that works from the internet is raised as an issue, rotated, and stored outside the repo, or restricted
+(for example, a Cloudflare token limited to the home IP) so it no longer works from outside. Rotation matters as well as removal,
+because the old ciphertext stays in history. Where moved credentials should live is still open (see [Secrets](../gitops/secrets.md)).
 
-**How to check a new secret:** Before committing it, add its row here with a target scope. If the only credential available
-is "everything" or "can't revoke", find a narrower one first.
+**Proposed exception:** The Flux webhook HMAC secret works from the internet, but it can only trigger a reconcile of a public repo.
+
+**Previously:** "Commit only revocable, scoped credentials" (2026-12-02). Dropped because a revocable token can still be used from
+anywhere until someone notices the leak.
+
+**How to check a new secret:** Before committing it, add its row here. If it works from the internet, store it elsewhere.

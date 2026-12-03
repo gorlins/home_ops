@@ -3,7 +3,7 @@ type: Backlog
 title: Open questions and loose ends
 description: Migrations in progress, decisions still to make, and the few facts worth recording.
 tags: [backlog]
-generated: { by: "process:claude-code", at: "2026-12-03T10:00:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-03T02:30:00Z" }
 ---
 
 # Open questions and loose ends
@@ -58,6 +58,9 @@ Questions about live state (ports, token scopes, firewall rules) are tracked in 
 - [ ] Cloudflare Access in front of public hostnames, and/or Authentik moved internal. ([Identity](security/identity.md))
 - [ ] Split the age key so no cluster can decrypt the Talos PKI or Terraform secrets. ([Secrets](gitops/secrets.md))
 - [ ] Allow only labelled namespaces on `envoy-external`, and default-deny NetworkPolicies where apps are public.
+- [ ] Move credentials that work from the internet (tunnel token, B2, Cloudflare tokens unless IP-restricted, Authentik's key) out of the repo
+      and rotate them. Decide where they live. ([Secret inventory](security/secret-inventory.md), [Secrets](gitops/secrets.md))
+- [ ] Replace the encrypted `SECRET_DOMAIN` (inherited from the template) with a plain variable. The domain isn't secret.
 - [ ] Move the Compose tunnel's routes into git, and take the email and placeholder secret out of `stacks/omni/dex.yaml`.
 
 ## Worth recording

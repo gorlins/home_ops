@@ -3,7 +3,7 @@ type: Platform Component
 title: Secrets
 description: How secrets are kept in git, encrypted with SOPS + age, and decrypted by Flux and Terraform.
 tags: [security, secrets, sops]
-generated: { by: "process:claude-code", at: "2026-12-02T18:00:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-03T02:30:00Z" }
 verified: { by: "human:gorlins", at: "2026-11-30T03:28:29Z" }
 sources:
   - id: sops-config
@@ -51,3 +51,18 @@ dependency at bootstrap. Sealed Secrets ties secrets to one cluster's key, which
 The Talos PKI can't be rotated as easily, so it stays protected mainly by network reachability (see [LAN and VLANs](../networking/lan.md)).
 
 **Trade-offs:** Two keys to back up. Optional: a per-cluster Flux key, so the k3s cluster can't read the Talos cluster's secrets.
+
+## Where credentials that work from the internet live
+
+- **Proposed:** 2026-12-03 (security review) · **Confidence:** inferred · **Status:** not decided
+
+**Why:** Nothing committed may grant access from outside the home network (see [Secret inventory](../security/secret-inventory.md)).
+The Cloudflare tunnel token, the B2 key, and possibly the Cloudflare API tokens and Authentik's signing key need a home outside git.
+
+| Option | Fit |
+|--------|-----|
+| Restrict instead of moving | Cloudflare API tokens can be limited to the home IP, so they can stay in SOPS. Doesn't work for the tunnel token or B2 |
+| External Secrets + a password manager (1Password, Bitwarden) | GitOps-friendly. Brings back the runtime dependency at bootstrap that SOPS avoided, but only for these few secrets |
+| Secrets created by hand, with a `NOTES.md` runbook | No new service. Not reproducible from git, so a rebuild needs the runbook |
+
+**Trade-offs:** Every option except restricting adds a step to rebuilding a cluster.

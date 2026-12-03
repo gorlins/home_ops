@@ -1,6 +1,8 @@
 # Directory Update Log
 
 ## 2026-12-03
+* **Decision**: Nothing committed, even encrypted, may grant access from the public internet. Credentials that do are to be rotated and stored elsewhere. This replaces "commit only revocable, scoped credentials" (`security/secret-inventory`, `security/exposure`, `gitops/secrets`).
+* **Update**: Applied the owner's PR review. Public-exposure rules now cover every cluster and Docker host. `SECRET_DOMAIN` is recorded as not secret. Hardware models may be documented, but firmware and patch state stay private (`conventions`). Default VLAN is general management, and Cluster Storage is the private Ceph back-end network (`networking/lan`).
 * **Update**: Documented the VLANs from the owner's controller: IDs, subnets, which device routes each, Proxmox management on the Default VLAN, each Proxmox host's three NICs, the addressing convention (same last octet per machine, matching the VM ID; static low, DHCP high), and the intended isolation (`networking/lan`).
 
 ## 2026-12-02

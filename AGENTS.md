@@ -36,7 +36,7 @@ When you make a change:
 - Run `scripts/okf/validate.sh` before pushing. CI runs it too (`OKF Validate`).
 - **This repo is public**, and so are the knowledge bundle, PRs and commit messages. Weaknesses that can be read from the repo
   itself may be documented. Never write live state the repo doesn't show (forwarded ports, actual token scopes, firewall rules,
-  device models or firmware, key-backup locations, personal details). Report that to the owner in chat, or record it in a
+  firmware versions or patch state, key-backup locations, personal details). Report that to the owner in chat, or record it in a
   draft GitHub security advisory if the owner asks (never publish one)
   (rule 5 in `knowledge/conventions.md`).
 - Never put secrets in the knowledge bundle. Kubernetes secrets go in `*.sops.yaml`, Terraform secrets in `*.enc.yaml`.
