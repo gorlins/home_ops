@@ -31,6 +31,7 @@ description: How this homelab is built and why. Covers hardware, clusters, GitOp
 
 * [Cilium](networking/cilium.md) - CNI, kube-proxy replacement, LoadBalancer IPs
 * [Ingress and DNS](networking/ingress-and-dns.md) - Gateways, Cloudflare tunnel, split DNS, certificates
+* [LAN and VLANs](networking/lan.md) - Network segments and how they should be isolated (draft)
 
 # Storage
 
@@ -39,6 +40,8 @@ description: How this homelab is built and why. Covers hardware, clusters, GitOp
 
 # Security
 
+* [Exposure and threat model](security/exposure.md) - What is reachable from where, security principles, findings from config
+* [Secret inventory](security/secret-inventory.md) - Every credential, what it grants, how to revoke it
 * [Identity and SSO](security/identity.md) - Authentik, Dex
 
 # Observability

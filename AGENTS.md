@@ -34,6 +34,11 @@ When you make a change:
   (e.g. `fix/rook-cephcsi-pin-x86-64-v2`), not a generated or random name. If your environment assigned
   a random branch name, create a meaningful one before pushing.
 - Run `scripts/okf/validate.sh` before pushing. CI runs it too (`OKF Validate`).
+- **This repo is public**, and so are the knowledge bundle, PRs and commit messages. Weaknesses that can be read from the repo
+  itself may be documented. Never write live state the repo doesn't show (forwarded ports, actual token scopes, firewall rules,
+  firmware versions or patch state, key-backup locations, personal details). Report that to the owner in chat, or record it in a
+  draft GitHub security advisory if the owner asks (never publish one)
+  (rule 5 in `knowledge/conventions.md`).
 - Never put secrets in the knowledge bundle. Kubernetes secrets go in `*.sops.yaml`, Terraform secrets in `*.enc.yaml`.
 
 Layout: the Talos cluster's apps live in `kubernetes/apps/<namespace>/<app>/` (`ks.yaml` + `app/`).

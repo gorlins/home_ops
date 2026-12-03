@@ -3,7 +3,7 @@ type: Platform Component
 title: Identity and SSO
 description: Authentik as the identity provider for the Talos cluster's apps, Dex being trialled, and whether a simpler provider would do.
 tags: [security, identity, sso, authentik, dex]
-generated: { by: "process:claude-code", at: "2026-11-30T03:30:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-02T18:00:00Z" }
 verified: { by: "human:gorlins", at: "2026-11-30T03:34:04Z" }
 sources:
   - id: authentik
@@ -40,6 +40,16 @@ Active Directory (e.g. a Samba AD DC) plus social logins. Then a simpler identit
 | Dex | OIDC broker with LDAP/AD and social-login connectors. No forward auth of its own (pair it with oauth2-proxy). Omni recommends it |
 | Authelia | Forward auth + OIDC provider with an LDAP/AD backend. Lighter than Authentik |
 | Authentik (current) | Does everything, heaviest to run |
+
+**Exposure matters as much as features.** Authentik is on the public gateway, so its whole surface faces the internet.
+It's the most valuable target, because it gates every app. Ways to shrink that, which can be combined
+(see [Exposure and threat model](exposure.md)):
+
+| Option | What's public | Notes |
+|--------|---------------|-------|
+| **Cloudflare Access in front of public hostnames** (recommended first step) | Only Cloudflare's login page (Google/GitHub) | No IdP is reachable from the internet at all. Authentik (or its replacement) can go internal-only. The Flux webhook needs a bypass rule. Mobile apps need service tokens or a bypass (to verify for Immich). Free for up to 50 users |
+| **Authentik internal, Dex public** (owner's idea) | Dex: a small, stateless OIDC broker with config in git and no admin UI | Dex federates to social logins, and to Authentik or LDAP on the LAN. Apps still need their own OIDC support, or oauth2-proxy / an Envoy `SecurityPolicy` in front, because Dex doesn't do forward auth |
+| Authentik public, admin paths blocked | Login flows only | An `HTTPRoute` on `envoy-external` that leaves out `/if/admin/`. The API (`/api/v3/`) can't be blocked because login flows use it, so this mostly hides the UI. The smallest change, but the least protection |
 
 **Trade-offs:** If the identity provider is down, SSO logins fail. Keep local admin accounts for Gitea, Grafana and Proxmox.
 Forward auth currently depends on Traefik (see [Ingress and DNS](../networking/ingress-and-dns.md)).
