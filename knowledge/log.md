@@ -1,5 +1,8 @@
 # Directory Update Log
 
+## 2026-12-03
+* **Update**: Documented the VLANs from the owner's controller: IDs, subnets, which device routes each, Proxmox management on the Default VLAN, and the intended isolation (`networking/lan`).
+
 ## 2026-12-02
 * **Decision**: Private security findings (live state the repo doesn't show) are kept in draft GitHub security advisories on this repo, never published (`conventions` rule 5, `security/exposure`).
 * **Creation**: Security review, design level only. Added `security/exposure` (threat model, exposure by design, hardening plan),

@@ -3,7 +3,7 @@ type: Backlog
 title: Open questions and loose ends
 description: Migrations in progress, decisions still to make, and the few facts worth recording.
 tags: [backlog]
-generated: { by: "process:claude-code", at: "2026-12-02T20:00:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-03T10:00:00Z" }
 ---
 
 # Open questions and loose ends
@@ -59,7 +59,6 @@ Questions about live state (ports, token scopes, firewall rules) are tracked in 
 - [ ] Split the age key so no cluster can decrypt the Talos PKI or Terraform secrets. ([Secrets](gitops/secrets.md))
 - [ ] Allow only labelled namespaces on `envoy-external`, and default-deny NetworkPolicies where apps are public.
 - [ ] Move the Compose tunnel's routes into git, and take the email and placeholder secret out of `stacks/omni/dex.yaml`.
-- [ ] Document the network segments and their intended isolation. ([LAN and VLANs](networking/lan.md))
 
 ## Worth recording
 

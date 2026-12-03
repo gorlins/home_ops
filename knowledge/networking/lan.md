@@ -1,10 +1,10 @@
 ---
 type: Network
 title: LAN and VLANs
-description: The home network's segments, what lives on each, and the isolation they're meant to provide.
+description: The home network's VLANs, what lives on each, and the isolation they're meant to provide.
 tags: [network, vlan, lan, security]
 status: draft
-generated: { by: "process:claude-code", at: "2026-12-02T19:00:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-03T10:00:00Z" }
 sources:
   - id: talconfig
     resource: ../../talos/talconfig.yaml
@@ -18,36 +18,53 @@ sources:
 
 # This page is public
 
-Record segments and their intended isolation here. Keep firewall rules, port forwards, router and switch models and firmware,
-and any confirmed gap between intent and reality in private notes (see [Exposure and threat model](../security/exposure.md)).
+Record VLANs, subnets and their intended isolation here. VLAN IDs and private (RFC 1918) subnets are fine to publish:
+they aren't reachable from the internet, and they only help someone already plugged into the network. Keep firewall rules,
+port forwards, device models and firmware, and any confirmed gap between intent and reality in draft security advisories
+(see rule 5 in [Conventions](../conventions.md)).
 
-# Segments in the repo's config
+# VLANs
 
-| Segment | Proxmox bridge | Used for | Source |
-|---------|----------------|----------|--------|
-| 10.10.10.0/24 | `cluster` | Cluster nodes, Proxmox and Ceph hosts, the API VIPs (.8, .88), LoadBalancer IPs, Docker VMs | [`talconfig.yaml`](../../talos/talconfig.yaml), [`proxmox.tf`](../../proxmox.tf) |
-| 10.10.11.0/24, MTU 9000 | — | Proxmox Ceph network. The Talos side is commented out (see [Cilium](cilium.md)) | `talconfig.yaml` |
-| (home network) | `home` | The NAS VM `alexandria` has a second NIC here | [`proxmox.tf`](../../proxmox.tf) |
+The network config lives in the router's controller, not in this repo. This table is a copy, as of 2026-12-03.
 
-LoadBalancer pools: Talos uses 10.10.10.0/24 (pinned IPs .2, .3, .4, .6). k3s uses 10.10.10.160/27.
-Cilium answers ARP for them (L2 announcements), so they share a broadcast domain with the nodes.
+| VLAN | ID | Subnet | Routed by | Used for |
+|------|----|--------|-----------|----------|
+| Default | 1 | 192.168.1.0/24 | Gateway | **Proxmox host management** (UI/API) |
+| Home | 20 | 192.168.20.0/24 | Gateway | Family devices |
+| Things | 99 | 10.10.99.0/24 | Gateway | IoT |
+| SoyGuest | 42 | 10.10.42.0/24 | Gateway | Guest Wi-Fi |
+| iDRAC | 222 | 192.168.222.0/24 | Gateway | Out-of-band server management |
+| DMZ | 666 | 10.66.6.0/24 | Gateway | ? |
+| corosync | 101 | 10.101.0.0/24 | Gateway | Proxmox cluster heartbeat |
+| Cluster Public | 1010 | 10.10.10.0/24 | Core switch (L3) | Cluster nodes and VMs (Proxmox `cluster` bridge), API VIPs (.8, .88), LoadBalancer IPs, Ceph public network (.63/.64/.72) |
+| Cluster Storage | 1011 | 10.10.11.0/24 | Core switch (L3) | Ceph cluster network, MTU 9000. The Talos side is commented out (see [Cilium](cilium.md)) |
+| Inter-VLAN routing | 4040 | 10.255.253.0/24 | Gateway ↔ core switch | Transit link between the switch-routed VLANs and the gateway |
 
-Observations from config:
+The Proxmox `home` bridge (to confirm: VLAN 20) gives the NAS VM `alexandria` a second NIC, so it sits on both Cluster Public and Home.
 
-- Nodes, the Proxmox and Ceph hosts, Docker VMs and LoadBalancer IPs share 10.10.10.0/24, so the config shows no separate management segment.
-- The Talos pool covers the whole /24, so it can overlap with DHCP or static hosts unless the router reserves those ranges.
-- `alexandria` is dual-homed (`cluster` and `home`). It must not route between them.
+LoadBalancer pools are carved from Cluster Public: Talos uses the whole of 10.10.10.0/24 (pinned IPs .2, .3, .4, .6), and k3s uses
+10.10.10.160/27. Cilium answers ARP for them (L2 announcements), so they share a broadcast domain with the nodes.
 
 # Intended isolation
 
-| Segment | Members | May reach |
-|---------|---------|-----------|
-| Management | Proxmox UI/API, Talos and Kubernetes APIs, Ceph, Omni, out-of-band management | Reached only from admin devices |
-| Cluster / servers | Nodes, LoadBalancer IPs, Docker VMs | The internet (outbound), the storage network |
-| Home | Family devices | The internal gateway and DNS, and named app ports |
-| IoT / guest | Untrusted devices | The internet only |
-| Storage | Ceph replication | Nodes only, not routed |
+| Segment | Should reach | Reached from |
+|---------|--------------|--------------|
+| Default (management) | Everything it administers | Admin devices only |
+| iDRAC, corosync | Nothing else | Management only; corosync ideally from the Proxmox hosts alone |
+| Cluster Public | The internet (outbound), Cluster Storage | Home: the internal gateway (10.10.10.3), DNS (10.10.10.2) and named app ports only. Management: everything |
+| Cluster Storage | Nothing else | Ceph hosts and storage clients only |
+| Home | The internet, Cluster Public's app endpoints | — |
+| Things, SoyGuest | The internet only | — |
+| DMZ | The internet only | — |
 
 # Decisions
 
-None recorded yet.
+## Separate VLANs per trust level, with the cluster on its own L3 segment
+
+- **Decided:** before 2026 (approx) · **Confidence:** inferred
+
+**Why:** Family, IoT and guest devices are kept apart from the servers. The cluster VLANs are routed by the core switch,
+so cluster and storage traffic doesn't hairpin through the gateway.
+
+**Trade-offs:** Traffic between switch-routed VLANs doesn't pass the gateway's firewall, so isolation between Cluster Public and
+Cluster Storage depends on the switch's ACLs.
