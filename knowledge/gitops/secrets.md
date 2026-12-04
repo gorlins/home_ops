@@ -25,8 +25,8 @@ Secrets are encrypted with **two age keys**, chosen by path in [`.sops.yaml`](..
 The infra key never goes into a cluster. **Exception still to fix:** [`talos/talsecret.sops.yaml`](../../talos/talsecret.sops.yaml)
 (the Talos PKI) has no infra rule yet, so it is still encrypted to the Flux key.
 
-Both private keys are kept together in the gitignored `age.key` (the file `SOPS_AGE_KEY_FILE` points at), and backed up in LastPass.
-Only the Flux key may be loaded into a cluster. [`NOTES.md`](../../NOTES.md) filters for it, because `age.key` now holds both.
+Locally, the Flux key alone is in the gitignored `age.flux.key`, and `age.key` (the file `SOPS_AGE_KEY_FILE` points at) holds both
+private keys. Both are backed up in LastPass. Only `age.flux.key` may be loaded into a cluster (see [`NOTES.md`](../../NOTES.md)).
 
 What each secret grants and how to revoke it is in [Secret inventory](../security/secret-inventory.md).
 

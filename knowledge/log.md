@@ -2,7 +2,7 @@
 
 ## 2026-12-04
 * **Decision**: Split the SOPS age key. A post-quantum infra key now encrypts the Terraform secrets (`*.enc.yaml`) and future Ansible vars; the classic Flux key keeps Kubernetes Secrets. The Talos PKI is still on the Flux key, and the Proxmox token and cloud-init password still need rotating (`gitops/secrets`, `security/secret-inventory`, `security/exposure` finding 1).
-* **Update**: `age.key` now holds both private keys, so the `NOTES.md` command that creates `flux-system/sops-age` loads only the classic Flux key.
+* **Update**: `age.key` now holds both private keys, so the `NOTES.md` command that creates `flux-system/sops-age` now reads the Flux-only `age.flux.key`.
 
 ## 2026-12-03
 * **Decision**: Nothing committed, even encrypted, may grant access from the public internet. Credentials that do are to be rotated and stored elsewhere. This replaces "commit only revocable, scoped credentials" (`security/secret-inventory`, `security/exposure`, `gitops/secrets`).
