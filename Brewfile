@@ -1,4 +1,3 @@
-brew "sops"
 brew "kubernetes-cli"
 tap "siderolabs/tap"
 brew "talosctl"
@@ -20,3 +19,7 @@ brew "bash"
 brew "krew"
 # Network, Service & Security Observability for Kubernetes using eBPF
 brew "hubble"
+# Simple, modern, secure file encryption
+brew "age"
+# Editor of encrypted files
+brew "sops"
