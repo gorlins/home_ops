@@ -4,12 +4,12 @@ title: k3s cluster
 description: A second cluster, still being built, running k3s on openSUSE MicroOS. Installed with Ansible and reconciled by Flux from clusters/k3s.
 tags: [kubernetes, k3s, microos, ansible]
 status: draft
-generated: { by: "process:claude-code", at: "2026-11-30T01:00:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-04T06:00:00Z" }
 sources:
   - id: ansible-inventory
-    resource: ../../inventory.yml
+    resource: ../../ansible/inventory/00-static.yml
   - id: k3s-playbooks
-    resource: ../../playbooks/k3s
+    resource: ../../ansible/playbooks/k3s
   - id: k3s-flux
     resource: ../../clusters/k3s
   - id: shared-infra
@@ -19,7 +19,7 @@ sources:
 # Current state
 
 - Nodes `uk3s-1..3` + `mini`, all servers. API VIP `10.10.10.88` via kube-vip. See [Nodes](../hardware/nodes.md).
-- Installed and upgraded with Ansible ([`playbooks/k3s/`](../../playbooks/k3s), [`roles/`](../../roles)).
+- Installed and upgraded with Ansible ([`ansible/playbooks/k3s/`](../../ansible/playbooks/k3s), [`ansible/roles/`](../../ansible/roles)).
   The `partition` and `k3s_storage` roles carve out local-path and Longhorn partitions.
 - Flux syncs `./clusters/k3s`, which pulls in the shared `./clusters/infra`:
   Cilium with its own Gateway API implementation (Gateway `cilium` on 10.10.10.160), cert-manager,

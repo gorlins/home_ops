@@ -3,7 +3,7 @@ type: Platform Component
 title: Secrets
 description: How secrets are kept in git, encrypted with SOPS and two age keys (Flux and infra), and decrypted by Flux, Terraform and Ansible.
 tags: [security, secrets, sops]
-generated: { by: "process:claude-code", at: "2026-12-04T05:00:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-04T06:00:00Z" }
 verified: { by: "human:gorlins", at: "2026-11-30T03:28:29Z" }
 sources:
   - id: sops-config
@@ -19,7 +19,7 @@ Secrets are encrypted with **two age keys**, chosen by path in [`.sops.yaml`](..
 | Key | Pattern | What's encrypted | Read by |
 |-----|---------|------------------|---------|
 | **Infra** (post-quantum, `age1pq1…`) | `*.enc.yaml` | The whole file | Terraform, via the `carlpett/sops` provider. It uses an `ephemeral` resource where possible so values stay out of state |
-| **Infra** | `group_vars/**/*.sops.yaml`, `host_vars/**/*.sops.yaml` | The whole file | Ansible (planned, as the private Ansible repo moves in) |
+| **Infra** | `group_vars/**/*.sops.yaml`, `host_vars/**/*.sops.yaml`, `ansible/**/*.sops.yaml` | The whole file | Ansible: the `community.sops` vars plugin, and the Proxmox inventory's lookup (see [Ansible](../hardware/ansible.md)) |
 | **Flux** (classic X25519) | any other `*.sops.yaml` | Only `data` / `stringData` of Kubernetes Secrets | Flux, using the `sops-age` secret in `flux-system` |
 
 The infra key never goes into a cluster. **Exception still to fix:** [`talos/talsecret.sops.yaml`](../../talos/talsecret.sops.yaml)

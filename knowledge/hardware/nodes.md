@@ -3,7 +3,7 @@ type: Inventory
 title: Nodes
 description: Every machine in the Talos and k3s clusters, with IPs, roles, disks and boot settings.
 tags: [inventory, hardware, network]
-generated: { by: "process:claude-code", at: "2026-11-30T03:42:24Z" }
+generated: { by: "process:claude-code", at: "2026-12-04T06:00:00Z" }
 verified: { by: "human:gorlins", at: "2026-11-30T03:42:24Z" }
 sources:
   - id: talconfig
@@ -11,17 +11,16 @@ sources:
   - id: talenv
     resource: ../../talos/talenv.yaml
   - id: ansible-inventory
-    resource: ../../inventory.yml
+    resource: ../../ansible/inventory
   - id: host-vars
-    resource: ../../host_vars
+    resource: ../../ansible/inventory/host_vars
 ---
 
 # Nodes
 
 [`talos/talconfig.yaml`](../../talos/talconfig.yaml) is the source of truth for the Talos cluster only.
-For everything else, the inventory is split between Terraform state ([`proxmox.tf`](../../proxmox.tf)),
-[`inventory.yml`](../../inventory.yml), and a separate private repo of Ansible roles and inventory.
-That repo is due to be merged into this one (see [open questions](../open-questions.md)).
+For everything else, the Ansible inventory in [`ansible/inventory/`](../../ansible/inventory) lists bare metal by hand
+and reads Proxmox VMs from the Proxmox API (see [Ansible](ansible.md)); Terraform ([`proxmox.tf`](../../proxmox.tf)) builds and tags the VMs.
 This page adds context the config can't hold. Update both together.
 
 ## Talos cluster `kubernetes`

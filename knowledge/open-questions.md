@@ -3,7 +3,7 @@ type: Backlog
 title: Open questions and loose ends
 description: Migrations in progress, decisions still to make, and the few facts worth recording.
 tags: [backlog]
-generated: { by: "process:claude-code", at: "2026-12-04T05:00:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-04T06:00:00Z" }
 ---
 
 # Open questions and loose ends
@@ -16,8 +16,9 @@ This bundle doesn't try to document everything: only what is worth knowing later
 - [ ] **Converge on `clusters/`.** Move the Talos cluster's apps out of `kubernetes/` into `clusters/<talos-cluster>/`
       plus shared `clusters/infra/`. Re-point its Flux sync path without pruning, and update `flux-local` and Renovate paths.
       ([Flux and repo layout](gitops/flux.md))
-- [ ] **Merge the private Ansible repo into this one**, moving its roles and inventory here and its secrets to SOPS. Then the inventory
-      has one source of truth. ([Nodes](hardware/nodes.md), [External services](hardware/external-services.md))
+- [ ] **Move the private Ansible repo's roles in.** The inventory and layout are done ([Ansible](hardware/ansible.md)).
+      Roles still to port, each with its secrets moved to SOPS or out of git; then archive the old repo.
+      Tag the VMs that aren't built by Terraform. ([External services](hardware/external-services.md))
 - [ ] **Prune what doesn't add value.** Delete `archived/observability/` and other template leftovers that do nothing useful.
       ([Monitoring](observability/monitoring.md))
 - [ ] **Replace the template `README.md`** with a short description of this lab that links to `knowledge/`.

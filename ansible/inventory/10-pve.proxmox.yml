@@ -1,0 +1,54 @@
+---
+# Dynamic inventory: every running Proxmox VM, read from the Proxmox API.
+# Plugin docs: https://docs.ansible.com/ansible/latest/collections/community/proxmox/proxmox_inventory.html
+# The file name must end in .proxmox.yml for the plugin to claim it.
+#
+# Proxmox tags are the contract between Terraform (proxmox.tf sets `tags`) and Ansible:
+# each tag becomes a group `tag_<tag>`, e.g. tag_docker, tag_ubuntu, tag_komodo_agent.
+# VMs not built by Terraform get their tags in the Proxmox UI.
+#
+# Credentials come from ansible/proxmox.sops.yaml (infra age key). It sits outside inventory/ so Ansible
+# doesn't try to read it as an inventory source. Until it exists, or while Proxmox is unreachable, Ansible
+# warns that it can't parse this source and carries on with the static hosts.
+plugin: community.proxmox.proxmox
+
+url: "{{ lookup('community.sops.sops', 'ansible/proxmox.sops.yaml', extract='[\"url\"]') }}"
+user: "{{ lookup('community.sops.sops', 'ansible/proxmox.sops.yaml', extract='[\"user\"]') }}"
+token_id: "{{ lookup('community.sops.sops', 'ansible/proxmox.sops.yaml', extract='[\"token_id\"]') }}"
+token_secret: "{{ lookup('community.sops.sops', 'ansible/proxmox.sops.yaml', extract='[\"token_secret\"]') }}"
+validate_certs: true
+
+# The Proxmox hosts are bare metal and listed in 00-static.yml; LXC containers aren't managed by Ansible.
+exclude_nodes: true
+group_prefix: pve_
+
+# Needed for tags (proxmox_tags_parsed) and guest-agent IPs (proxmox_agent_interfaces).
+want_facts: true
+facts_concurrency: 4
+
+filters:
+  - proxmox_vmtype == 'qemu'
+  - not proxmox_template
+  - proxmox_status == 'running'
+  # Talos has no SSH; its nodes are managed with talosctl (talos/).
+  - not proxmox_name.startswith('talos-')
+  - "'talos' not in (proxmox_tags_parsed | default([]))"
+
+keyed_groups:
+  - key: proxmox_tags_parsed | default([])
+    prefix: tag
+    separator: _
+
+groups:
+  pve_vms: true
+
+compose:
+  # First IPv4 the guest agent reports on a LAN interface. Without the agent (or with no match) the
+  # expression fails, ansible_host stays unset, and the VM is reached by name through DNS.
+  ansible_host: >-
+    proxmox_agent_interfaces
+    | rejectattr('name', 'match', '^(lo|docker|br-|veth|cilium|lxc|flannel|cni|kube|vxlan)')
+    | map(attribute='ip-addresses') | flatten
+    | select('match', '^(10|192\.168)\.')
+    | map('regex_replace', '/.*$', '')
+    | first

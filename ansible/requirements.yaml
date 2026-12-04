@@ -1,0 +1,11 @@
+# Install with: ansible-galaxy collection install -r ansible/requirements.yaml
+# Python: the Proxmox inventory needs `requests`; community.sops needs the sops binary (Brewfile).
+collections:
+  - name: community.sops
+    version: 2.5.1
+  - name: community.proxmox
+    version: 2.1.0
+  # Renovate needs a workaround to look this up; see the ansible-galaxy packageRule in .renovaterc.jsonc.
+  - name: https://github.com/k3s-io/k3s-ansible.git
+    type: git
+    version: 1.2.2

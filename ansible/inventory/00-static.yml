@@ -1,3 +1,35 @@
+# Static inventory: hosts that Proxmox doesn't know about (bare metal), plus groups that playbooks
+# name directly. Proxmox VMs are added by 10-pve.proxmox.yml from the Proxmox API.
+# A host listed both here and by Proxmox (the uk3s VMs) is one host: its groups and vars are merged.
+# Hosts without ansible_host are reached by name through LAN DNS.
+
+bare_metal:
+  children:
+    proxmox:
+    proxmox_backup_servers:
+    raspberrypi:
+  hosts:
+    mini:  # Mac mini, MicroOS, k3s server (see microos and k3s_cluster below)
+
+proxmox:
+  hosts:
+    pve-[1:3]:
+  vars:
+    ansible_user: root
+
+proxmox_backup_servers:
+  hosts:
+    vault:  # Protectli Vault running Proxmox Backup Server
+  vars:
+    ansible_user: root
+
+raspberrypi:
+  hosts:
+    rpi:
+      ansible_host: 192.168.1.37
+  vars:
+    ansible_user: pi
+
 microos:
   hosts:
     mini:
