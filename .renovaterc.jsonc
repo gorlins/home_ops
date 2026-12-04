@@ -175,7 +175,7 @@
     },
     // TODO: Workaround for a Renovate bug; remove once upstream resolves github.com galaxy collections itself.
     // Symptom: "Failed to look up github-tags package https://github.com/k3s-io/k3s-ansible.git: no-result"
-    // (requirements.yaml), although the tag exists. No upstream issue or docs found as of 2026-12-02.
+    // (ansible/requirements.yaml), although the tag exists. No upstream issue or docs found as of 2026-12-02.
     // Cause, in Renovate's source at a869e4f:
     //   - The ansible-galaxy manager gives `type: git` collections on github.com the github-tags datasource
     //     but sets packageName to the full URL (handleGitDep):
