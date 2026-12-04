@@ -4,7 +4,7 @@ title: External exposure and threat model
 description: What may be reachable from the internet, the LAN and the management plane, the principles for each, and the design-level hardening plan.
 tags: [security, exposure, threat-model, cloudflare, network]
 status: draft
-generated: { by: "process:claude-code", at: "2026-12-03T02:30:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-04T05:00:00Z" }
 sources:
   - id: envoy
     resource: ../../kubernetes/apps/network/envoy-gateway/app/envoy.yaml
@@ -97,7 +97,7 @@ actually forwarded) is tracked privately.
 
 | # | Finding | Fix |
 |---|---------|-----|
-| 1 | **One age key decrypts everything, and it's loaded into the Talos cluster** (`flux-system/sops-age`). Reading that Secret also decrypts the Talos PKI (`talos/talsecret.sops.yaml`) and the Terraform secrets (`*.enc.yaml`: Proxmox token, cloud-init user) | Split the age key (see [Secrets](../gitops/secrets.md)), then rotate what the old key protected |
+| 1 | **The Flux age key is loaded into the Talos cluster** (`flux-system/sops-age`), and it still decrypts the Talos PKI (`talos/talsecret.sops.yaml`). Since 2026-12-04 the Terraform secrets use a separate infra key, but their older ciphertext in history is still under the Flux key | Move the Talos PKI to the infra key, then rotate the Proxmox token and cloud-init password (see [Secrets](../gitops/secrets.md)) |
 | 2 | **Authentik is attached to `envoy-external`**, so its whole surface faces the internet, admin interface included | Edge login, or move it internal (see [Identity](identity.md)) |
 | 3 | **`envoy-external`'s HTTPS listener accepts routes from every namespace.** With the wildcard tunnel and external-dns, one `parentRefs` line makes an app public | `allowedRoutes.namespaces.from: Selector` with a label such as `exposure: public` |
 | 4 | **No NetworkPolicies in either cluster.** A compromised public pod can reach every database, internal app and the kube API | Default-deny where apps are public, and block pod egress to the management plane |
