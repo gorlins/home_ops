@@ -26,7 +26,7 @@ The infra key never goes into a cluster. **Exception still to fix:** [`talos/tal
 (the Talos PKI) has no infra rule yet, so it is still encrypted to the Flux key.
 
 Locally, the Flux key alone is in the gitignored `age.flux.key`, and `age.key` (the file `SOPS_AGE_KEY_FILE` points at) holds both
-private keys. Both are backed up in LastPass. Only `age.flux.key` may be loaded into a cluster (see [`NOTES.md`](../../NOTES.md)).
+private keys. Both are backed up offline. Only `age.flux.key` may be loaded into a cluster (see [`NOTES.md`](../../NOTES.md)).
 
 What each secret grants and how to revoke it is in [Secret inventory](../security/secret-inventory.md).
 
@@ -41,7 +41,7 @@ What each secret grants and how to revoke it is in [Secret inventory](../securit
 **Alternatives:** External Secrets with a vault (1Password, Bitwarden, Vault) adds a runtime
 dependency at bootstrap. Sealed Secrets ties secrets to one cluster's key, which makes rebuilds harder.
 
-**Trade-offs:** The age keys are a single point of failure. They are backed up in LastPass.
+**Trade-offs:** The age keys are a single point of failure, so each needs a backup outside the lab.
 
 ## Split the age key: one for Flux, one for infrastructure
 
