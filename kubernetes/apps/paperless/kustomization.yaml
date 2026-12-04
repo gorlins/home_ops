@@ -1,0 +1,12 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: paperless
+components:
+  - ../../components/common
+  - ../../components/cnpg-backup
+resources:
+  - ./namespace.yaml # Needs creation before the DB/PVCs which aren't helm releases
+  - ./paperless/ks.yaml
+  - ./postgres/ks.yaml
