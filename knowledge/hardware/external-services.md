@@ -3,7 +3,7 @@ type: Inventory
 title: External services
 description: Third-party services the homelab depends on, and what each one is used for.
 tags: [inventory, cloud]
-generated: { by: "process:claude-code", at: "2026-11-30T01:45:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-04T05:00:00Z" }
 verified: { by: "human:gorlins", at: "2026-11-30T03:29:12Z" }
 sources:
   - id: cnpg-objectstore
@@ -23,4 +23,3 @@ sources:
 | HCP Terraform (org `soybagel`) | Terraform state for the Proxmox templates | Terraform can't plan or apply |
 | GitHub | This repo, the Flux source, Renovate, CI | Flux stops getting changes. The clusters keep running their last state |
 | GitHub (private Ansible repo) | Ansible roles, inventory and Ansible secrets, kept outside this repo. Due to be merged into this repo, with secrets moved to SOPS | Ansible runs can't be reproduced |
-| LastPass | Backup of the SOPS age key | Losing both it and the local copy makes every encrypted file unreadable |

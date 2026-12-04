@@ -112,5 +112,7 @@ kubectl patch cluster $N-postgres -n $N --type merge -p '{"spec":{"instances": 3
 ## To get SOPS decryption going in flux
 
 ```bash
-cat age.key | kubectl create secret generic sops-age --namespace=flux-system --from-file=age.agekey=/dev/stdin
+# Load only the Flux key. age.key (SOPS_AGE_KEY_FILE) also holds the post-quantum infra key,
+# which must never go into a cluster (see knowledge/gitops/secrets.md).
+cat age.flux.key | kubectl create secret generic sops-age --namespace=flux-system --from-file=age.agekey=/dev/stdin
 ```

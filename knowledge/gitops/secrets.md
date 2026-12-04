@@ -1,9 +1,9 @@
 ---
 type: Platform Component
 title: Secrets
-description: How secrets are kept in git, encrypted with SOPS + age, and decrypted by Flux and Terraform.
+description: How secrets are kept in git, encrypted with SOPS and two age keys (Flux and infra), and decrypted by Flux, Terraform and Ansible.
 tags: [security, secrets, sops]
-generated: { by: "process:claude-code", at: "2026-12-03T02:30:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-04T05:00:00Z" }
 verified: { by: "human:gorlins", at: "2026-11-30T03:28:29Z" }
 sources:
   - id: sops-config
@@ -14,14 +14,19 @@ sources:
 
 # Current state
 
-All secrets are encrypted with a **single age key** (configured in [`.sops.yaml`](../../.sops.yaml)):
+Secrets are encrypted with **two age keys**, chosen by path in [`.sops.yaml`](../../.sops.yaml) (first matching rule wins):
 
-| Pattern | What's encrypted | Read by |
-|---------|------------------|---------|
-| `*.sops.yaml` | Only `data` / `stringData` of Kubernetes Secrets | Flux, using the `sops-age` secret in `flux-system` |
-| `*.enc.yaml` | The whole file | Terraform, via the `carlpett/sops` provider. It uses an `ephemeral` resource where possible so values stay out of state |
+| Key | Pattern | What's encrypted | Read by |
+|-----|---------|------------------|---------|
+| **Infra** (post-quantum, `age1pq1…`) | `*.enc.yaml` | The whole file | Terraform, via the `carlpett/sops` provider. It uses an `ephemeral` resource where possible so values stay out of state |
+| **Infra** | `group_vars/**/*.sops.yaml`, `host_vars/**/*.sops.yaml` | The whole file | Ansible (planned, as the private Ansible repo moves in) |
+| **Flux** (classic X25519) | any other `*.sops.yaml` | Only `data` / `stringData` of Kubernetes Secrets | Flux, using the `sops-age` secret in `flux-system` |
 
-The key file (`age.key`) is gitignored and backed up in LastPass. Loading it into a new cluster is covered in [`NOTES.md`](../../NOTES.md).
+The infra key never goes into a cluster. **Exception still to fix:** [`talos/talsecret.sops.yaml`](../../talos/talsecret.sops.yaml)
+(the Talos PKI) has no infra rule yet, so it is still encrypted to the Flux key.
+
+Locally, the Flux key alone is in the gitignored `age.flux.key`, and `age.key` (the file `SOPS_AGE_KEY_FILE` points at) holds both
+private keys. Both are backed up offline. Only `age.flux.key` may be loaded into a cluster (see [`NOTES.md`](../../NOTES.md)).
 
 What each secret grants and how to revoke it is in [Secret inventory](../security/secret-inventory.md).
 
@@ -36,21 +41,32 @@ What each secret grants and how to revoke it is in [Secret inventory](../securit
 **Alternatives:** External Secrets with a vault (1Password, Bitwarden, Vault) adds a runtime
 dependency at bootstrap. Sealed Secrets ties secrets to one cluster's key, which makes rebuilds harder.
 
-**Trade-offs:** The age key is a single point of failure. It is backed up in LastPass.
+**Trade-offs:** The age keys are a single point of failure, so each needs a backup outside the lab.
 
 ## Split the age key: one for Flux, one for infrastructure
 
-- **Proposed:** 2026-12-02 (security review) · **Confidence:** inferred · **Status:** not decided
+- **Decided:** 2026-12-04 (owner) · **Confidence:** confirmed · **Status:** Terraform files moved; the Talos PKI and rotation still to do
 
-**Why:** The single key is loaded into the cluster as `flux-system/sops-age`. Anyone who can read that Secret can also decrypt
-`talos/talsecret.sops.yaml` (the Talos PKI) and `*.enc.yaml` (the Proxmox token, the cloud-init password). Flux never needs those files.
+**Why:** The Flux key is loaded into the cluster as `flux-system/sops-age`. With one key, anyone who could read that Secret could also
+decrypt the Talos PKI and the Terraform secrets (the Proxmox token, the cloud-init password), which Flux never needs (finding 1 in
+[Exposure and threat model](../security/exposure.md)).
 
-**How:** Add a second age recipient used only on the admin laptop (backed up like the first). In `.sops.yaml`, put
-`path_regex` rules for `talos/` and `*.enc.yaml` **before** the general `*.sops.yaml` rule, listing only the infra key. Run
-`sops updatekeys` on those files. Then rotate the Proxmox token and the cloud-init password, because the old ciphertext stays in history.
-The Talos PKI can't be rotated as easily, so it stays protected mainly by network reachability (see [LAN and VLANs](../networking/lan.md)).
+**How:** A second, infra-only key, used only on the admin laptop. Its rules in `.sops.yaml` come before the general `*.sops.yaml` rule.
+`secrets.enc.yaml` and `terraform_data_secrets.enc.yaml` were re-keyed to it on 2026-12-04, and Ansible vars files will use it too.
 
-**Trade-offs:** Two keys to back up. Optional: a per-cluster Flux key, so the k3s cluster can't read the Talos cluster's secrets.
+**Post-quantum infra key:** The infra key is a hybrid ML-KEM-768 + X25519 key (age 1.3). This repo's ciphertext is public forever,
+so "harvest now, decrypt later" is a real threat here. age won't mix post-quantum and classic recipients in one file, which suits
+a split where each file has exactly one key. The Flux key stays classic, so the cluster's decryption is unchanged.
+
+**Still to do:**
+- Add a `talos/` infra rule and re-key `talos/talsecret.sops.yaml`, after checking that `talhelper` can decrypt post-quantum keys.
+  The PKI itself can't easily be rotated, so it stays protected mainly by network reachability (see [LAN and VLANs](../networking/lan.md)).
+- Rotate the Proxmox Terraform token and the cloud-init user's password. Their old ciphertext in git history is still readable with the Flux key.
+
+**Trade-offs:** Two keys to back up. Every tool that decrypts infra files must support post-quantum age (sops ≥ the release on age 1.3,
+the Terraform provider, talhelper). Optional later: a separate Flux key per cluster, so the k3s cluster can't read the Talos cluster's secrets.
+
+**Previously:** One age key for everything, loaded into the cluster for Flux.
 
 ## Where credentials that work from the internet live
 
