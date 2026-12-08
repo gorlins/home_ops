@@ -1,0 +1,5 @@
+# Settings shared by every host and role.
+
+# The lab's DNS domain. Not secret. Kubernetes still reads it from the encrypted SECRET_DOMAIN
+# (see knowledge/open-questions.md).
+home_domain: soybagel.com
