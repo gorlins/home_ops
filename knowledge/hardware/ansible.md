@@ -106,6 +106,8 @@ must not be committed in any form. A Ceph user per host, limited to CephFS (`cep
 touch RBD images or other users. The [`cephfs_client`](../../ansible/roles/cephfs_client) role reads that user's key and a
 minimal `ceph.conf` from a Proxmox node on each run, so the repo holds no keys or monitor addresses, and a rotated key reaches
 the host on the next run.
+New users get `aes256k` keys, created explicitly because the cluster's preferred cipher is still `aes`; that needs Linux 7.0+
+on the client (see [`ansible/README.md`](../../ansible/README.md)).
 
 **Trade-offs:** The role needs a Proxmox node up and reachable from the controller. Users are created by hand, once.
 

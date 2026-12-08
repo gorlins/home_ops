@@ -1,7 +1,11 @@
 # Mounts CephFS from the Proxmox Ceph cluster with the kernel client.
 # The cephx key is read from the cluster on each run and written only to the host's keyring, so no key
-# is ever committed. Create the user once on a Proxmox node first, e.g.:
-#   ceph fs authorize cephfs client.omv / rw
+# is ever committed. Create the user once on a Proxmox node first, e.g. for omv:
+#   ceph auth get-or-create client.omv mon 'allow r fsname=cephfs' mds 'allow rw fsname=cephfs' \
+#     osd 'allow rw tag cephfs data=cephfs' --key-type=aes256k
+# These are the caps `ceph fs authorize cephfs client.omv / rw` grants, but that command would make a key
+# with the cluster's preferred cipher, which is still the old aes. aes256k needs Linux 7.0+ on the client
+# for the kernel mount; an older kernel needs an aes key until it is upgraded.
 - name: Refuse to mount as client.admin
   ansible.builtin.assert:
     that:
@@ -62,7 +66,11 @@
     that: cephfs_client_key is defined or cephfs_client_key_read.rc == 0
     fail_msg: >-
       Couldn't read the key for client.{{ cephfs_client_user }} on {{ cephfs_client_ceph_host }}.
-      Create it there with: ceph fs authorize {{ cephfs_client_fs }} client.{{ cephfs_client_user }} {{ cephfs_client_target }} rw
+      Create it there with:
+      ceph auth get-or-create client.{{ cephfs_client_user }} mon 'allow r fsname={{ cephfs_client_fs }}'
+      mds 'allow rw fsname={{ cephfs_client_fs }}{{ '' if cephfs_client_target == '/' else ' path=' ~ cephfs_client_target }}'
+      osd 'allow rw tag cephfs data={{ cephfs_client_fs }}' --key-type=aes256k
+      (aes256k needs Linux 7.0+ on this host; this host runs {{ ansible_facts['kernel'] | default('an unknown kernel') }}).
 
 - name: Create /etc/ceph
   become: true
