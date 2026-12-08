@@ -1,0 +1,16 @@
+# Caddy in front of Nextcloud AIO. The Cloudflare token for DNS-01 comes from the host's environment, not from here.
+- name: Create the Caddy directory
+  become: true
+  ansible.builtin.file:
+    path: /etc/caddy
+    state: directory
+    mode: "0755"
+    group: docker
+
+- name: Render the Caddyfile
+  become: true
+  ansible.builtin.template:
+    src: Caddyfile
+    dest: /etc/caddy/Caddyfile
+    group: docker
+    mode: "0644"
