@@ -44,6 +44,8 @@
 - name: Add the Ceph apt repository (Proxmox, trixie)
   when: ansible_facts['distribution_release'] == 'trixie'
   block:
+    # The repository itself is no-subscription (templates/ceph-proxmox.sources). Proxmox publishes this public
+    # signing key, used by every repo of theirs, only under enterprise.proxmox.com; no subscription is needed to fetch it.
     # The proxmox-archive-keyring package takes this file over if it is ever installed, so the checksum is
     # only checked when the file is first downloaded (get_url doesn't replace an existing file).
     - name: Download the Proxmox archive key
