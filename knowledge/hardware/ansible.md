@@ -99,7 +99,7 @@ reboot when the running kernel isn't the newest installed one. Other hosts use t
 
 ## SSH keys come from cloud-init, not Ansible
 
-- **Decided:** 2026-12-08 (owner) · **Confidence:** confirmed
+- **Decided:** 2026-12-08 (agent, from the owner's ask) · **Confidence:** proposed
 
 **Why:** Terraform gives cloud-init the admin keys (`ci.keys` in its SOPS file), so Ansible adding the same keys would be a second
 list that drifts. Bare-metal keys are set at install. If bare metal ever needs managed keys, that becomes its own role that reads the
