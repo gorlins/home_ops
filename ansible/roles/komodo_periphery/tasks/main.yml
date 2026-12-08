@@ -1,0 +1,37 @@
+# Komodo Periphery agent on Docker hosts that Komodo Core manages (Proxmox tag komodo-agent).
+- name: Install packages for network volumes
+  become: true
+  ansible.builtin.apt:
+    pkg:
+      - nfs-common
+      - cifs-utils
+
+- name: Create the Komodo directory
+  become: true
+  ansible.builtin.file:
+    path: /etc/komodo
+    state: directory
+    mode: "0755"
+    group: docker
+
+- name: Render the Periphery compose file
+  become: true
+  ansible.builtin.template:
+    src: periphery.compose.yaml
+    dest: /etc/komodo/periphery.compose.yaml
+    group: docker
+    mode: "0644"
+
+- name: Start Periphery
+  become: true
+  community.docker.docker_compose_v2:
+    project_src: /etc/komodo
+    files:
+      - periphery.compose.yaml
+
+- name: Install the docker_copy_volume helper
+  become: true
+  ansible.builtin.copy:
+    src: docker_copy_volume
+    dest: /usr/local/bin/docker_copy_volume
+    mode: "0755"

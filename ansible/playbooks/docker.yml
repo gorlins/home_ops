@@ -1,0 +1,13 @@
+# Docker hosts managed by Komodo.
+#   ansible-playbook ansible/playbooks/docker.yml [--limit <vm>]
+# Komodo Core runs on the komodo VM. Tag any other Docker VM komodo-agent in Proxmox (proxmox.tf) to add Periphery.
+
+- name: Komodo Core
+  hosts: komodo
+  roles:
+    - komodo
+
+- name: Komodo Periphery agents
+  hosts: tag_komodo_agent
+  roles:
+    - komodo_periphery

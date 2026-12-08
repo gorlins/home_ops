@@ -5,6 +5,10 @@ collections:
     version: 2.5.1
   - name: community.proxmox
     version: 2.1.0
+  - name: community.docker  # docker_compose_v2 in the komodo roles
+    version: 5.4.1
+  - name: community.general  # snap in the docker role
+    version: 14.1.0
   # Renovate needs a workaround to look this up; see the ansible-galaxy packageRule in .renovaterc.jsonc.
   - name: https://github.com/k3s-io/k3s-ansible.git
     type: git

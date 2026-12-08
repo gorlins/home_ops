@@ -1,0 +1,4 @@
+# Traefik, which routes komodo.<domain> to Core, is still managed from the private repo until its
+# Cloudflare token has a home outside git (see knowledge/gitops/secrets.md).
+dependencies:
+  - role: docker
