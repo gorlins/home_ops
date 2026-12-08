@@ -1,0 +1,70 @@
+# Upgrade Debian-family hosts one at a time and reboot each if it needs it.
+- name: Update the apt cache
+  become: true
+  ansible.builtin.apt:
+    update_cache: true
+
+- name: Upgrade and reboot, one host at a time
+  become: true
+  throttle: 1
+  block:
+    - name: Wait for Ceph to be healthy before starting
+      ansible.builtin.include_tasks: ceph_wait.yml
+      when: rolling_upgrade_ceph
+
+    - name: Dist upgrade
+      ansible.builtin.apt:
+        upgrade: full
+
+    - name: Check for /var/run/reboot-required
+      ansible.builtin.stat:
+        path: /var/run/reboot-required
+        get_checksum: false
+      register: rolling_upgrade_reboot_file
+
+    # Proxmox kernels don't create /var/run/reboot-required, so also compare the running kernel with the newest installed.
+    # A kernel pinned with proxmox-boot-tool would make this reboot every run.
+    - name: Find the newest installed Proxmox kernel
+      ansible.builtin.shell: set -o pipefail && ls /boot/vmlinuz-*-pve | sed 's|^/boot/vmlinuz-||' | sort -V | tail -n1
+      args:
+        executable: /bin/bash
+      register: rolling_upgrade_newest_kernel
+      changed_when: false
+      failed_when: false
+      when: "'proxmox' in group_names"
+
+    - name: Decide whether to reboot
+      ansible.builtin.set_fact:
+        rolling_upgrade_needs_reboot: >-
+          {{ rolling_upgrade_reboot_file.stat.exists
+             or ((rolling_upgrade_newest_kernel.stdout | default('')) not in ['', ansible_facts['kernel']]) }}
+
+    - name: Reboot with Ceph noout set
+      when: rolling_upgrade_needs_reboot | bool
+      block:
+        - name: Set noout so Ceph doesn't rebalance while the node is down
+          ansible.builtin.command: ceph osd set noout
+          changed_when: true
+          when: rolling_upgrade_ceph
+
+        - name: Reboot
+          ansible.builtin.reboot:
+
+        - name: Refresh the kernel fact
+          ansible.builtin.setup:
+            gather_subset: [min]
+
+        - name: Wait for Ceph to recover before the next host
+          ansible.builtin.include_tasks: ceph_wait.yml
+          when: rolling_upgrade_ceph
+
+      always:
+        - name: Unset noout
+          ansible.builtin.command: ceph osd unset noout
+          changed_when: true
+          when: rolling_upgrade_ceph
+
+- name: Remove packages that are no longer needed
+  become: true
+  ansible.builtin.apt:
+    autoremove: true

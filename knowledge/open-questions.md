@@ -3,7 +3,7 @@ type: Backlog
 title: Open questions and loose ends
 description: Migrations in progress, decisions still to make, and the few facts worth recording.
 tags: [backlog]
-generated: { by: "process:claude-code", at: "2026-12-04T06:00:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-08T04:00:00Z" }
 ---
 
 # Open questions and loose ends
@@ -17,7 +17,8 @@ This bundle doesn't try to document everything: only what is worth knowing later
       plus shared `clusters/infra/`. Re-point its Flux sync path without pruning, and update `flux-local` and Renovate paths.
       ([Flux and repo layout](gitops/flux.md))
 - [ ] **Move the private Ansible repo's roles in.** The inventory and layout are done ([Ansible](hardware/ansible.md)).
-      Roles still to port, each with its secrets moved to SOPS or out of git; then archive the old repo.
+      The Proxmox, backup server and upgrade roles are done. The rest still need porting, each with its secrets moved to SOPS
+      or out of git; then archive the old repo.
       Tag the VMs that aren't built by Terraform. ([External services](hardware/external-services.md))
 - [ ] **Prune what doesn't add value.** Delete `archived/observability/` and other template leftovers that do nothing useful.
       ([Monitoring](observability/monitoring.md))

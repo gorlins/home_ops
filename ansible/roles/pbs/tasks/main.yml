@@ -1,0 +1,31 @@
+# Proxmox Backup Server: serve the web UI on 443, like the PVE nodes.
+# https://pve.proxmox.com/wiki/Web_Interface_Via_Nginx_Proxy
+- name: Install nginx
+  ansible.builtin.apt:
+    pkg: nginx
+
+- name: Remove the default nginx site
+  ansible.builtin.file:
+    path: /etc/nginx/sites-enabled/default
+    state: absent
+  notify: Restart nginx
+
+- name: Create the nginx unit override directory
+  ansible.builtin.file:
+    path: /etc/systemd/system/nginx.service.d/
+    state: directory
+    mode: "0755"
+
+- name: Start nginx after proxmox-backup-proxy, which creates the certificate
+  ansible.builtin.copy:
+    src: nginx-override.conf
+    dest: /etc/systemd/system/nginx.service.d/override.conf
+    mode: "0644"
+  notify: Restart nginx
+
+- name: Proxy 443 to the web UI on 8007
+  ansible.builtin.template:
+    src: pbs.conf
+    dest: /etc/nginx/conf.d/pbs.conf
+    mode: "0644"
+  notify: Restart nginx
