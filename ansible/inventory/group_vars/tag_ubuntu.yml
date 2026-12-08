@@ -1,4 +1,4 @@
-# Same login as tag_debian.yml.
+# See tag_debian.yml.
 ansible_user: >-
   {{ lookup('community.sops.sops', ansible_config_file | dirname ~ '/terraform_data_secrets.enc.yaml',
      extract='["ci"]["username"]') }}
