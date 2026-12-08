@@ -67,3 +67,18 @@ Then create the credentials file from the template. `.sops.yaml` encrypts it to 
 cp ansible/proxmox.sops.yaml.example /tmp/p.yaml   # fill in the values
 sops encrypt --filename-override ansible/proxmox.sops.yaml /tmp/p.yaml > ansible/proxmox.sops.yaml && rm /tmp/p.yaml
 ```
+
+## CephFS mounts
+
+`roles/cephfs_client` mounts CephFS from the Proxmox Ceph cluster on VMs tagged `cephfs-client` (`vms.yml`).
+Each host mounts as its own cephx user, `client.<hostname>`, unless its vars set `cephfs_client_user`; `client.admin` is refused.
+The key is read from the cluster on every run (`ceph auth print-key`, on the first Proxmox node), so it is never in git.
+Create the user once on a Proxmox node before the first run. These are the caps `ceph fs authorize cephfs client.omv / rw`
+would grant, but that command uses the cluster's preferred cipher, which is still the old `aes`:
+
+```bash
+ceph auth get-or-create client.omv mon 'allow r fsname=cephfs' mds 'allow rw fsname=cephfs' \
+  osd 'allow rw tag cephfs data=cephfs' --key-type=aes256k
+```
+
+The kernel mount needs Linux 7.0+ on the client for an `aes256k` key. A host on an older kernel keeps an `aes` key until it's upgraded.

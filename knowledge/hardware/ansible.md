@@ -3,7 +3,7 @@ type: Platform Component
 title: Ansible
 description: How non-Talos hosts are configured with Ansible, and how the inventory combines static bare metal with Proxmox VMs discovered by tag.
 tags: [ansible, inventory, proxmox, iac]
-generated: { by: "process:claude-code", at: "2026-12-08T05:00:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-08T22:30:00Z" }
 sources:
   - id: ansible-dir
     resource: ../../ansible
@@ -96,6 +96,22 @@ reboot when the running kernel isn't the newest installed one. Other hosts use t
 **Trade-offs:** VMs on a node are shut down while it reboots; nothing migrates them first.
 
 **Previously:** The private repo rebooted nodes one at a time without waiting for Ceph, and only when `/var/run/reboot-required` existed.
+
+## CephFS clients read their key from the cluster, and never use `client.admin`
+
+- **Decided:** 2026-12-08 (owner) · **Confidence:** proposed
+
+**Why:** A cephx key works from anywhere that can reach the Ceph monitors, and the admin key controls the whole cluster, so it
+must not be committed in any form. A Ceph user per host, limited to CephFS (`ceph fs authorize`), means one host's key can't
+touch RBD images or other users. The [`cephfs_client`](../../ansible/roles/cephfs_client) role reads that user's key and a
+minimal `ceph.conf` from a Proxmox node on each run, so the repo holds no keys or monitor addresses, and a rotated key reaches
+the host on the next run.
+New users get `aes256k` keys, created explicitly because the cluster's preferred cipher is still `aes`; that needs Linux 7.0+
+on the client (see [`ansible/README.md`](../../ansible/README.md)).
+
+**Trade-offs:** The role needs a Proxmox node up and reachable from the controller. Users are created by hand, once.
+
+**Previously:** The private repo kept each user's key in Ansible Vault, and `omv` mounted as `client.admin`.
 
 ## SSH keys come from cloud-init, not Ansible
 
