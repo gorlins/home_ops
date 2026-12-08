@@ -1,0 +1,5 @@
+Types: deb
+URIs: https://download.ceph.com/debian-tentacle
+Suites: {{ ansible_facts["distribution_release"] }}
+Components: main
+Signed-By: /etc/apt/keyrings/ceph.asc

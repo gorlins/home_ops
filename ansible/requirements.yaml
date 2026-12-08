@@ -9,3 +9,5 @@ collections:
   - name: https://github.com/k3s-io/k3s-ansible.git
     type: git
     version: 1.2.2
+  - name: ansible.posix  # mount in the cephfs_client and partition roles
+    version: 2.2.2

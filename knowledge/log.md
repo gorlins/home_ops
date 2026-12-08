@@ -3,6 +3,7 @@
 ## 2026-12-08
 * **Update**: Moved the VM base roles (`common`, `qemu_vm`) and the Nextcloud AIO role in, with `vms.yml`. SSH keys stay with cloud-init; `common` no longer adds them. `snap` and `docker_data_mount` weren't used by any play and weren't ported; the Home Assistant role waits until it works (`hardware/ansible`).
 * **Update**: Moved the Proxmox, Ceph, Proxmox Backup Server and rolling-upgrade roles in from the private Ansible repo, with `bare_metal.yml` and `update_all.yml`. Upgrades of the Proxmox nodes now wait for Ceph between reboots. Proxmox hosts stay configured over SSH; `community.proxmox` is for cluster objects later. Terraform-built VMs log in with the cloud-init user from Terraform's SOPS file (`hardware/ansible`).
+* **Update**: Moved the CephFS client role in as `cephfs_client`, for VMs tagged `cephfs-client` (`vms.yml`). Each host mounts as its own CephFS-only cephx user, read from the cluster at run time; `client.admin` is refused and no key is committed (`hardware/ansible`).
 
 ## 2026-12-04
 * **Creation**: `hardware/ansible`. Ansible moved under `ansible/` (with `ansible.cfg` kept at the root). The inventory is now static bare metal plus every running Proxmox VM read from the API, grouped by Proxmox tag (`tag_<tag>`). Ansible secrets use SOPS with the infra key, not Ansible Vault. No roles from the private repo have moved yet (`hardware/nodes`, `clusters/k3s-cluster`, `gitops/secrets`).

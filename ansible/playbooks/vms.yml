@@ -11,3 +11,10 @@
   hosts: nextcloud-aio
   roles:
     - nextcloud_aio
+
+# Tag a VM cephfs-client in Proxmox to mount CephFS. Each host mounts as its own cephx user
+# (client.<hostname>) unless its vars say otherwise; see roles/cephfs_client/defaults/main.yml.
+- name: CephFS clients
+  hosts: tag_cephfs_client
+  roles:
+    - cephfs_client

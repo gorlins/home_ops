@@ -1,0 +1,106 @@
+# Mounts CephFS from the Proxmox Ceph cluster with the kernel client.
+# The cephx key is read from the cluster on each run and written only to the host's keyring, so no key
+# is ever committed. Create the user once on a Proxmox node first, e.g.:
+#   ceph fs authorize cephfs client.omv / rw
+- name: Refuse to mount as client.admin
+  ansible.builtin.assert:
+    that:
+      - cephfs_client_user | length > 0
+      - cephfs_client_user != 'admin'
+    fail_msg: >-
+      cephfs_client_user must name a CephFS-only cephx user (ceph fs authorize), not client.admin,
+      whose key controls the whole Ceph cluster.
+
+# download.ceph.com has no packages for these releases; their own ceph-common is new enough.
+- name: Add the Ceph apt repository
+  when: ansible_facts['distribution_release'] not in ['trixie', 'resolute']
+  block:
+    - name: Download the Ceph release key
+      become: true
+      ansible.builtin.get_url:
+        url: https://download.ceph.com/keys/release.asc
+        dest: /etc/apt/keyrings/ceph.asc
+        mode: "0644"
+
+    - name: Add the Ceph apt source
+      become: true
+      ansible.builtin.template:
+        src: ceph.sources
+        dest: /etc/apt/sources.list.d/ceph.sources
+        mode: "0644"
+
+    - name: Remove the old Ceph apt source
+      become: true
+      ansible.builtin.file:
+        path: /etc/apt/sources.list.d/download_ceph_com_debian_squid.list
+        state: absent
+
+- name: Install ceph-common
+  become: true
+  ansible.builtin.apt:
+    pkg: ceph-common
+    update_cache: true
+
+- name: Read a minimal ceph.conf from the cluster
+  ansible.builtin.command: ceph config generate-minimal-conf
+  delegate_to: "{{ cephfs_client_ceph_host }}"
+  run_once: true
+  changed_when: false
+  register: cephfs_client_conf
+
+- name: Read the client key from the cluster
+  ansible.builtin.command: ceph auth print-key client.{{ cephfs_client_user }}
+  delegate_to: "{{ cephfs_client_ceph_host }}"
+  when: cephfs_client_key is not defined
+  changed_when: false
+  failed_when: false
+  register: cephfs_client_key_read
+  no_log: true
+
+- name: Check that the cephx user exists
+  ansible.builtin.assert:
+    that: cephfs_client_key is defined or cephfs_client_key_read.rc == 0
+    fail_msg: >-
+      Couldn't read the key for client.{{ cephfs_client_user }} on {{ cephfs_client_ceph_host }}.
+      Create it there with: ceph fs authorize {{ cephfs_client_fs }} client.{{ cephfs_client_user }} {{ cephfs_client_target }} rw
+
+- name: Create /etc/ceph
+  become: true
+  ansible.builtin.file:
+    path: /etc/ceph
+    state: directory
+    mode: "0755"
+
+- name: Write ceph.conf
+  become: true
+  ansible.builtin.copy:
+    content: "{{ cephfs_client_conf.stdout }}\n"
+    dest: /etc/ceph/ceph.conf
+    mode: "0644"
+
+- name: Write the client keyring
+  become: true
+  ansible.builtin.copy:
+    content: |
+      [client.{{ cephfs_client_user }}]
+              key = {{ cephfs_client_key | default(cephfs_client_key_read.stdout) }}
+    dest: /etc/ceph/ceph.client.{{ cephfs_client_user }}.keyring
+    mode: "0600"
+  no_log: true
+
+- name: Create the mount point
+  become: true
+  ansible.builtin.file:
+    path: "{{ cephfs_client_path }}"
+    state: directory
+    mode: "0755"
+
+# New-style device string (user@.fs=/path); mount.ceph finds the keyring and monitors in /etc/ceph.
+# A changed user or target remounts the path.
+- name: Mount CephFS
+  become: true
+  ansible.posix.mount:
+    src: "{{ cephfs_client_user }}@.{{ cephfs_client_fs }}={{ cephfs_client_target }}"
+    path: "{{ cephfs_client_path }}"
+    fstype: ceph
+    state: "{{ cephfs_client_mount_state }}"

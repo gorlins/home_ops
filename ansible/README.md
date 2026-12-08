@@ -67,3 +67,14 @@ Then create the credentials file from the template. `.sops.yaml` encrypts it to 
 cp ansible/proxmox.sops.yaml.example /tmp/p.yaml   # fill in the values
 sops encrypt --filename-override ansible/proxmox.sops.yaml /tmp/p.yaml > ansible/proxmox.sops.yaml && rm /tmp/p.yaml
 ```
+
+## CephFS mounts
+
+`roles/cephfs_client` mounts CephFS from the Proxmox Ceph cluster on VMs tagged `cephfs-client` (`vms.yml`).
+Each host mounts as its own cephx user, `client.<hostname>`, unless its vars set `cephfs_client_user`; `client.admin` is refused.
+The key is read from the cluster on every run (`ceph auth print-key`, on the first Proxmox node), so it is never in git.
+Create the user once on a Proxmox node before the first run:
+
+```bash
+ceph fs authorize cephfs client.omv / rw
+```
