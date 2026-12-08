@@ -1,4 +1,6 @@
 # Proxmox VM guest setup. The guest agent is also how the dynamic inventory finds each VM's IP.
+# No chicken-and-egg: Terraform's cloud-init vendor data installs the agent on first boot, and a VM without it
+# still gets reached by its name through LAN DNS (or an ansible_host in host_vars), so this role can install it.
 - name: Install the QEMU guest agent
   become: true
   ansible.builtin.apt:
