@@ -1,5 +1,5 @@
-# Docker hosts managed by Komodo.
-#   ansible-playbook ansible/playbooks/docker.yml [--limit <vm>]
+# Komodo: Core on the komodo VM, Periphery on every VM tagged komodo-agent.
+#   ansible-playbook ansible/playbooks/komodo.yml [--limit <vm>]
 # Komodo Core runs on the komodo VM. Tag any other Docker VM komodo-agent in Proxmox (proxmox.tf) to add Periphery.
 # First run on a new agent: add -e komodo_periphery_onboarding_key=O-... (Komodo UI, Settings > Onboarding) so Core creates the server.
 
