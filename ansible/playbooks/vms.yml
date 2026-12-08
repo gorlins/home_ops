@@ -7,11 +7,6 @@
     - qemu_vm
     - common
 
-- name: Home Assistant
-  hosts: homeassistant
-  roles:
-    - homeassistant
-
 - name: Nextcloud AIO
   hosts: nextcloud-aio
   roles:
