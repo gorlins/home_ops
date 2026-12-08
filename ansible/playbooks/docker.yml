@@ -1,7 +1,7 @@
 # Docker hosts managed by Komodo.
 #   ansible-playbook ansible/playbooks/docker.yml [--limit <vm>]
 # Komodo Core runs on the komodo VM. Tag any other Docker VM komodo-agent in Proxmox (proxmox.tf) to add Periphery.
-# First run on a new agent: add -e komodo_onboarding_key=O-... (Komodo UI, Settings > Onboarding) so Core creates the server.
+# First run on a new agent: add -e komodo_periphery_onboarding_key=O-... (Komodo UI, Settings > Onboarding) so Core creates the server.
 
 - name: Komodo Core
   hosts: komodo
@@ -10,25 +10,5 @@
 
 - name: Komodo Periphery agents
   hosts: tag_komodo_agent
-  pre_tasks:
-    # TODO: remove once every agent has moved from the old Periphery container to the systemd service.
-    - name: Check for the old Periphery container
-      ansible.builtin.stat:
-        path: /etc/komodo/periphery.compose.yaml
-      register: komodo_old_periphery
-
-    - name: Stop the old Periphery container
-      become: true
-      community.docker.docker_compose_v2:
-        project_src: /etc/komodo
-        files:
-          - periphery.compose.yaml
-        state: absent
-      when: komodo_old_periphery.stat.exists
   roles:
-    - role: docker
-    - role: bpbradley.komodo
-      vars:
-        komodo_action: install
-        komodo_version: core  # match whatever Core runs
-        komodo_core_address: wss://komodo.{{ home_domain }}
+    - komodo_periphery

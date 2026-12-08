@@ -1,0 +1,49 @@
+# The old install ran Periphery in a container (/etc/komodo/periphery.compose.yaml, compose project
+# "komodo") with its keys in the komodo_keys volume. Core already trusts that key pair, so carry it over
+# instead of generating a new one, which Core would reject without a privileged onboarding key.
+
+- name: Check for the old Periphery container
+  ansible.builtin.stat:
+    path: /etc/komodo/periphery.compose.yaml
+  register: komodo_periphery_old
+
+- name: Move off the old container
+  when: komodo_periphery_old.stat.exists
+  become: true
+  block:
+    - name: Find the old keys volume
+      ansible.builtin.command: docker volume inspect --format '{{ "{{" }} .Mountpoint {{ "}}" }}' komodo_keys
+      register: komodo_periphery_old_keys
+      changed_when: false
+      failed_when: false
+
+    - name: Create /etc/komodo/keys
+      ansible.builtin.file:
+        path: /etc/komodo/keys
+        state: directory
+        mode: "0700"
+
+    - name: Copy the old keys
+      ansible.builtin.copy:
+        remote_src: true
+        src: "{{ komodo_periphery_old_keys.stdout }}/{{ item }}"
+        dest: /etc/komodo/keys/{{ item }}
+        mode: "0600"
+        force: false  # never overwrite a key the systemd service already uses
+      loop:
+        - periphery.key
+        - core.pub
+      when: komodo_periphery_old_keys.rc == 0
+      failed_when: false  # core.pub may not exist; Periphery writes it on first connect
+
+    - name: Stop the old container
+      community.docker.docker_compose_v2:
+        project_src: /etc/komodo
+        files:
+          - periphery.compose.yaml
+        state: absent
+
+    - name: Remove the old compose file
+      ansible.builtin.file:
+        path: /etc/komodo/periphery.compose.yaml
+        state: absent

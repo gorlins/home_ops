@@ -3,7 +3,7 @@ type: Platform Component
 title: Ansible
 description: How non-Talos hosts are configured with Ansible, and how the inventory combines static bare metal with Proxmox VMs discovered by tag.
 tags: [ansible, inventory, proxmox, iac]
-generated: { by: "process:claude-code", at: "2026-12-08T05:30:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-08T22:00:00Z" }
 sources:
   - id: ansible-dir
     resource: ../../ansible
@@ -29,7 +29,7 @@ covers day-to-day use.
 | [`bare_metal.yml`](../../ansible/playbooks/bare_metal.yml) | Proxmox nodes, the backup server | `pve`, `pve_ceph`, `pbs` |
 | [`update_all.yml`](../../ansible/playbooks/update_all.yml) | Proxmox nodes, then other bare metal, then `tag_debian`/`tag_ubuntu` VMs | `pve_upgrade`, `rolling_upgrade` |
 | [`vms.yml`](../../ansible/playbooks/vms.yml) | `tag_debian`/`tag_ubuntu` VMs, `nextcloud-aio` | `qemu_vm`, `common`, `nextcloud_aio` |
-| [`docker.yml`](../../ansible/playbooks/docker.yml) | `komodo`, `tag_komodo_agent` VMs | `komodo`, `bpbradley.komodo`, `docker` |
+| [`docker.yml`](../../ansible/playbooks/docker.yml) | `komodo`, `tag_komodo_agent` VMs | `komodo`, `komodo_periphery`, `docker` |
 | [`k3s/`](../../ansible/playbooks/k3s) | The k3s cluster | see [k3s cluster](../clusters/k3s-cluster.md) |
 
 The roles of the old private Ansible repo are still being moved in, one PR at a time, with their secrets converted to SOPS
@@ -121,16 +121,17 @@ itself is backed up separately.
 
 **Previously:** All of Komodo's secrets were in plaintext in the private repo's `compose.env`.
 
-## Komodo Periphery from a community role, as a systemd service
+## Komodo Periphery as a systemd service, from our own role
 
-- **Decided:** 2026-12-08 (agent, pending the owner's choice) · **Confidence:** proposed
+- **Decided:** 2026-12-08 (agent, within the owner's rule against outside dependencies) · **Confidence:** medium
 
-**Why:** [`bpbradley.komodo`](https://github.com/bpbradley/ansible-role-komodo) runs Periphery as a systemd service under a
-`komodo` user, connecting out to Core, with its keys generated on the host and its version matched to Core's. That removes the
-container's path-mapping and disk-reporting workarounds and a role of our own. Core keeps its own role, which the community role
-doesn't cover. Galaxy roles install to `~/.ansible/roles`, the first entry of `roles_path`, so they stay out of the repo.
+**Why:** Komodo's docs recommend running Periphery under systemd rather than in a container, which avoids the container's
+path-mapping and disk-reporting workarounds. The `komodo_periphery` role does what Komodo's own `setup-periphery.py` does, with
+the version pinned to Core's (`komodo_version`) and the config templated. The owner wants no dependencies that the Komodo project
+doesn't maintain. The community [`bpbradley.komodo`](https://github.com/bpbradley/ansible-role-komodo) role, which Komodo's docs
+link as an example, was tried first and dropped for that reason. Agents connect out to Core, so they open no port, and the
+one-time onboarding key is passed on the command line rather than committed.
 
-**Trade-offs:** The `komodo` user is in the `docker` group, which is root-equivalent, so it isn't much less privileged than the
-container. Stacks move from `/etc/komodo` to the `komodo` user's home on each agent.
+**Trade-offs:** Periphery runs as root, as the official install does. Komodo publishes no checksums for its release binaries.
 
 **Previously:** Periphery ran as a Docker container from a compose file in the private repo.

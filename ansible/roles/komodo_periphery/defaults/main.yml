@@ -1,0 +1,7 @@
+# Komodo Core to dial out to. Periphery runs in outbound mode, so it opens no inbound port.
+komodo_periphery_core_address: https://komodo.{{ home_domain }}
+# Server name in Core. A new name creates the server on first connect, if an onboarding key is given.
+komodo_periphery_connect_as: "{{ inventory_hostname }}"
+# One-time key from the Komodo UI, needed only when the server doesn't exist in Core yet.
+# Pass it on the command line (-e komodo_periphery_onboarding_key=O-...); never commit it.
+komodo_periphery_onboarding_key: ""

@@ -1,0 +1,6 @@
+- name: Restart periphery
+  become: true
+  ansible.builtin.systemd_service:
+    name: periphery
+    state: restarted
+    daemon_reload: true

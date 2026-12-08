@@ -1,0 +1,15 @@
+# {{ ansible_managed }}
+# Same unit as Komodo's scripts/setup-periphery.py, minus the login shell.
+[Unit]
+Description=Agent to connect with Komodo Core
+Wants=network-online.target docker.service
+After=network-online.target docker.service
+
+[Service]
+Environment="HOME=/root"
+ExecStart=/usr/local/bin/periphery --config-path /etc/komodo/periphery.config.toml
+Restart=on-failure
+TimeoutStartSec=0
+
+[Install]
+WantedBy=multi-user.target
