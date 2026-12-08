@@ -17,3 +17,9 @@ cephfs_client_target: /
 cephfs_client_path: /mnt/cephfs
 # "mounted", "unmounted" or "absent" (ansible.posix.mount states).
 cephfs_client_mount_state: mounted
+
+# Proxmox's Ceph repository for trixie hosts; keep it on the release the Proxmox nodes run.
+cephfs_client_proxmox_ceph_release: ceph-tentacle
+# Fail unless ceph-common can read aes256k keys (see tasks/main.yml). Set false only for a host whose
+# cephx user still has an aes key.
+cephfs_client_require_aes256k: true
