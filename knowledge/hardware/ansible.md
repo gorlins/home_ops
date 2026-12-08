@@ -29,7 +29,7 @@ covers day-to-day use.
 | [`bare_metal.yml`](../../ansible/playbooks/bare_metal.yml) | Proxmox nodes, the backup server | `pve`, `pve_ceph`, `pbs` |
 | [`update_all.yml`](../../ansible/playbooks/update_all.yml) | Proxmox nodes, then other bare metal, then `tag_debian`/`tag_ubuntu` VMs | `pve_upgrade`, `rolling_upgrade` |
 | [`vms.yml`](../../ansible/playbooks/vms.yml) | `tag_debian`/`tag_ubuntu` VMs, `nextcloud-aio` | `qemu_vm`, `common`, `nextcloud_aio` |
-| [`docker.yml`](../../ansible/playbooks/docker.yml) | `komodo`, `tag_komodo_agent` VMs | `komodo`, `komodo_periphery`, `docker` |
+| [`docker.yml`](../../ansible/playbooks/docker.yml) | `komodo`, `tag_komodo_agent` VMs | `komodo`, `bpbradley.komodo`, `docker` |
 | [`k3s/`](../../ansible/playbooks/k3s) | The k3s cluster | see [k3s cluster](../clusters/k3s-cluster.md) |
 
 The roles of the old private Ansible repo are still being moved in, one PR at a time, with their secrets converted to SOPS
@@ -120,3 +120,17 @@ writes `/etc/komodo/secrets.env` once and never touches it again, because Mongo 
 itself is backed up separately.
 
 **Previously:** All of Komodo's secrets were in plaintext in the private repo's `compose.env`.
+
+## Komodo Periphery from a community role, as a systemd service
+
+- **Decided:** 2026-12-08 (agent, pending the owner's choice) · **Confidence:** proposed
+
+**Why:** [`bpbradley.komodo`](https://github.com/bpbradley/ansible-role-komodo) runs Periphery as a systemd service under a
+`komodo` user, connecting out to Core, with its keys generated on the host and its version matched to Core's. That removes the
+container's path-mapping and disk-reporting workarounds and a role of our own. Core keeps its own role, which the community role
+doesn't cover. Galaxy roles install to `~/.ansible/roles`, the first entry of `roles_path`, so they stay out of the repo.
+
+**Trade-offs:** The `komodo` user is in the `docker` group, which is root-equivalent, so it isn't much less privileged than the
+container. Stacks move from `/etc/komodo` to the `komodo` user's home on each agent.
+
+**Previously:** Periphery ran as a Docker container from a compose file in the private repo.

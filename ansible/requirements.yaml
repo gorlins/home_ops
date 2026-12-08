@@ -1,4 +1,4 @@
-# Install with: ansible-galaxy collection install -r ansible/requirements.yaml
+# Install with: ansible-galaxy install -r ansible/requirements.yaml (collections and roles)
 # Python: the Proxmox inventory needs `requests`; community.sops needs the sops binary (Brewfile).
 collections:
   - name: community.sops
@@ -13,3 +13,9 @@ collections:
   - name: https://github.com/k3s-io/k3s-ansible.git
     type: git
     version: 1.2.2
+roles:
+  # Komodo Periphery as a systemd service (https://github.com/bpbradley/ansible-role-komodo).
+  - name: bpbradley.komodo
+    src: https://github.com/bpbradley/ansible-role-komodo.git
+    scm: git
+    version: v2.1
