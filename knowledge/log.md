@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-12-08
+* **Fix**: `cephfs_client` installs `ceph-common` from Proxmox's `ceph-tentacle` repository on Debian trixie. Trixie's own Reef build can't read aes256k keys, so `mount.ceph` failed on omv with "Malformed input". The role now checks the version before mounting (`hardware/ansible`).
 * **Update**: Moved the VM base roles (`common`, `qemu_vm`) and the Nextcloud AIO role in, with `vms.yml`. SSH keys stay with cloud-init; `common` no longer adds them. `snap` and `docker_data_mount` weren't used by any play and weren't ported; the Home Assistant role waits until it works (`hardware/ansible`).
 * **Update**: Moved the Proxmox, Ceph, Proxmox Backup Server and rolling-upgrade roles in from the private Ansible repo, with `bare_metal.yml` and `update_all.yml`. Upgrades of the Proxmox nodes now wait for Ceph between reboots. Proxmox hosts stay configured over SSH; `community.proxmox` is for cluster objects later. Terraform-built VMs log in with the cloud-init user from Terraform's SOPS file (`hardware/ansible`).
 * **Update**: Moved the CephFS client role in as `cephfs_client`, for VMs tagged `cephfs-client` (`vms.yml`). Each host mounts as its own CephFS-only cephx user, read from the cluster at run time; `client.admin` is refused and no key is committed (`hardware/ansible`).

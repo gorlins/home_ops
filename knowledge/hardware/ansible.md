@@ -3,7 +3,7 @@ type: Platform Component
 title: Ansible
 description: How non-Talos hosts are configured with Ansible, and how the inventory combines static bare metal with Proxmox VMs discovered by tag.
 tags: [ansible, inventory, proxmox, iac]
-generated: { by: "process:claude-code", at: "2026-12-08T22:30:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-08T22:45:00Z" }
 sources:
   - id: ansible-dir
     resource: ../../ansible
@@ -107,7 +107,8 @@ touch RBD images or other users. The [`cephfs_client`](../../ansible/roles/cephf
 minimal `ceph.conf` from a Proxmox node on each run, so the repo holds no keys or monitor addresses, and a rotated key reaches
 the host on the next run.
 New users get `aes256k` keys, created explicitly because the cluster's preferred cipher is still `aes`; that needs Linux 7.0+
-on the client (see [`ansible/README.md`](../../ansible/README.md)).
+on the client, and `ceph-common` 19.2.6+/20.2.4+, which on Debian trixie comes from Proxmox's Ceph repository
+(see [`ansible/README.md`](../../ansible/README.md)).
 
 **Trade-offs:** The role needs a Proxmox node up and reachable from the controller. Users are created by hand, once.
 
