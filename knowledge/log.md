@@ -1,5 +1,8 @@
 # Directory Update Log
 
+## 2026-12-08
+* **Update**: Moved the Proxmox, Ceph, Proxmox Backup Server and rolling-upgrade roles in from the private Ansible repo, with `bare_metal.yml` and `update_all.yml`. Upgrades of the Proxmox nodes now wait for Ceph between reboots. Proxmox hosts stay configured over SSH; `community.proxmox` is for cluster objects later. Terraform-built VMs log in with the cloud-init user from Terraform's SOPS file (`hardware/ansible`).
+
 ## 2026-12-04
 * **Creation**: `hardware/ansible`. Ansible moved under `ansible/` (with `ansible.cfg` kept at the root). The inventory is now static bare metal plus every running Proxmox VM read from the API, grouped by Proxmox tag (`tag_<tag>`). Ansible secrets use SOPS with the infra key, not Ansible Vault. No roles from the private repo have moved yet (`hardware/nodes`, `clusters/k3s-cluster`, `gitops/secrets`).
 * **Decision**: Split the SOPS age key. A post-quantum infra key now encrypts the Terraform secrets (`*.enc.yaml`) and future Ansible vars; the classic Flux key keeps Kubernetes Secrets. The Talos PKI is still on the Flux key, and the Proxmox token and cloud-init password still need rotating (`gitops/secrets`, `security/secret-inventory`, `security/exposure` finding 1).

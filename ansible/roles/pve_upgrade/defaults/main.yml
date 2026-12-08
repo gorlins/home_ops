@@ -1,0 +1,2 @@
+# How long to wait for all placement groups to be active+clean after a reboot (retries of 10 s).
+pve_upgrade_ceph_retries: 90

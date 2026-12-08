@@ -1,0 +1,10 @@
+# Login for VMs that Terraform builds from cloud-init templates (proxmox.tf tags them debian or ubuntu).
+# The user and password are the ones Terraform gives cloud-init, read from its SOPS file at the repo root,
+# so there is one copy. ansible_config_file is the root ansible.cfg, which anchors the path wherever the playbook is.
+# A hand-built VM with one of these tags sets its own ansible_user and ansible_become_password in host_vars.
+ansible_user: >-
+  {{ lookup('community.sops.sops', ansible_config_file | dirname ~ '/terraform_data_secrets.enc.yaml',
+     extract='["ci"]["username"]') }}
+ansible_become_password: >-
+  {{ lookup('community.sops.sops', ansible_config_file | dirname ~ '/terraform_data_secrets.enc.yaml',
+     extract='["ci"]["password"]') }}

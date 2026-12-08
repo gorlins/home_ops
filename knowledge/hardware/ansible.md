@@ -3,7 +3,7 @@ type: Platform Component
 title: Ansible
 description: How non-Talos hosts are configured with Ansible, and how the inventory combines static bare metal with Proxmox VMs discovered by tag.
 tags: [ansible, inventory, proxmox, iac]
-generated: { by: "process:claude-code", at: "2026-12-04T06:00:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-08T04:00:00Z" }
 sources:
   - id: ansible-dir
     resource: ../../ansible
@@ -24,8 +24,15 @@ covers day-to-day use.
 | [`00-static.yml`](../../ansible/inventory/00-static.yml) | Bare metal (Proxmox hosts, the backup server, `rpi`, `mini`) and the k3s cluster | `bare_metal`, `proxmox`, `k3s_cluster`, ... |
 | [`10-pve.proxmox.yml`](../../ansible/inventory/10-pve.proxmox.yml) | Every running Proxmox VM except templates and Talos, from the Proxmox API | `tag_<tag>` per Proxmox tag, `pve_vms` |
 
-The roles and inventory of the old private Ansible repo are still being moved in (see [open questions](../open-questions.md)).
-So far only the inventory has moved; roles come over one PR at a time, with their secrets converted to SOPS or moved out of git.
+| Playbook | Hosts | Roles |
+|----------|-------|-------|
+| [`bare_metal.yml`](../../ansible/playbooks/bare_metal.yml) | Proxmox nodes, the backup server | `pve`, `pve_ceph`, `pbs` |
+| [`update_all.yml`](../../ansible/playbooks/update_all.yml) | Proxmox nodes, then other bare metal, then `tag_debian`/`tag_ubuntu` VMs | `pve_upgrade`, `rolling_upgrade` |
+| [`k3s/`](../../ansible/playbooks/k3s) | The k3s cluster | see [k3s cluster](../clusters/k3s-cluster.md) |
+
+The roles of the old private Ansible repo are still being moved in, one PR at a time, with their secrets converted to SOPS
+or moved out of git (see [open questions](../open-questions.md)). The Proxmox, backup server and upgrade roles have moved.
+Terraform-built VMs log in with the cloud-init user from Terraform's SOPS file, so there is one copy of it.
 
 # Decisions
 
@@ -63,3 +70,28 @@ The `community.sops` vars plugin decrypts `*.sops.yaml` in `group_vars/` and `ho
 internet stay out of git entirely (see [Secret inventory](../security/secret-inventory.md)).
 
 **Previously:** Ansible Vault, in the private repo.
+
+## Proxmox hosts over SSH; the API collection only for cluster objects
+
+- **Decided:** 2026-12-08 (agent, from the owner's ask) · **Confidence:** proposed
+
+**Why:** The Proxmox roles install packages, write nginx and systemd files, and edit `/etc/network/interfaces` on each host.
+That is OS configuration, which the Proxmox API doesn't expose, so it stays as ordinary SSH tasks. The `community.proxmox`
+modules manage cluster objects through the API (storage, SDN zones and VNets, HA, Ceph pools, users and ACLs, ACME certificates,
+backup jobs). Those are set by hand in the UI today, so moving them into code would be new work, not a refactor, and would need
+an API token that can write.
+
+**Trade-offs:** Cluster objects stay undocumented in code until someone moves them. A write token would be a second Proxmox credential.
+
+## Rolling upgrades wait for Ceph
+
+- **Decided:** 2026-12-08 (agent) · **Confidence:** proposed
+
+**Why:** The Proxmox nodes are also the Ceph cluster. Their own role, `pve_upgrade`, reboots one node at a time with `noout` set, and waits for
+every OSD to be up and every placement group to be active+clean before the next. Otherwise a second node could reboot while the first
+is still recovering, and I/O on the VMs would stall. Proxmox kernels don't create `/var/run/reboot-required`, so the nodes
+reboot when the running kernel isn't the newest installed one. Other hosts use the generic `rolling_upgrade`.
+
+**Trade-offs:** VMs on a node are shut down while it reboots; nothing migrates them first.
+
+**Previously:** The private repo rebooted nodes one at a time without waiting for Ceph, and only when `/var/run/reboot-required` existed.

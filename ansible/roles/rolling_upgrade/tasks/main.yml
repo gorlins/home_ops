@@ -1,0 +1,29 @@
+# Upgrade Debian-family hosts one at a time and reboot each if it needs it.
+# The Proxmox nodes use pve_upgrade instead, which also handles Ceph.
+- name: Update the apt cache
+  become: true
+  ansible.builtin.apt:
+    update_cache: true
+
+- name: Upgrade and reboot, one host at a time
+  become: true
+  throttle: 1
+  block:
+    - name: Dist upgrade
+      ansible.builtin.apt:
+        upgrade: full
+
+    - name: Check for /var/run/reboot-required
+      ansible.builtin.stat:
+        path: /var/run/reboot-required
+        get_checksum: false
+      register: rolling_upgrade_reboot_file
+
+    - name: Reboot
+      ansible.builtin.reboot:
+      when: rolling_upgrade_reboot_file.stat.exists
+
+- name: Remove packages that are no longer needed
+  become: true
+  ansible.builtin.apt:
+    autoremove: true

@@ -1,0 +1,50 @@
+# Upgrade the Proxmox nodes one at a time. They are also the Ceph cluster, so each reboot runs with noout set,
+# and the next node waits until Ceph has recovered. Run with any_errors_fatal so a failure stops the rollout.
+- name: Update the apt cache
+  ansible.builtin.apt:
+    update_cache: true
+
+- name: Upgrade and reboot, one node at a time
+  throttle: 1
+  block:
+    - name: Wait for Ceph to be healthy before starting
+      ansible.builtin.include_tasks: ceph_wait.yml
+
+    - name: Dist upgrade
+      ansible.builtin.apt:
+        upgrade: full
+
+    # Proxmox kernels don't create /var/run/reboot-required, so compare the running kernel with the newest installed.
+    # A kernel pinned with proxmox-boot-tool would make this reboot every run.
+    - name: Find the newest installed Proxmox kernel
+      ansible.builtin.shell: set -o pipefail && ls /boot/vmlinuz-*-pve | sed 's|^/boot/vmlinuz-||' | sort -V | tail -n1
+      args:
+        executable: /bin/bash
+      register: pve_upgrade_newest_kernel
+      changed_when: false
+
+    - name: Reboot with Ceph noout set
+      when: pve_upgrade_newest_kernel.stdout != ansible_facts['kernel']
+      block:
+        - name: Set noout so Ceph doesn't rebalance while the node is down
+          ansible.builtin.command: ceph osd set noout
+          changed_when: true
+
+        - name: Reboot
+          ansible.builtin.reboot:
+
+        - name: Refresh the kernel fact
+          ansible.builtin.setup:
+            gather_subset: [min]
+
+        - name: Wait for Ceph to recover before the next node
+          ansible.builtin.include_tasks: ceph_wait.yml
+
+      always:
+        - name: Unset noout
+          ansible.builtin.command: ceph osd unset noout
+          changed_when: true
+
+- name: Remove packages that are no longer needed
+  ansible.builtin.apt:
+    autoremove: true

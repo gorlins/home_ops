@@ -1,0 +1,82 @@
+# Host-level setup for the Proxmox VE nodes, over SSH as root.
+# Cluster objects (storage, SDN, HA, users, ACME) are set in the Proxmox UI; community.proxmox could manage
+# them through the API later (see knowledge/hardware/ansible.md).
+
+- name: Ensure log2ram is not installed  # it made PVE unstable
+  ansible.builtin.apt:
+    name: log2ram
+    state: absent
+    purge: true
+
+- name: Install Intel microcode
+  ansible.builtin.apt:
+    pkg: intel-microcode
+  when:
+    - "'GenuineIntel' in ansible_facts['processor']"
+    - ansible_facts['architecture'] == 'x86_64'
+
+- name: Install AMD microcode
+  ansible.builtin.apt:
+    pkg: amd64-microcode
+  when:
+    - "'AuthenticAMD' in ansible_facts['processor']"
+    - ansible_facts['architecture'] == 'x86_64'
+
+- name: Install common packages
+  ansible.builtin.apt:
+    pkg:
+      - nginx                     # serves the web UI on 443, see templates/proxmox.conf
+      - prometheus-node-exporter
+      - screen
+      - dnsmasq                   # used by SDN DHCP only
+      - frr-pythontools           # used by SDN (EVPN/BGP) only
+
+- name: Disable the default dnsmasq instance (SDN starts its own)
+  ansible.builtin.systemd_service:
+    name: dnsmasq
+    enabled: false
+    state: stopped
+
+- name: Enable frr
+  ansible.builtin.systemd_service:
+    name: frr
+    enabled: true
+    state: started
+
+- name: Remove systemd-boot  # PVE boots through proxmox-boot-tool
+  ansible.builtin.apt:
+    pkg: systemd-boot
+    state: absent
+
+- name: Let /etc/network/interfaces include interfaces.d (needed by SDN)
+  ansible.builtin.lineinfile:
+    path: /etc/network/interfaces
+    line: 'source /etc/network/interfaces.d/*'
+    insertafter: EOF
+
+# https://pve.proxmox.com/wiki/Web_Interface_Via_Nginx_Proxy
+- name: Remove the default nginx site
+  ansible.builtin.file:
+    path: /etc/nginx/sites-enabled/default
+    state: absent
+  notify: Restart nginx
+
+- name: Create the nginx unit override directory
+  ansible.builtin.file:
+    path: /etc/systemd/system/nginx.service.d/
+    state: directory
+    mode: "0755"
+
+- name: Start nginx only after pve-cluster, which provides the certificates
+  ansible.builtin.copy:
+    src: nginx-override.conf
+    dest: /etc/systemd/system/nginx.service.d/override.conf
+    mode: "0644"
+  notify: Restart nginx
+
+- name: Proxy 443 to the web UI on 8006
+  ansible.builtin.template:
+    src: proxmox.conf
+    dest: /etc/nginx/conf.d/proxmox.conf
+    mode: "0644"
+  notify: Restart nginx

@@ -19,6 +19,18 @@ ansible-playbook ansible/playbooks/k3s/site.yml
 | `proxmox.sops.yaml` | Read-only API token for the dynamic inventory (not committed yet; see below) |
 | `playbooks/`, `roles/` | Playbooks and local roles |
 
+## Playbooks
+
+| Playbook | What |
+|----------|------|
+| `playbooks/bare_metal.yml` | Proxmox nodes (`pve`, `pve_ceph`) and the backup server (`pbs`) |
+| `playbooks/update_all.yml` | `apt full-upgrade` one host at a time, rebooting where needed. Proxmox nodes go first (`pve_upgrade`) and wait for Ceph |
+| `playbooks/k3s/` | The k3s cluster |
+
+VMs that Terraform builds log in with the cloud-init user and password from `terraform_data_secrets.enc.yaml`
+(`inventory/group_vars/tag_debian.yml`). A VM built by hand gets its `debian` or `ubuntu` tag in the Proxmox UI,
+and its own `ansible_user` and `ansible_become_password` in `inventory/host_vars/<vm>.sops.yaml`.
+
 ## Inventory
 
 Ansible reads `inventory/` in file-name order and merges it. A host that appears in both files (the `uk3s` VMs) is one host.

@@ -1,0 +1,6 @@
+# Extra Ceph packages on the Proxmox nodes. The Ceph cluster itself is created and managed by Proxmox (pveceph).
+- name: Install Ceph extras
+  ansible.builtin.apt:
+    pkg:
+      - radosgw
+      - ceph-mgr-dashboard
