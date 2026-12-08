@@ -1,4 +1,0 @@
-# Set noout and wait for Ceph to be healthy around each reboot. Turn on for the hyperconverged Proxmox nodes.
-rolling_upgrade_ceph: false
-# How long to wait for all placement groups to be active+clean after a reboot (retries of 10 s).
-rolling_upgrade_ceph_retries: 90

@@ -3,15 +3,14 @@
 # Checks PGs rather than HEALTH_OK, because noout itself is a health warning, as are unrelated ones like old crashes.
 - name: Wait for all OSDs up and all PGs active+clean
   ansible.builtin.command: ceph status --format json
-  register: rolling_upgrade_ceph_status
+  register: pve_upgrade_ceph_status
   changed_when: false
   until: >-
-    rolling_upgrade_ceph_status.rc == 0 and
-    (rolling_upgrade_ceph_status.stdout | from_json).osdmap.num_up_osds
-      == (rolling_upgrade_ceph_status.stdout | from_json).osdmap.num_osds and
-    ((rolling_upgrade_ceph_status.stdout | from_json).pgmap.pgs_by_state
+    pve_upgrade_ceph_status.rc == 0 and
+    (pve_upgrade_ceph_status.stdout | from_json).osdmap.num_up_osds
+      == (pve_upgrade_ceph_status.stdout | from_json).osdmap.num_osds and
+    ((pve_upgrade_ceph_status.stdout | from_json).pgmap.pgs_by_state
       | selectattr('state_name', 'equalto', 'active+clean') | map(attribute='count') | sum)
-      == (rolling_upgrade_ceph_status.stdout | from_json).pgmap.num_pgs
-  retries: "{{ rolling_upgrade_ceph_retries }}"
+      == (pve_upgrade_ceph_status.stdout | from_json).pgmap.num_pgs
+  retries: "{{ pve_upgrade_ceph_retries }}"
   delay: 10
-

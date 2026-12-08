@@ -27,7 +27,7 @@ covers day-to-day use.
 | Playbook | Hosts | Roles |
 |----------|-------|-------|
 | [`bare_metal.yml`](../../ansible/playbooks/bare_metal.yml) | Proxmox nodes, the backup server | `pve`, `pve_ceph`, `pbs` |
-| [`update_all.yml`](../../ansible/playbooks/update_all.yml) | Proxmox nodes, then other bare metal, then `tag_debian`/`tag_ubuntu` VMs | `rolling_upgrade` |
+| [`update_all.yml`](../../ansible/playbooks/update_all.yml) | Proxmox nodes, then other bare metal, then `tag_debian`/`tag_ubuntu` VMs | `pve_upgrade`, `rolling_upgrade` |
 | [`k3s/`](../../ansible/playbooks/k3s) | The k3s cluster | see [k3s cluster](../clusters/k3s-cluster.md) |
 
 The roles of the old private Ansible repo are still being moved in, one PR at a time, with their secrets converted to SOPS
@@ -87,10 +87,10 @@ an API token that can write.
 
 - **Decided:** 2026-12-08 (agent) · **Confidence:** proposed
 
-**Why:** The Proxmox nodes are also the Ceph cluster. `update_all.yml` reboots one node at a time with `noout` set, and waits for
+**Why:** The Proxmox nodes are also the Ceph cluster. Their own role, `pve_upgrade`, reboots one node at a time with `noout` set, and waits for
 every OSD to be up and every placement group to be active+clean before the next. Otherwise a second node could reboot while the first
-is still recovering, and I/O on the VMs would stall. Proxmox kernels don't create `/var/run/reboot-required`, so the nodes also
-reboot when the running kernel isn't the newest installed one.
+is still recovering, and I/O on the VMs would stall. Proxmox kernels don't create `/var/run/reboot-required`, so the nodes
+reboot when the running kernel isn't the newest installed one. Other hosts use the generic `rolling_upgrade`.
 
 **Trade-offs:** VMs on a node are shut down while it reboots; nothing migrates them first.
 

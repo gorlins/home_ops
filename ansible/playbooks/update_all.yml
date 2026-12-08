@@ -6,10 +6,8 @@
 - name: Proxmox nodes
   hosts: proxmox
   any_errors_fatal: true  # if one node fails (e.g. Ceph doesn't recover), don't go on to reboot the next
-  vars:
-    rolling_upgrade_ceph: true
   roles:
-    - rolling_upgrade
+    - pve_upgrade
 
 - name: Other bare metal
   hosts: proxmox_backup_servers:raspberrypi
