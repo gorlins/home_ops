@@ -3,7 +3,7 @@ type: Platform Component
 title: Ansible
 description: How non-Talos hosts are configured with Ansible, and how the inventory combines static bare metal with Proxmox VMs discovered by tag.
 tags: [ansible, inventory, proxmox, iac]
-generated: { by: "process:claude-code", at: "2026-12-08T04:00:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-08T05:00:00Z" }
 sources:
   - id: ansible-dir
     resource: ../../ansible
@@ -28,10 +28,11 @@ covers day-to-day use.
 |----------|-------|-------|
 | [`bare_metal.yml`](../../ansible/playbooks/bare_metal.yml) | Proxmox nodes, the backup server | `pve`, `pve_ceph`, `pbs` |
 | [`update_all.yml`](../../ansible/playbooks/update_all.yml) | Proxmox nodes, then other bare metal, then `tag_debian`/`tag_ubuntu` VMs | `pve_upgrade`, `rolling_upgrade` |
+| [`vms.yml`](../../ansible/playbooks/vms.yml) | `tag_debian`/`tag_ubuntu` VMs, `homeassistant`, `nextcloud-aio` | `qemu_vm`, `common`, `homeassistant`, `nextcloud_aio` |
 | [`k3s/`](../../ansible/playbooks/k3s) | The k3s cluster | see [k3s cluster](../clusters/k3s-cluster.md) |
 
 The roles of the old private Ansible repo are still being moved in, one PR at a time, with their secrets converted to SOPS
-or moved out of git (see [open questions](../open-questions.md)). The Proxmox, backup server and upgrade roles have moved.
+or moved out of git (see [open questions](../open-questions.md)). The Proxmox, backup server, upgrade and VM base roles have moved.
 Terraform-built VMs log in with the cloud-init user from Terraform's SOPS file, so there is one copy of it.
 
 # Decisions
@@ -95,3 +96,13 @@ reboot when the running kernel isn't the newest installed one. Other hosts use t
 **Trade-offs:** VMs on a node are shut down while it reboots; nothing migrates them first.
 
 **Previously:** The private repo rebooted nodes one at a time without waiting for Ceph, and only when `/var/run/reboot-required` existed.
+
+## SSH keys come from cloud-init, not Ansible
+
+- **Decided:** 2026-12-08 (owner) · **Confidence:** confirmed
+
+**Why:** Terraform gives cloud-init the admin keys (`ci.keys` in its SOPS file), so Ansible adding the same keys would be a second
+list that drifts. Bare-metal keys are set at install. If bare metal ever needs managed keys, that becomes its own role that reads the
+same `ci.keys` list, rather than `.pub` files in the repo.
+
+**Previously:** The private repo's `common` role added two `.pub` files to every host.

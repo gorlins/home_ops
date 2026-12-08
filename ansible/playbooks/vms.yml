@@ -1,0 +1,18 @@
+# Configure the Proxmox VMs, which the dynamic inventory finds and groups by their Proxmox tags.
+#   ansible-playbook ansible/playbooks/vms.yml [--limit <vm>]
+
+- name: Debian and Ubuntu VMs
+  hosts: tag_debian:tag_ubuntu:!microos
+  roles:
+    - qemu_vm
+    - common
+
+- name: Home Assistant
+  hosts: homeassistant
+  roles:
+    - homeassistant
+
+- name: Nextcloud AIO
+  hosts: nextcloud-aio
+  roles:
+    - nextcloud_aio

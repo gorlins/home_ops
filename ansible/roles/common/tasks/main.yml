@@ -1,0 +1,19 @@
+# Base setup for the Debian/Ubuntu VMs. SSH keys aren't managed here: cloud-init installs them from
+# Terraform's ci.keys (see knowledge/hardware/ansible.md).
+- name: Set the hostname
+  become: true
+  ansible.builtin.hostname:
+    name: "{{ inventory_hostname }}"
+    use: debian
+
+- name: Install common utilities
+  become: true
+  ansible.builtin.apt:
+    pkg:
+      - vim
+      - iputils-ping
+      - avahi-daemon
+      - locales-all  # avoids locale warnings on login on Debian
+      - telnet
+      - screen
+      - unattended-upgrades

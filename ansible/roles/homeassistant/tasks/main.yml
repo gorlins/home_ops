@@ -1,0 +1,7 @@
+# Home Assistant OS, reached through its SSH add-on.
+- name: Copy the circadian lighting blueprint
+  become: true
+  ansible.builtin.copy:
+    src: match-color-temp-mireds.yaml
+    dest: /config/blueprints/automation/HarvsG/automatic-circadian-lighting-match-your-lights-color-temperature-to-the-sun.yaml
+    mode: "0644"
