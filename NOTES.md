@@ -119,7 +119,7 @@ cat age.flux.key | kubectl create secret generic sops-age --namespace=flux-syste
 
 ## Move Docker's data directory to its own disk
 
-For a VM whose containers keep state in Docker volumes (nextcloud-aio first). The disk belongs to a holder VM
+For any Docker host: every one keeps Docker's data directory on its own disk (nextcloud-aio first). The disk belongs to a holder VM
 (`modules/proxmox/disk_holder`), so the VM can be rebuilt and the disk attached to its replacement. The AIO readme
 recommends this for keeping the installation on a separate drive.
 

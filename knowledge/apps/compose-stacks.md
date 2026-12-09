@@ -21,24 +21,27 @@ The stacks live in [`stacks/`](../../stacks) and are deployed with **Komodo**.
 | Paperless | There's no official Helm chart | Considering moving to Kubernetes |
 | cloudflared | The tunnel for the Docker apps. The Kubernetes cluster has its own tunnel | Would consider merging the two tunnels, but keeping Docker apps independent of Kubernetes is worth something |
 
-nextcloud-aio's Docker data directory, which holds every AIO volume, is moving to its own Ceph RBD disk. A holder VM owns
-the disk ([`modules/proxmox/disk_holder`](../../modules/proxmox/disk_holder), steps in [`NOTES.md`](../../NOTES.md)).
-The Nextcloud datadir is on CephFS.
+Every Docker host (the Komodo hosts: komodo, docker, nextcloud-aio) is to keep Docker's data directory on its own
+Ceph RBD disk, owned by a holder VM ([`modules/proxmox/disk_holder`](../../modules/proxmox/disk_holder), steps in
+[`NOTES.md`](../../NOTES.md)). nextcloud-aio is first. App data that stacks bind-mount stays on CephFS, including the
+Nextcloud datadir.
 
 # Decisions
 
-## Keep Docker hosts' state on a disk the VM doesn't own
+## Keep each Docker host's state on a disk the VM doesn't own
 
 - **Decided:** 2026-12-09 · **Confidence:** confirmed
 
-**Why:** AIO's mastercontainer creates its volumes in Docker's data directory on the VM's own disk, which ties the
-data to that VM and its OS. With `/var/lib/docker` on a disk owned by a never-started holder VM, the VM can be rebuilt
+**Why:** Docker volumes live in Docker's data directory on the VM's own disk, which ties them to that VM and its OS.
+Nextcloud AIO is the clearest case: its mastercontainer creates all its volumes there, and Komodo Core keeps its Mongo
+database there too. With `/var/lib/docker` on a disk owned by a never-started holder VM, any Docker host can be rebuilt
 or moved to another OS (Fedora CoreOS, see [Proxmox](../hardware/proxmox.md)) and the disk reattached, with nothing copied.
 
-**Alternatives:** AIO's borg backup and restore at each move (slow, it copies the datadir too). An external Postgres
-(AIO has no option for one, so it would mean leaving AIO). AIO volumes on CephFS (a poor fit for Postgres).
+**Alternatives:** Backup and restore at each move (for AIO, its borg backup, which also copies the datadir; slow).
+External databases (AIO has no option for one, so it would mean leaving AIO). Volumes on CephFS (a poor fit for
+databases such as Postgres and Mongo).
 
-**Trade-offs:** bpg/proxmox calls attaching another VM's disks experimental. The disk must never be attached to two
+**Trade-offs:** bpg/proxmox calls attaching another VM's disks experimental. A disk must never be attached to two
 running VMs.
 
 ## Deploy Docker stacks with Komodo
