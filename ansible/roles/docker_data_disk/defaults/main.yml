@@ -1,20 +1,7 @@
 # Docker's data directory (/var/lib/docker, so every volume) on its own disk, so a rebuilt VM can take it over.
-# See knowledge/apps/compose-stacks.md and NOTES.md ("Move Docker's data directory to its own disk").
+# See knowledge/apps/compose-stacks.md. The role only sets up a host that already has the disk; adding the disk and
+# moving existing data are manual (NOTES.md, "Move Docker's data directory to its own disk").
 
 # The disk is found by its QEMU serial and mounted by its file system label, so any OS finds it the same way.
 docker_data_disk_serial: docker-data
 docker_data_disk_label: docker-data
-
-# Copy the existing /var/lib/docker onto the disk. This stops Docker and every container on the host for the copy,
-# so it only happens when asked for on the command line: -e docker_data_disk_migrate=true. Without it, a host whose
-# Docker data isn't on the disk yet fails with a message instead.
-docker_data_disk_migrate: false
-
-# Add the disk through the Proxmox API. Only for VMs built by hand: a Terraform VM gets the disk from proxmox.tf
-# (additional_disks with serial = "docker-data"), and a disk added here would be removed by the next apply.
-docker_data_disk_attach: false
-docker_data_disk_attach_interface: scsi1
-docker_data_disk_attach_storage: cephy
-docker_data_disk_attach_size_gb: 64
-# A Proxmox node to run pvesh on. Any node can change any VM in the cluster.
-docker_data_disk_pve_host: "{{ groups['proxmox'] | first }}"

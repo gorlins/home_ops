@@ -1,40 +1,15 @@
-# Puts /var/lib/docker on its own disk, copying the existing data over once, then keeps it mounted.
-- name: Add the disk to a hand-built VM
-  when: docker_data_disk_attach | bool
-  block:
-    - name: Read the VM's config
-      ansible.builtin.command: >-
-        pvesh get /nodes/{{ proxmox_node }}/qemu/{{ proxmox_vmid }}/config --output-format json
-      delegate_to: "{{ docker_data_disk_pve_host }}"
-      changed_when: false
-      register: docker_data_disk_vm_config
-
-    - name: Check that the interface is free
-      vars:
-        config: "{{ docker_data_disk_vm_config.stdout | from_json }}"
-      ansible.builtin.assert:
-        that: >-
-          docker_data_disk_attach_interface not in config
-          or ('serial=' ~ docker_data_disk_serial) in config[docker_data_disk_attach_interface]
-        fail_msg: >-
-          {{ docker_data_disk_attach_interface }} on {{ inventory_hostname }} already holds another disk.
-          Set docker_data_disk_attach_interface to a free one.
-
-    - name: Create and attach the disk
-      vars:
-        config: "{{ docker_data_disk_vm_config.stdout | from_json }}"
-      ansible.builtin.command: >-
-        pvesh set /nodes/{{ proxmox_node }}/qemu/{{ proxmox_vmid }}/config
-        --{{ docker_data_disk_attach_interface }}
-        {{ docker_data_disk_attach_storage }}:{{ docker_data_disk_attach_size_gb }},discard=on,ssd=1,serial={{ docker_data_disk_serial }}
-      delegate_to: "{{ docker_data_disk_pve_host }}"
-      when: docker_data_disk_attach_interface not in config
-      changed_when: true
-
-- name: Wait for the disk to appear
-  ansible.builtin.wait_for:
+# Keeps /var/lib/docker on its own disk. Assumes the VM has the disk (serial docker-data).
+- name: Check that the data disk is attached
+  ansible.builtin.stat:
     path: /dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_{{ docker_data_disk_serial }}
-    timeout: 60
+  register: docker_data_disk_device
+
+- name: Stop if it isn't
+  ansible.builtin.assert:
+    that: docker_data_disk_device.stat.exists
+    fail_msg: >-
+      {{ inventory_hostname }} has no disk with serial {{ docker_data_disk_serial }}. Add it first
+      (NOTES.md, "Move Docker's data directory to its own disk").
 
 - name: Read the disk's file system
   become: true
@@ -44,77 +19,36 @@
   register: docker_data_disk_fs
 
 # Only a disk with no file system at all is formatted, so an existing data disk is never wiped.
-- name: Format the new disk
+- name: Format a new disk
   become: true
   ansible.builtin.command: >-
     mkfs.ext4 -L {{ docker_data_disk_label }} /dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_{{ docker_data_disk_serial }}
   when: docker_data_disk_fs.stdout | length == 0
   changed_when: true
 
-- name: Check whether /var/lib/docker is already on the disk
+- name: Check what /var/lib/docker is on
   become: true
   ansible.builtin.command: findmnt --noheadings --output LABEL --target /var/lib/docker
   changed_when: false
   register: docker_data_disk_mount
 
-- name: Copy the existing Docker data onto the disk
+# Mounting over a /var/lib/docker that still holds data would hide it, and Docker would start with nothing.
+- name: Stop if existing Docker data hasn't been moved yet
   when: docker_data_disk_mount.stdout | trim != docker_data_disk_label
   block:
-    - name: Stop unless the copy was asked for
-      ansible.builtin.fail:
-        msg: >-
-          /var/lib/docker on {{ inventory_hostname }} isn't on its data disk yet. Moving it stops Docker and every
-          container while it copies. Run again with -e docker_data_disk_migrate=true when that's fine
-          (for Nextcloud AIO, stop its containers in the AIO interface first).
-      when: not docker_data_disk_migrate | bool
-
-    - name: Install rsync
+    - name: Look for existing Docker data
       become: true
-      ansible.builtin.apt:
-        pkg: rsync
+      ansible.builtin.find:
+        paths: /var/lib/docker
+        file_type: any
+      register: docker_data_disk_old
 
-    - name: Stop Docker
-      become: true
-      ansible.builtin.systemd_service:
-        name: "{{ item }}"
-        state: stopped
-      loop:
-        - docker.socket
-        - docker.service
-
-    - name: Mount the disk for the copy
-      become: true
-      ansible.posix.mount:
-        src: LABEL={{ docker_data_disk_label }}
-        path: /mnt/docker-data-copy
-        fstype: ext4
-        state: ephemeral
-
-    # A local copy on the host; the synchronize module copies between the controller and a host.
-    - name: Copy /var/lib/docker
-      become: true
-      ansible.builtin.command: rsync -aHAXS --numeric-ids /var/lib/docker/ /mnt/docker-data-copy/  # noqa: command-instead-of-module
-      changed_when: true
-
-    - name: Unmount the copy
-      become: true
-      ansible.posix.mount:
-        path: /mnt/docker-data-copy
-        state: unmounted
-
-    # Kept until the host has run normally for a while; delete it by hand afterwards.
-    - name: Keep the old directory aside
-      become: true
-      ansible.builtin.command: mv /var/lib/docker /var/lib/docker.pre-disk
-      args:
-        creates: /var/lib/docker.pre-disk
-
-- name: Create the mount point
-  become: true
-  ansible.builtin.file:
-    path: /var/lib/docker
-    state: directory
-    mode: "0710"
+    - name: Stop if there is any
+      ansible.builtin.assert:
+        that: docker_data_disk_old.matched == 0
+        fail_msg: >-
+          /var/lib/docker on {{ inventory_hostname }} still holds data on the system disk. Copy it onto the data disk
+          first (NOTES.md, "Move Docker's data directory to its own disk").
 
 - name: Mount the disk at /var/lib/docker
   become: true
@@ -142,12 +76,3 @@
       [Unit]
       RequiresMountsFor=/var/lib/docker
   notify: Reload systemd
-
-- name: Apply the systemd change now
-  ansible.builtin.meta: flush_handlers
-
-- name: Start Docker
-  become: true
-  ansible.builtin.systemd_service:
-    name: docker.service
-    state: started

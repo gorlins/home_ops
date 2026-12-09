@@ -19,8 +19,8 @@
   roles:
     - cephfs_client
 
-# Docker's data directory on its own disk (roles/docker_data_disk). Tag a VM docker-data to include it; the first run
-# on a host stops if its data still needs copying, until run with -e docker_data_disk_migrate=true.
+# Docker's data directory on its own disk (roles/docker_data_disk) on VMs tagged docker-data. Adding the disk and
+# moving existing data are manual: NOTES.md, "Move Docker's data directory to its own disk".
 - name: Docker data disks
   hosts: tag_docker_data
   roles:

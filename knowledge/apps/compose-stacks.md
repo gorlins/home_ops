@@ -22,9 +22,9 @@ The stacks live in [`stacks/`](../../stacks) and are deployed with **Komodo**.
 | cloudflared | The tunnel for the Docker apps. The Kubernetes cluster has its own tunnel | Would consider merging the two tunnels, but keeping Docker apps independent of Kubernetes is worth something |
 
 Every Docker host (the Komodo hosts: komodo, docker, nextcloud-aio) is to keep Docker's data directory on its own
-Ceph RBD disk, a second disk of that VM tagged `docker-data`. Terraform adds it to komodo and docker; the
-[`docker_data_disk`](../../ansible/roles/docker_data_disk) role adds it to hand-built nextcloud-aio, and copies the data
-over when asked (steps in [`NOTES.md`](../../NOTES.md)). App data that stacks bind-mount stays on CephFS, including the
+Ceph RBD disk, a second disk of that VM tagged `docker-data`. Terraform adds it to komodo and docker; nextcloud-aio, built by
+hand, gets it by hand. The [`docker_data_disk`](../../ansible/roles/docker_data_disk) role keeps it mounted; moving the
+existing data is a manual step (in [`NOTES.md`](../../NOTES.md)). App data that stacks bind-mount stays on CephFS, including the
 Nextcloud datadir.
 
 # Decisions

@@ -120,16 +120,36 @@ cat age.flux.key | kubectl create secret generic sops-age --namespace=flux-syste
 ## Move Docker's data directory to its own disk
 
 Every Docker host keeps Docker's data directory on its own disk (serial and label `docker-data`), so it can be handed to
-a rebuilt VM. The AIO readme recommends this for keeping the installation on a separate drive.
+a rebuilt VM. The AIO readme recommends this for keeping the installation on a separate drive. The `docker_data_disk`
+role (`vms.yml`, VMs tagged `docker-data`) keeps it mounted; adding the disk and moving data are done by hand.
 
-1. Check the size on the host (`sudo du -sh /var/lib/docker`); the disk is 64 GiB unless changed.
-2. Give the VM the disk and the `docker-data` tag. Terraform VMs get both from `proxmox.tf` (`additional_disks`);
-   check that the plan only *updates* the VM in place. A hand-built VM gets the tag in the Proxmox UI and
-   `docker_data_disk_attach: true` in its host_vars, and the role adds the disk through the API.
-3. For Nextcloud AIO, stop its containers in the AIO interface. Then copy the data, which stops Docker meanwhile:
-   `ansible-playbook ansible/playbooks/vms.yml --limit <vm> -e docker_data_disk_migrate=true`
-4. Check the apps. After a day of normal running, delete `/var/lib/docker.pre-disk` on the host.
+```sh
+# 0. On the VM: size the disk (64 GiB in proxmox.tf), with room to grow.
+sudo du -sh /var/lib/docker
 
-To hand the disk to a replacement VM, shut both down and reassign it (Proxmox renames the volume to the new owner):
-`qm disk move $OLD scsi1 --target-vmid $NEW --target-disk scsi1`. Never attach it to two running VMs.
-Deleting or replacing a VM deletes the disks it owns, including a Terraform-driven replacement: move the disk off first.
+# 1. Add the disk and the docker-data tag.
+#    Terraform VMs: both are in proxmox.tf. `terraform plan` must show the VM updated in place, never replaced.
+#    Hand-built VMs: tag it in the Proxmox UI, and on a Proxmox node:
+pvesh set /nodes/$NODE/qemu/$VMID/config --scsi1 cephy:64,discard=on,ssd=1,serial=docker-data
+
+# 2. On the VM: format it with a label (the role does this too, for a blank disk).
+sudo mkfs.ext4 -L docker-data /dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_docker-data
+
+# 3. Stop the containers (for AIO, "Stop containers" in its interface first), then Docker.
+sudo systemctl stop docker.socket docker.service
+
+# 4. Copy the data and set the old directory aside.
+sudo mount LABEL=docker-data /mnt
+sudo rsync -aHAXS --numeric-ids /var/lib/docker/ /mnt/
+sudo umount /mnt
+sudo mv /var/lib/docker /var/lib/docker.pre-disk
+```
+
+5. Run `ansible-playbook ansible/playbooks/vms.yml --limit <vm>`: it mounts the disk at `/var/lib/docker`, makes Docker
+   wait for it, and refuses to mount over a `/var/lib/docker` that still holds data. Then `sudo systemctl start docker`,
+   start the containers, and check the apps. After a day of normal running, delete `/var/lib/docker.pre-disk`.
+
+To hand the disk to a replacement VM, shut both down and reassign it: in the Proxmox UI, select the disk under the old
+VM's Hardware, then Disk Action > Reassign Owner; or `qm disk move $OLD scsi1 --target-vmid $NEW --target-disk scsi1`.
+Never attach it to two running VMs. Deleting or replacing a VM deletes the disks it owns, including a Terraform-driven
+replacement: move the disk off first.
