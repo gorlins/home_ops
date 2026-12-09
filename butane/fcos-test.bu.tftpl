@@ -18,8 +18,10 @@ passwd:
 
 storage:
   files:
+    # The image already has an /etc/hostname, and Ignition refuses to replace a file unless told to.
     - path: /etc/hostname
       mode: 0644
+      overwrite: true
       contents:
         inline: ${hostname}
   directories:
