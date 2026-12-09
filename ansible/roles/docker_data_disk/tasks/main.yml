@@ -76,3 +76,16 @@
       [Unit]
       RequiresMountsFor=/var/lib/docker
   notify: Reload systemd
+
+- name: Apply the systemd change now
+  ansible.builtin.meta: flush_handlers
+
+# Docker's normal state is running. The data migration in NOTES.md skips this (--skip-tags docker_start) so Docker stays
+# stopped until the data is on the disk.
+- name: Keep Docker running
+  become: true
+  ansible.builtin.systemd_service:
+    name: docker.service
+    state: started
+    enabled: true
+  tags: [docker_start]

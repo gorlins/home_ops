@@ -132,13 +132,13 @@ Then, one host at a time (for Nextcloud AIO, stop its containers in the AIO inte
 ```sh
 sudo systemctl stop docker.socket docker.service                 # 1. stop Docker
 sudo mv /var/lib/docker /var/lib/docker.pre-disk                   # 2. set the old data aside
-ansible-playbook ansible/playbooks/vms.yml --limit <vm> --tags docker_data_disk   # 3. (from the repo) format, mount
+ansible-playbook ansible/playbooks/vms.yml --limit <vm> --tags docker_data_disk --skip-tags docker_start  # 3. mount
 sudo rsync -aHAXS --numeric-ids /var/lib/docker.pre-disk/ /var/lib/docker/   # 4. copy the data onto it
-sudo systemctl start docker                                       # 5. start Docker, then the containers
+ansible-playbook ansible/playbooks/vms.yml --limit <vm>            # 5. (from the repo) starts Docker; then the containers
 ```
 
-Step 3 runs only the `docker_data_disk` role. It never starts or restarts Docker: it only mounts the disk and adds a
-systemd drop-in, and the other roles in `vms.yml` don't touch Docker either. Check the apps; after a day of normal
+Step 3 runs only the `docker_data_disk` role, without its last task, which keeps Docker running; no other role in
+`vms.yml` touches Docker. Step 5 is the normal run, which starts Docker again. Check the apps; after a day of normal
 running, delete `/var/lib/docker.pre-disk`. The role refuses to mount over a
 `/var/lib/docker` that still holds data, so skipping step 2 fails safely.
 
