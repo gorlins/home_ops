@@ -1,5 +1,8 @@
 # Directory Update Log
 
+## 2026-12-09
+* **Fix**: `update_all.yml` now upgrades the Proxmox nodes with `serial: 1`. `throttle: 1` on the role's block had rebooted every node back to back without waiting for Ceph, and a run left `noout` set. `noout` is unset with retries, and also on failure (`hardware/ansible`).
+
 ## 2026-12-08
 * **Fix**: `cephfs_client` installs `ceph-common` from Proxmox's `ceph-tentacle` repository on Debian trixie. Trixie's own Reef build can't read aes256k keys, so `mount.ceph` failed on omv with "Malformed input". The role now checks the version before mounting (`hardware/ansible`).
 * **Update**: Moved the VM base roles (`common`, `qemu_vm`) and the Nextcloud AIO role in, with `vms.yml`. SSH keys stay with cloud-init; `common` no longer adds them. `snap` and `docker_data_mount` weren't used by any play and weren't ported; the Home Assistant role waits until it works (`hardware/ansible`).

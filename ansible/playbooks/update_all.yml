@@ -5,6 +5,7 @@
 
 - name: Proxmox nodes
   hosts: proxmox
+  serial: 1  # one node at a time through the whole role, so each waits for Ceph before the next reboots
   any_errors_fatal: true  # if one node fails (e.g. Ceph doesn't recover), don't go on to reboot the next
   roles:
     - pve_upgrade

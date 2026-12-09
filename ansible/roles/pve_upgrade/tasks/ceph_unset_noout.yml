@@ -1,0 +1,9 @@
+# Unset noout, retrying while the mons regain quorum after a reboot.
+- name: Unset noout
+  ansible.builtin.command: ceph osd unset noout
+  delegate_to: "{{ pve_upgrade_ceph_host | default(inventory_hostname) }}"
+  register: pve_upgrade_unset_noout
+  until: pve_upgrade_unset_noout.rc == 0
+  retries: 30
+  delay: 10
+  changed_when: true

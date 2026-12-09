@@ -3,7 +3,7 @@ type: Platform Component
 title: Ansible
 description: How non-Talos hosts are configured with Ansible, and how the inventory combines static bare metal with Proxmox VMs discovered by tag.
 tags: [ansible, inventory, proxmox, iac]
-generated: { by: "process:claude-code", at: "2026-12-08T22:45:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-09T01:00:00Z" }
 sources:
   - id: ansible-dir
     resource: ../../ansible
@@ -92,6 +92,9 @@ an API token that can write.
 every OSD to be up and every placement group to be active+clean before the next. Otherwise a second node could reboot while the first
 is still recovering, and I/O on the VMs would stall. Proxmox kernels don't create `/var/run/reboot-required`, so the nodes
 reboot when the running kernel isn't the newest installed one. Other hosts use the generic `rolling_upgrade`.
+The play runs with `serial: 1`, not `throttle: 1`: `throttle` limits each task, so all nodes rebooted back to back before any
+waited for Ceph, and a run left `noout` set. `noout` is now unset right after recovery, and also from another node if
+the upgrade fails.
 
 **Trade-offs:** VMs on a node are shut down while it reboots; nothing migrates them first.
 
