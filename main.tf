@@ -9,6 +9,11 @@ terraform {
       source  = "bpg/proxmox"
       version = "~> 0.119"
     }
+    ct = {
+      # Butane to Ignition for Fedora CoreOS VMs (coreos.tf)
+      source  = "poseidon/ct"
+      version = "~> 0.14"
+    }
     talos = {
       source  = "siderolabs/talos"
       version = "~> 0.12"
