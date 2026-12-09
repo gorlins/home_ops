@@ -1,6 +1,7 @@
 # Docker's data directory (/var/lib/docker, so every volume) on its own disk, so a rebuilt VM can take it over.
 # Mounted at the default path rather than set as data-root in daemon.json; knowledge/apps/compose-stacks.md says why.
-# The role only sets up a host that already has the disk; adding the disk and moving existing data are manual (NOTES.md, "Move Docker's data directory to its own disk").
+# The role only sets up a host that already has the disk; adding the disk and moving existing data are manual
+# (NOTES.md, "Move Docker's data directory to its own disk").
 
 # The disk is found by its QEMU serial and mounted by its file system label, so any OS finds it the same way.
 docker_data_disk_serial: docker-data
