@@ -3,7 +3,7 @@ type: Application
 title: Compose stacks
 description: Services that run as Docker Compose stacks outside Kubernetes (Omni + Dex, Nextcloud AIO, Paperless, cloudflared), deployed with Komodo, and why.
 tags: [docker, services]
-generated: { by: "process:claude-code", at: "2026-12-09T03:40:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-09T04:20:00Z" }
 verified: { by: "human:gorlins", at: "2026-11-30T03:22:35Z" }
 sources:
   - id: stacks
@@ -44,6 +44,12 @@ databases such as Postgres and Mongo).
 
 A disk owned by a never-started holder VM, which a rebuilt VM attaches without any move, was rejected as too complex:
 moving to a new VM is rare and can be done by hand.
+
+The disk is mounted at Docker's default `/var/lib/docker`, not elsewhere with `data-root` in `daemon.json`. Fedora
+CoreOS's SELinux policy already labels `/var/lib/docker`, while another path would need its own labeling rule in Butane.
+There is also no Docker config to keep in sync across OSes, and tools that assume the default path keep working. A
+missing disk is handled the same either way: Docker waits for the mount (`RequiresMountsFor`). `data-root` would have
+made the location explicit and ruled out data hidden under the mount; the role guards against that instead.
 
 **Trade-offs:** The VM owns the disk, so deleting or replacing the VM, including through Terraform, deletes the data
 unless the disk is moved off first. The owner accepts this risk, because backups exist; `AGENTS.md` tells agents to stop at
