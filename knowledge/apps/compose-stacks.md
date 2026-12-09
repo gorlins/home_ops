@@ -44,7 +44,8 @@ A disk owned by a never-started holder VM, which a rebuilt VM attaches without a
 moving to a new VM is rare and can be done by hand.
 
 **Trade-offs:** The VM owns the disk, so deleting or replacing the VM, including through Terraform, deletes the data
-unless the disk is moved off first. A disk must never be attached to two running VMs.
+unless the disk is moved off first. The owner accepts this risk, because backups exist; `AGENTS.md` tells agents to stop at
+any Terraform plan that would replace such a VM. A disk must never be attached to two running VMs.
 
 ## Deploy Docker stacks with Komodo
 
