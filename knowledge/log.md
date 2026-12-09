@@ -1,7 +1,7 @@
 # Directory Update Log
 
 ## 2026-12-09
-* **Decision**: Every Docker host keeps Docker's data directory on its own RBD disk, owned by a never-started holder VM (`modules/proxmox/disk_holder`, runbook in `NOTES.md`), so the VM can be rebuilt without moving data. nextcloud-aio is first (`apps/compose-stacks`).
+* **Decision**: Every Docker host keeps Docker's data directory on its own RBD disk (a second disk of the VM, runbook in `NOTES.md`), moved to a rebuilt VM with `qm disk move`. nextcloud-aio is first (`apps/compose-stacks`).
 * **Fix**: `update_all.yml` now upgrades the Proxmox nodes with `serial: 1`. `throttle: 1` on the role's block had rebooted every node back to back without waiting for Ceph, and a run left `noout` set. `noout` is unset with retries, and also on failure (`hardware/ansible`).
 
 ## 2026-12-08

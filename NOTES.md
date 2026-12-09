@@ -119,26 +119,23 @@ cat age.flux.key | kubectl create secret generic sops-age --namespace=flux-syste
 
 ## Move Docker's data directory to its own disk
 
-For any Docker host: every one keeps Docker's data directory on its own disk (nextcloud-aio first). The disk belongs to a holder VM
-(`modules/proxmox/disk_holder`), so the VM can be rebuilt and the disk attached to its replacement. The AIO readme
-recommends this for keeping the installation on a separate drive.
+Every Docker host keeps Docker's data directory on its own disk (nextcloud-aio first), so it can be handed to a
+rebuilt VM. The AIO readme recommends this for keeping the installation on a separate drive.
 
 ```sh
-# 0. On the VM: check the disk in proxmox.tf is big enough, with room to grow.
+# 0. On the VM: size the disk, with room to grow.
 sudo du -sh /var/lib/docker
 
-# 1. terraform apply creates the holder VM (e.g. nextcloud-aio-data). Note its ID as HOLDER and the VM's as VMID.
+# 1. On a Proxmox node: add a disk on Ceph RBD. The serial gives it a stable name inside the VM.
+qm set $VMID --scsi1 cephy:64,discard=on,ssd=1,serial=docker-data
 
-# 2. On a Proxmox node: attach the holder's disk. The serial gives it a stable name in the VM.
-qm set $VMID --scsi1 cephy:vm-$HOLDER-disk-0,discard=on,ssd=1,serial=docker-data
-
-# 3. On the VM: format it, with a label so any OS can mount it by name.
+# 2. On the VM: format it, with a label so any OS can mount it by name.
 sudo mkfs.ext4 -L docker-data /dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_docker-data
 
-# 4. Stop the containers (for AIO, "Stop containers" in its interface first), then Docker itself.
+# 3. Stop the containers (for AIO, "Stop containers" in its interface first), then Docker itself.
 sudo systemctl stop docker.socket docker.service
 
-# 5. Copy, then swap the directories.
+# 4. Copy, then swap the directories.
 sudo mount LABEL=docker-data /mnt
 sudo rsync -aHAXS --numeric-ids /var/lib/docker/ /mnt/
 sudo umount /mnt
@@ -149,9 +146,10 @@ sudo mkdir -p /etc/systemd/system/docker.service.d
 printf '[Unit]\nRequiresMountsFor=/var/lib/docker\n' | sudo tee /etc/systemd/system/docker.service.d/data-disk.conf
 sudo systemctl daemon-reload && sudo mount /var/lib/docker && sudo systemctl start docker
 
-# 6. Start the containers and check the app. After a day of normal running:
+# 5. Start the containers and check the app. After a day of normal running:
 sudo rm -rf /var/lib/docker.old
 ```
 
-Never attach the disk to two running VMs. To hand it to a replacement VM, shut the old one down and detach it first
-(`qm set $VMID --delete scsi1`; the disk stays with the holder).
+To hand the disk to a replacement VM, shut both down and reassign it (Proxmox renames the volume to the new owner):
+`qm disk move $OLD scsi1 --target-vmid $NEW --target-disk scsi1`. Never attach it to two running VMs.
+Deleting or replacing a VM deletes the disks it owns, including a Terraform-driven replacement: move the disk off first.
