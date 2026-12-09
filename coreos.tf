@@ -23,12 +23,14 @@ resource "terraform_data" "fcos_image" {
     sha  = local.fcos.uncompressed_sha
   }
 
+  # BatchMode makes ssh fail instead of waiting on a host-key or password prompt, which Terraform hides (and then
+  # Ctrl-C can't stop it). Curl gives up if the download stalls; the checksum catches a partial file either way.
   provisioner "local-exec" {
     command = <<-EOT
-      ssh root@${self.input.node} 'set -eu
+      ssh -o BatchMode=yes -o ConnectTimeout=15 -o ServerAliveInterval=30 root@${self.input.node} 'set -eu
         f=${self.input.path}
         if ! echo "${self.input.sha}  $f" | sha256sum -c --status 2>/dev/null; then
-          curl -fsSL ${self.input.url} | xz -d > "$f.tmp"
+          curl -fsSL --speed-limit 10000 --speed-time 60 ${self.input.url} | xz -d > "$f.tmp"
           echo "${self.input.sha}  $f.tmp" | sha256sum -c
           mv "$f.tmp" "$f"
         fi'
@@ -37,7 +39,7 @@ resource "terraform_data" "fcos_image" {
 
   provisioner "local-exec" {
     when    = destroy
-    command = "ssh root@${self.input.node} rm -f ${self.input.path}"
+    command = "ssh -o BatchMode=yes -o ConnectTimeout=15 root@${self.input.node} rm -f ${self.input.path}"
   }
 }
 
