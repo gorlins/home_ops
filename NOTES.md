@@ -116,3 +116,42 @@ kubectl patch cluster $N-postgres -n $N --type merge -p '{"spec":{"instances": 3
 # which must never go into a cluster (see knowledge/gitops/secrets.md).
 cat age.flux.key | kubectl create secret generic sops-age --namespace=flux-system --from-file=age.agekey=/dev/stdin
 ```
+
+## Move Docker's data directory to its own disk
+
+For a VM whose containers keep state in Docker volumes (nextcloud-aio first). The disk belongs to a holder VM
+(`modules/proxmox/disk_holder`), so the VM can be rebuilt and the disk attached to its replacement. The AIO readme
+recommends this for keeping the installation on a separate drive.
+
+```sh
+# 0. On the VM: check the disk in proxmox.tf is big enough, with room to grow.
+sudo du -sh /var/lib/docker
+
+# 1. terraform apply creates the holder VM (e.g. nextcloud-aio-data). Note its ID as HOLDER and the VM's as VMID.
+
+# 2. On a Proxmox node: attach the holder's disk. The serial gives it a stable name in the VM.
+qm set $VMID --scsi1 cephy:vm-$HOLDER-disk-0,discard=on,ssd=1,serial=docker-data
+
+# 3. On the VM: format it, with a label so any OS can mount it by name.
+sudo mkfs.ext4 -L docker-data /dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_docker-data
+
+# 4. Stop the containers (for AIO, "Stop containers" in its interface first), then Docker itself.
+sudo systemctl stop docker.socket docker.service
+
+# 5. Copy, then swap the directories.
+sudo mount LABEL=docker-data /mnt
+sudo rsync -aHAXS --numeric-ids /var/lib/docker/ /mnt/
+sudo umount /mnt
+sudo mv /var/lib/docker /var/lib/docker.old && sudo mkdir /var/lib/docker
+echo 'LABEL=docker-data /var/lib/docker ext4 defaults 0 2' | sudo tee -a /etc/fstab
+# Docker must never start on the empty directory under the mount point.
+sudo mkdir -p /etc/systemd/system/docker.service.d
+printf '[Unit]\nRequiresMountsFor=/var/lib/docker\n' | sudo tee /etc/systemd/system/docker.service.d/data-disk.conf
+sudo systemctl daemon-reload && sudo mount /var/lib/docker && sudo systemctl start docker
+
+# 6. Start the containers and check the app. After a day of normal running:
+sudo rm -rf /var/lib/docker.old
+```
+
+Never attach the disk to two running VMs. To hand it to a replacement VM, shut the old one down and detach it first
+(`qm set $VMID --delete scsi1`; the disk stays with the holder).

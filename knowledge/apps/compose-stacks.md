@@ -3,7 +3,7 @@ type: Application
 title: Compose stacks
 description: Services that run as Docker Compose stacks outside Kubernetes (Omni + Dex, Nextcloud AIO, Paperless, cloudflared), deployed with Komodo, and why.
 tags: [docker, services]
-generated: { by: "process:claude-code", at: "2026-11-30T01:45:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-09T03:40:00Z" }
 verified: { by: "human:gorlins", at: "2026-11-30T03:22:35Z" }
 sources:
   - id: stacks
@@ -21,7 +21,25 @@ The stacks live in [`stacks/`](../../stacks) and are deployed with **Komodo**.
 | Paperless | There's no official Helm chart | Considering moving to Kubernetes |
 | cloudflared | The tunnel for the Docker apps. The Kubernetes cluster has its own tunnel | Would consider merging the two tunnels, but keeping Docker apps independent of Kubernetes is worth something |
 
+nextcloud-aio's Docker data directory, which holds every AIO volume, is moving to its own Ceph RBD disk. A holder VM owns
+the disk ([`modules/proxmox/disk_holder`](../../modules/proxmox/disk_holder), steps in [`NOTES.md`](../../NOTES.md)).
+The Nextcloud datadir is on CephFS.
+
 # Decisions
+
+## Keep Docker hosts' state on a disk the VM doesn't own
+
+- **Decided:** 2026-12-09 · **Confidence:** confirmed
+
+**Why:** AIO's mastercontainer creates its volumes in Docker's data directory on the VM's own disk, which ties the
+data to that VM and its OS. With `/var/lib/docker` on a disk owned by a never-started holder VM, the VM can be rebuilt
+or moved to another OS (Fedora CoreOS, see [Proxmox](../hardware/proxmox.md)) and the disk reattached, with nothing copied.
+
+**Alternatives:** AIO's borg backup and restore at each move (slow, it copies the datadir too). An external Postgres
+(AIO has no option for one, so it would mean leaving AIO). AIO volumes on CephFS (a poor fit for Postgres).
+
+**Trade-offs:** bpg/proxmox calls attaching another VM's disks experimental. The disk must never be attached to two
+running VMs.
 
 ## Deploy Docker stacks with Komodo
 

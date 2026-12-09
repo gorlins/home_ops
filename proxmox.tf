@@ -294,6 +294,22 @@ module "docker" {
   network_devices = [{ bridge = local.cluster_bridge }]
 }
 
+# Docker's data directory for nextcloud-aio (every AIO volume), on a disk that outlives the VM. nextcloud-aio is
+# still hand-built, so the disk is attached with `qm set` (NOTES.md, "Move Docker's data directory to its own disk").
+# Its Fedora CoreOS replacement will attach it with path_in_datastore.
+module "nextcloud_aio_data" {
+  source      = "./modules/proxmox/disk_holder"
+  node_name   = local.template_node
+  name        = "nextcloud-aio-data"
+  description = "Holds nextcloud-aio's Docker data disk. Never started; see modules/proxmox/disk_holder."
+  tags        = ["nextcloud"]
+
+  datastore_id = local.shared_datastore
+  disks = {
+    scsi0 = { size = 64 }
+  }
+}
+
 # HA
 resource "proxmox_harule" "racks_v3" {
   rule    = "racks_v3"
