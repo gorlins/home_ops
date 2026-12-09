@@ -132,12 +132,14 @@ Then, one host at a time (for Nextcloud AIO, stop its containers in the AIO inte
 ```sh
 sudo systemctl stop docker.socket docker.service                 # 1. stop Docker
 sudo mv /var/lib/docker /var/lib/docker.pre-disk                   # 2. set the old data aside
-ansible-playbook ansible/playbooks/vms.yml --limit <vm>            # 3. (from the repo) format and mount the disk
+ansible-playbook ansible/playbooks/vms.yml --limit <vm> --tags docker_data_disk   # 3. (from the repo) format, mount
 sudo rsync -aHAXS --numeric-ids /var/lib/docker.pre-disk/ /var/lib/docker/   # 4. copy the data onto it
 sudo systemctl start docker                                       # 5. start Docker, then the containers
 ```
 
-Check the apps; after a day of normal running, delete `/var/lib/docker.pre-disk`. The role refuses to mount over a
+Step 3 runs only the `docker_data_disk` role. It never starts or restarts Docker: it only mounts the disk and adds a
+systemd drop-in, and the other roles in `vms.yml` don't touch Docker either. Check the apps; after a day of normal
+running, delete `/var/lib/docker.pre-disk`. The role refuses to mount over a
 `/var/lib/docker` that still holds data, so skipping step 2 fails safely.
 
 To hand the disk to a replacement VM, shut both down and reassign it: in the Proxmox UI, select the disk under the old

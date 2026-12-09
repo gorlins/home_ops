@@ -23,5 +23,6 @@
 # moving existing data are manual: NOTES.md, "Move Docker's data directory to its own disk".
 - name: Docker data disks
   hosts: tag_docker_data
+  tags: [docker_data_disk]
   roles:
     - docker_data_disk
