@@ -24,3 +24,28 @@ storage:
         inline: ${hostname}
   directories:
     - path: /var/mnt/test
+
+# CoreOS has no QEMU guest agent, which Proxmox uses for clean shutdowns and the Ansible inventory for IPs. Layer it on
+# first boot, the way Fedora's docs layer packages from Butane: --apply-live starts it without a reboot, and the stamp
+# file keeps it to one run. rpm-ostree keeps the package across updates.
+systemd:
+  units:
+    - name: layer-qemu-guest-agent.service
+      enabled: true
+      contents: |
+        [Unit]
+        Description=Layer qemu-guest-agent with rpm-ostree
+        Wants=network-online.target
+        After=network-online.target
+        Before=zincati.service
+        ConditionPathExists=!/var/lib/%N.stamp
+
+        [Service]
+        Type=oneshot
+        RemainAfterExit=yes
+        ExecStart=/usr/bin/rpm-ostree install --apply-live --allow-inactive --idempotent qemu-guest-agent
+        ExecStart=/usr/bin/systemctl enable --now qemu-guest-agent.service
+        ExecStart=/usr/bin/touch /var/lib/%N.stamp
+
+        [Install]
+        WantedBy=multi-user.target

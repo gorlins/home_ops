@@ -85,9 +85,6 @@ module "fcos_test" {
   memory          = 2048
   memory_floating = null
 
-  # CoreOS has no QEMU guest agent; with the agent option on, Proxmox would wait for it on shutdown.
-  agent = false
-
   # Ignition goes in as cloud-init vendor data. The cloud-init user isn't used: Butane adds the SSH keys to `core`.
   vendor_data_file_id = proxmox_virtual_environment_file.fcos_test_ignition.id
   user_account        = { keys = local.user_account.keys }

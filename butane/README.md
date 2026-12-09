@@ -15,6 +15,8 @@ komodo and nextcloud-aio move to it. CoreOS has a 7.x kernel, which reads aes256
 so the key goes to the kernel directly with the `secret=` mount option.
 
 1. `terraform apply` builds the image and the VM.
+   On first boot the VM layers `qemu-guest-agent` with rpm-ostree; once Proxmox shows the VM's IP, the agent is up
+   (`systemctl status layer-qemu-guest-agent qemu-guest-agent` on the VM shows how it went).
 2. On a Proxmox node, create a read-only test user and note the values the mount needs:
 
    ```sh
