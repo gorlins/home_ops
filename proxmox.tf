@@ -257,10 +257,16 @@ module "komodo" {
   node_name = local.template_node
   name      = "komodo"
 
-  tags = ["docker", "ubuntu"]
+  tags = ["docker", "docker-data", "ubuntu"]
 
   import_from  = module.ubuntu_template["noble"].img.id
   datastore_id = local.shared_datastore
+
+  # Docker's data directory (/var/lib/docker), moved onto it by ansible/roles/docker_data_disk. The VM owns this disk:
+  # replacing or deleting the VM deletes it, so move it off first (AGENTS.md, NOTES.md).
+  additional_disks = {
+    scsi1 = { size = 64, serial = "docker-data" }
+  }
 
   cpu_cores       = 4
   memory          = 4096
@@ -278,10 +284,16 @@ module "docker" {
   node_name = local.template_node
   name      = "docker"
 
-  tags = ["komodo-agent", "ubuntu"]
+  tags = ["docker-data", "komodo-agent", "ubuntu"]
 
   import_from  = module.ubuntu_template["resolute"].img.id
   datastore_id = local.shared_datastore
+
+  # Docker's data directory (/var/lib/docker), moved onto it by ansible/roles/docker_data_disk. The VM owns this disk:
+  # replacing or deleting the VM deletes it, so move it off first (AGENTS.md, NOTES.md).
+  additional_disks = {
+    scsi1 = { size = 64, serial = "docker-data" }
+  }
 
   cpu_cores       = 4
   memory          = 4096

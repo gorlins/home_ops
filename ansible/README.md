@@ -25,7 +25,7 @@ ansible-playbook ansible/playbooks/k3s/site.yml
 |----------|------|
 | `playbooks/bare_metal.yml` | Proxmox nodes (`pve`, `pve_ceph`) and the backup server (`pbs`) |
 | `playbooks/update_all.yml` | `apt full-upgrade` one host at a time, rebooting where needed. Proxmox nodes go first (`pve_upgrade`) and wait for Ceph |
-| `playbooks/vms.yml` | Debian/Ubuntu VMs (`qemu_vm`, `common`) and Nextcloud AIO's Caddy |
+| `playbooks/vms.yml` | Debian/Ubuntu VMs (`qemu_vm`, `common`), Nextcloud AIO's Caddy, CephFS mounts, and Docker data disks (`docker_data_disk`, hosts tagged `docker-data`) |
 | `playbooks/k3s/` | The k3s cluster |
 
 VMs that Terraform builds log in with the cloud-init user and password from `terraform_data_secrets.enc.yaml`

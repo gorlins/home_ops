@@ -1,0 +1,3 @@
+# Hand-built VM, not in Terraform: the docker_data_disk role adds its data disk through the Proxmox API.
+# It is in tag_docker_data once its docker-data tag is set in the Proxmox UI.
+docker_data_disk_attach: true
