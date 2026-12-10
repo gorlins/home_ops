@@ -52,6 +52,12 @@ radosgw-admin user info --uid terraform | jq '.keys[0]'
 
 Removing a user or bucket from the vars leaves it in place; delete it with `radosgw-admin` if that's intended.
 
+### Dashboard
+
+When the dashboard mgr module is on, the role runs `ceph dashboard set-rgw-credentials` (which makes an RGW user
+`dashboard`) whenever the key the dashboard holds isn't that user's, and turns on its Object Gateway pages. Set
+`pve_ceph_rgw_dashboard: false` to leave the dashboard alone.
+
 ### Checking it
 
 Read-only:

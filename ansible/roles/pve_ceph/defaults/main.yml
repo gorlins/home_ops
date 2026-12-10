@@ -31,5 +31,9 @@ pve_ceph_rgw_users: []
 #     versioning: true         # keep old object versions; can only be suspended later, never turned off
 pve_ceph_rgw_buckets: []
 
+# Connect the Ceph dashboard's Object Gateway pages to RGW (when the dashboard module is on). They also need
+# python3-xmltodict on the mgr nodes.
+pve_ceph_rgw_dashboard: true
+
 # Internal: every option the role sets in the config database.
 pve_ceph_rgw_settings: "{{ {'rgw_frontends': 'beast endpoint=127.0.0.1:' ~ pve_ceph_rgw_port} | combine(pve_ceph_rgw_config) }}"
