@@ -1,0 +1,2 @@
+# The second-largest Proxmox node: it holds the VIP for pve.<domain> and ceph.<domain> when pve-3 is down.
+pve_vip_priority: 120
