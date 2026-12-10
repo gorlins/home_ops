@@ -31,7 +31,8 @@ sources:
   ([`ceph-dashboard.conf`](../../ansible/roles/pve_ceph/templates/ceph-dashboard.conf)).
 - `pve.<domain>` (A record) and `ceph.<domain>` (CNAME to it) point at a virtual IP on the LAN bridge `vmbr0` that
   keepalived floats across the nodes ([`vip.yml`](../../ansible/roles/pve/tasks/vip.yml), address in
-  [`group_vars/proxmox.yml`](../../ansible/inventory/group_vars/proxmox.yml)). Every node's ACME
+  [`group_vars/proxmox.yml`](../../ansible/inventory/group_vars/proxmox.yml)). `pve-3`, the newest and largest node,
+  has the highest priority and takes the VIP back a minute after it is healthy again. Every node's ACME
   certificate carries both shared names besides its own `pve-N`/`ceph-N`, ordered through the Cloudflare DNS plugin,
   so whichever node holds the VIP presents a valid certificate. The `pve` role sets the domains through the API with
   `community.proxmox.proxmox_acme_certificate` ([`acme.yml`](../../ansible/roles/pve/tasks/acme.yml)), using a

@@ -6,6 +6,9 @@ pve_vip_address: ""
 pve_vip_prefix: 24
 # The bridge on the LAN the address belongs to.
 pve_vip_interface: vmbr0
+# VRRP priority (1-254): the healthy node with the highest one holds the VIP. Raise it in host_vars for the node
+# that should normally serve the UIs.
+pve_vip_priority: 100
 # VRRP router id, unique on the LAN (1-255).
 pve_vip_router_id: 52
 
