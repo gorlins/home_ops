@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-12-10
+* **Decision**: Ceph RGW (S3) is set up by the `pve_ceph` Ansible role instead of by hand: a gateway on every Proxmox node, settings in the config database, TLS through each node's nginx on port 7443, and S3 users and buckets declared in inventory vars. Motivated by a possible S3 backend for Terraform state, which isn't decided (`hardware/proxmox`, `storage/storage-classes`).
 * **Decision**: komodo and nextcloud-aio move to Ubuntu 26.04 with the existing Ansible roles, reversing the Fedora CoreOS choice of 2026-12-09: CoreOS applies its config only on first boot, so changing these stateful hosts would mean rebuilding them. `coreos.tf` is switched off and kept for a possible k3s move; `butane/README.md` records what the test VM taught (`hardware/proxmox`).
 
 ## 2026-12-09

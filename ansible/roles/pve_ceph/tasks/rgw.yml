@@ -1,0 +1,180 @@
+# One RGW daemon per node in pve_ceph_rgw_hosts, named client.rgw.<node> (the systemd unit is
+# ceph-radosgw@rgw.<node>). Its cephx key is read from the cluster on every run, so it is never in git, and a
+# rotated key (pve-cephx-rotate-service-keys) reaches the daemon on the next run.
+- name: Decide whether this node runs RGW
+  ansible.builtin.set_fact:
+    pve_ceph_rgw_enabled: "{{ inventory_hostname in pve_ceph_rgw_hosts }}"
+    pve_ceph_rgw_entity: client.rgw.{{ inventory_hostname }}
+    # rgw creates its pools (.rgw.root, default.rgw.*) on first start, which needs mon 'allow rw'.
+    # mgr 'allow rw' lets it register in the service map, so `ceph -s` lists it.
+    pve_ceph_rgw_caps:
+      mon: allow rw
+      mgr: allow rw
+      osd: allow rwx
+
+# /etc/pve/ceph.conf is one file shared by every node (pmxcfs). A [client.rgw.<node>] section there wins over
+# the config database, so a hand-made one would silently override this role. Settings live in the config
+# database instead (below), and the keyring path in a systemd drop-in. One node at a time: it's the same file.
+- name: Remove this node's hand-made RGW section from ceph.conf
+  community.general.ini_file:
+    path: /etc/pve/ceph.conf
+    section: "{{ pve_ceph_rgw_entity }}"
+    state: absent
+    create: false  # pmxcfs sets the mode of files in /etc/pve itself
+  throttle: 1
+  notify: Restart radosgw
+
+- name: Read ceph.conf
+  ansible.builtin.slurp:
+    src: /etc/pve/ceph.conf
+  register: pve_ceph_rgw_conf
+  run_once: true
+
+- name: Warn about other RGW sections in ceph.conf
+  vars:
+    pve_ceph_rgw_conf_sections: >-
+      {{ (pve_ceph_rgw_conf.content | b64decode)
+         | regex_findall('(?m)^\s*\[(client\.(?:rgw|radosgw)[^\]]*)\]') }}
+  ansible.builtin.debug:
+    msg: >-
+      /etc/pve/ceph.conf still has {{ pve_ceph_rgw_conf_sections | join(', ') }}. This role manages only
+      client.rgw.<node> for the Proxmox nodes; check whether anything still uses these, and remove them.
+  when: pve_ceph_rgw_conf_sections | length > 0
+  run_once: true
+
+- name: Stop RGW on nodes not in pve_ceph_rgw_hosts
+  when: not pve_ceph_rgw_enabled
+  block:
+    # The cephx user and the pools stay; delete them by hand if RGW is given up for good.
+    - name: Stop and disable radosgw
+      ansible.builtin.systemd_service:
+        name: ceph-radosgw@rgw.{{ inventory_hostname }}
+        state: stopped
+        enabled: false
+      failed_when: false  # the unit may never have existed
+
+    - name: Remove the S3 site from nginx
+      ansible.builtin.file:
+        path: /etc/nginx/conf.d/rgw.conf
+        state: absent
+      notify: Reload nginx
+
+- name: Run RGW on this node
+  when: pve_ceph_rgw_enabled
+  block:
+    - name: Read the RGW cephx user
+      ansible.builtin.command: ceph auth get {{ pve_ceph_rgw_entity }} --format json
+      register: pve_ceph_rgw_auth
+      changed_when: false
+      failed_when: pve_ceph_rgw_auth.rc not in [0, 2]  # 2 = ENOENT, no such user yet
+      no_log: true
+
+    - name: Create the RGW cephx user
+      ansible.builtin.command:
+        argv: >-
+          {{ ['ceph', 'auth', 'get-or-create', pve_ceph_rgw_entity]
+             + (pve_ceph_rgw_caps | dict2items | map(attribute='key') | zip(pve_ceph_rgw_caps.values()) | flatten)
+             + ['--key-type=' ~ pve_ceph_rgw_key_type] }}
+      when: pve_ceph_rgw_auth.rc != 0
+      changed_when: true
+      no_log: true
+
+    # Caps can change without touching the key. An existing user keeps its key and cipher.
+    - name: Set the RGW cephx user's caps
+      ansible.builtin.command:
+        argv: >-
+          {{ ['ceph', 'auth', 'caps', pve_ceph_rgw_entity]
+             + (pve_ceph_rgw_caps | dict2items | map(attribute='key') | zip(pve_ceph_rgw_caps.values()) | flatten) }}
+      when:
+        - pve_ceph_rgw_auth.rc == 0
+        - (pve_ceph_rgw_auth.stdout | from_json | first).caps != pve_ceph_rgw_caps
+      changed_when: true
+      notify: Restart radosgw
+
+    - name: Read the RGW keyring
+      ansible.builtin.command: ceph auth get {{ pve_ceph_rgw_entity }}
+      register: pve_ceph_rgw_keyring
+      changed_when: false
+      no_log: true
+
+    # Proxmox's ceph.conf points [client] keyrings at /etc/pve/priv, which the ceph user that radosgw runs as
+    # can't read. The keyring goes in /etc/ceph instead, and the drop-in below passes its path.
+    - name: Write the RGW keyring
+      ansible.builtin.copy:
+        content: "{{ pve_ceph_rgw_keyring.stdout }}\n"
+        dest: /etc/ceph/ceph.{{ pve_ceph_rgw_entity }}.keyring
+        owner: ceph
+        group: ceph
+        mode: "0600"
+      no_log: true
+      notify: Restart radosgw
+
+    - name: Create the RGW data directory
+      ansible.builtin.file:
+        path: /var/lib/ceph/radosgw/ceph-rgw.{{ inventory_hostname }}
+        state: directory
+        owner: ceph
+        group: ceph
+        mode: "0750"
+
+    - name: Create the radosgw unit drop-in directory
+      ansible.builtin.file:
+        path: /etc/systemd/system/ceph-radosgw@.service.d
+        state: directory
+        mode: "0755"
+
+    - name: Point radosgw at its keyring in /etc/ceph
+      ansible.builtin.template:
+        src: radosgw-keyring.conf
+        dest: /etc/systemd/system/ceph-radosgw@.service.d/keyring.conf
+        mode: "0644"
+      notify: Restart radosgw
+
+    - name: Read the RGW options in the config database
+      ansible.builtin.command: ceph config get {{ pve_ceph_rgw_entity }} {{ item.key }}
+      loop: "{{ pve_ceph_rgw_settings | dict2items }}"
+      register: pve_ceph_rgw_current
+      changed_when: false
+
+    - name: Set the RGW options in the config database
+      ansible.builtin.command:
+        argv: [ceph, config, set, "{{ pve_ceph_rgw_entity }}", "{{ item.item.key }}", "{{ item.item.value }}"]
+      loop: "{{ pve_ceph_rgw_current.results }}"
+      loop_control:
+        label: "{{ item.item.key }}"
+      when: item.stdout | trim != item.item.value | string
+      changed_when: true
+      notify: Restart radosgw
+
+    - name: Enable radosgw
+      ansible.builtin.systemd_service:
+        name: "{{ item }}"
+        enabled: true
+        daemon_reload: true
+      loop:
+        - ceph-radosgw.target
+        - ceph-radosgw@rgw.{{ inventory_hostname }}
+
+    - name: Start radosgw
+      ansible.builtin.systemd_service:
+        name: ceph-radosgw@rgw.{{ inventory_hostname }}
+        state: started
+
+    - name: Serve S3 over TLS with nginx
+      ansible.builtin.template:
+        src: rgw.conf
+        dest: /etc/nginx/conf.d/rgw.conf
+        mode: "0644"
+      notify: Reload nginx
+
+- name: Apply RGW restarts now
+  ansible.builtin.meta: flush_handlers
+
+- name: Wait for RGW to answer
+  ansible.builtin.uri:
+    url: http://127.0.0.1:{{ pve_ceph_rgw_port }}/
+  register: pve_ceph_rgw_up
+  until: pve_ceph_rgw_up.status == 200
+  retries: 12
+  delay: 5
+  when: pve_ceph_rgw_enabled

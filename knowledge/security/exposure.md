@@ -4,7 +4,7 @@ title: External exposure and threat model
 description: What may be reachable from the internet, the LAN and the management plane, the principles for each, and the design-level hardening plan.
 tags: [security, exposure, threat-model, cloudflare, network]
 status: draft
-generated: { by: "process:claude-code", at: "2026-12-04T05:00:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-10T14:00:00Z" }
 sources:
   - id: envoy
     resource: ../../kubernetes/apps/network/envoy-gateway/app/envoy.yaml
@@ -88,6 +88,7 @@ Everything else is attached to `envoy-internal` (or Traefik) and served only on 
 | Proxmox UI / API | Admin devices only |
 | Talos API, Kubernetes APIs | Admin devices only. Holding the Talos PKI must not be enough without network access |
 | Ceph | Nodes and monitoring only |
+| S3 (Ceph RGW, port 7443 on each Proxmox node) | Hosts that need object storage. Each client has its own S3 user |
 | Omni, Dex for Omni, Docker hosts | Admin devices only |
 
 # Findings from config (2026-12 review)

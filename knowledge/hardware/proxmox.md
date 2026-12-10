@@ -3,7 +3,7 @@ type: Platform Component
 title: Proxmox
 description: The Proxmox VE cluster, its Ceph storage, and the Terraform-built VM templates.
 tags: [proxmox, ceph, terraform, iac]
-generated: { by: "process:claude-code", at: "2026-12-10T13:20:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-10T14:00:00Z" }
 verified: { by: "human:gorlins", at: "2026-11-30T03:42:24Z" }
 sources:
   - id: proxmox-tf
@@ -16,6 +16,8 @@ sources:
     resource: ../../coreos.tf
   - id: butane
     resource: ../../butane
+  - id: pve-ceph-role
+    resource: ../../ansible/roles/pve_ceph
 ---
 
 # Current state
@@ -29,6 +31,9 @@ sources:
 - [`coreos.tf`](../../coreos.tf) can build a Fedora CoreOS image and a test VM, configured from a Butane template in
   [`butane/`](../../butane) that Terraform turns into Ignition and passes as cloud-init vendor data. It is switched off
   (`fcos_enabled = false`) and kept for a possible move of the k3s nodes; what it taught is in `butane/README.md`.
+- **S3 (Ceph RGW)** runs on every Proxmox node, set up by the `pve_ceph` Ansible role
+  ([`ansible/roles/pve_ceph/README.md`](../../ansible/roles/pve_ceph/README.md)): one radosgw per node on localhost, served over
+  TLS by the node's nginx on port 7443, with S3 users and buckets declared in inventory vars.
 - Terraform state lives in HCP Terraform (org `soybagel`, workspace `local`). Secrets come from SOPS (see [Secrets](../gitops/secrets.md)).
 
 # Decisions
@@ -56,6 +61,24 @@ cloud images into shared storage with pinned checksums, which Renovate can updat
 **Trade-offs:** The Talos VMs themselves aren't (fully) managed by Terraform. A Talos
 module exists in [`modules/talos_cluster`](../../modules/talos_cluster), but the call to it
 in `main.tf` is commented out. See [Talos cluster](../clusters/talos-cluster.md).
+
+## Set up Ceph RGW with Ansible, one gateway per node
+
+- **Decided:** 2026-12-10 (agent, from the owner's ask) · **Confidence:** proposed
+
+**Why:** Proxmox doesn't support RGW and has no tooling for it, and a daemon set up by hand on one node drifted from
+anything written down. The owner wants it declarative, so the `pve_ceph` role does what cephadm would: the cephx user
+(aes256k), the keyring, the daemon, its settings and the S3 users and buckets. A gateway on every node means S3 doesn't
+depend on one node being up. Settings go in the monitors' config database, because `/etc/pve/ceph.conf` is shared and
+overrides it. TLS is done by the nginx the nodes already run for the web UI, with the same certificate.
+
+**Alternatives:** RGW in Kubernetes through Rook's external mode (`cephObjectStores` in `rook-ceph-pve`): it would make S3
+depend on the Talos cluster, which shouldn't be under the things that hold its own state. Gateways in a VM: more to
+maintain for one daemon. MinIO or Garage on their own disks: a second storage system, without Ceph's replication and scrubbing.
+
+**Trade-offs:** Unsupported by Proxmox, so a Proxmox or Ceph upgrade may need the role adjusted (the systemd drop-in copies
+the packaged `ExecStart`). There is no shared S3 address yet; clients name one node. Proxmox staff advise against RGW on
+MON/OSD nodes; in a three-node lab there are no other nodes.
 
 ## Run the stateful Docker hosts on Ubuntu
 

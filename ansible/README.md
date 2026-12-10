@@ -68,6 +68,11 @@ cp ansible/proxmox.sops.yaml.example /tmp/p.yaml   # fill in the values
 sops encrypt --filename-override ansible/proxmox.sops.yaml /tmp/p.yaml > ansible/proxmox.sops.yaml && rm /tmp/p.yaml
 ```
 
+## Ceph RGW (S3)
+
+`roles/pve_ceph` runs Ceph RGW on the Proxmox nodes (`bare_metal.yml`) and creates the S3 users and buckets listed in
+`pve_ceph_rgw_users` and `pve_ceph_rgw_buckets`. See [`roles/pve_ceph/README.md`](roles/pve_ceph/README.md).
+
 ## CephFS mounts
 
 `roles/cephfs_client` mounts CephFS from the Proxmox Ceph cluster on VMs tagged `cephfs-client` (`vms.yml`).
