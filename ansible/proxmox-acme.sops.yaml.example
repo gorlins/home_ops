@@ -1,0 +1,6 @@
+# Template for ansible/proxmox-acme.sops.yaml, the API token the pve role uses to set each node's ACME domains and
+# order its certificate (roles/pve/tasks/acme.yml). See ansible/README.md, "Proxmox ACME token".
+# Sys.Modify on / is what node config and certificate orders need; it doesn't reach VMs, storage or users.
+user: ansible-acme@pve
+token_id: acme
+token_secret: <uuid>

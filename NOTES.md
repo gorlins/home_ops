@@ -147,25 +147,3 @@ VM's Hardware, then Disk Action > Reassign Owner; or `qm disk move $OLD scsi1 --
 Never attach it to two running VMs. Deleting or replacing a VM deletes the disks it owns, including a Terraform-driven
 replacement: move the disk off first.
 
-## Certificates for the Proxmox VIP names
-
-`pve.<domain>` and `ceph.<domain>` point at a keepalived VIP that any Proxmox node can hold (`pve` role, `tasks/vip.yml`),
-so every node's certificate must carry both names. This is set by hand once per node, not by Ansible (no raw `pvenode`
-commands in the roles). Proxmox renews the certificates itself afterwards.
-
-In the UI, for each of pve-1, pve-2, pve-3: **Node > System > Certificates > ACME**, check the account is `soybagel`,
-then **Add** the domains below with challenge type DNS and plugin `soybagel-com`, and click **Order Certificates Now**.
-
-- `pve-N.<domain>` and `ceph-N.<domain>` (already there)
-- `pve.<domain>`
-- `ceph.<domain>`
-
-Or the same from a shell on the node (pve-3 already has these; use indexes after the existing ones):
-
-```sh
-pvenode config set --acmedomain2 pve.soybagel.com,plugin=soybagel-com --acmedomain3 ceph.soybagel.com,plugin=soybagel-com
-pvenode acme cert order --force
-systemctl restart nginx   # nginx reads the certificate only at start
-```
-
-Check: `openssl x509 -in /etc/pve/local/pveproxy-ssl.pem -noout -ext subjectAltName`.

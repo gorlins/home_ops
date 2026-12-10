@@ -17,6 +17,7 @@ ansible-playbook ansible/playbooks/k3s/site.yml
 | `inventory/10-pve.proxmox.yml` | Every running Proxmox VM, from the Proxmox API (`community.proxmox`) |
 | `inventory/host_vars/`, `inventory/group_vars/` | Variables. `*.sops.yaml` files here are decrypted by the `community.sops` vars plugin |
 | `proxmox.sops.yaml` | Read-only API token for the dynamic inventory (not committed yet; see below) |
+| `proxmox-acme.sops.yaml` | API token the `pve` role uses to set the nodes' ACME domains and order certificates (see below) |
 | `playbooks/`, `roles/` | Playbooks and local roles |
 
 ## Playbooks
@@ -85,3 +86,25 @@ The kernel mount needs Linux 7.0+ on the client for an `aes256k` key. A host on 
 
 The keyring is read by `mount.ceph` in userspace too, so `ceph-common` must be 19.2.6+ or 20.2.4+. Debian trixie's own is Reef (18.2),
 so on trixie the role installs it from Proxmox's `ceph-tentacle` repository, and it fails early if the installed version is too old.
+
+## Proxmox ACME token
+
+The `pve` role sets each node's ACME domains and orders its certificate through the API
+(`community.proxmox.proxmox_acme_certificate`, `roles/pve/tasks/acme.yml`; needs `proxmoxer` on the controller).
+Both calls need `Sys.Modify` (node config on `/`, certificates on `/nodes/<node>/certificates`), not `root@pam`.
+Without this file the role skips that step and says so. On a Proxmox host:
+
+```bash
+pveum role add ACMECertificates --privs "Sys.Audit,Sys.Modify"
+pveum user add ansible-acme@pve --comment "Ansible: node ACME domains and certificates"
+pveum acl modify / --users ansible-acme@pve --roles ACMECertificates
+pveum user token add ansible-acme@pve acme --privsep 1
+pveum acl modify / --tokens 'ansible-acme@pve!acme' --roles ACMECertificates
+```
+
+Then encrypt it like the inventory file:
+
+```bash
+cp ansible/proxmox-acme.sops.yaml.example /tmp/p.yaml   # fill in the secret
+sops encrypt --filename-override ansible/proxmox-acme.sops.yaml /tmp/p.yaml > ansible/proxmox-acme.sops.yaml && rm /tmp/p.yaml
+```
