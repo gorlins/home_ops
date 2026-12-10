@@ -1,4 +1,5 @@
-# Ceph mgr dashboard, served by the active mgr (`ceph mgr services` shows the URL).
+# Ceph mgr dashboard, served by the active mgr over plain HTTP on its Ceph address (`ceph mgr services` shows it).
+# nginx on each node serves it over HTTPS as ceph.<domain> (templates/ceph-dashboard.conf).
 #
 # History: Proxmox's Ceph 20.2.0/20.2.1 packages left the `smb` mgr module out of ceph-mgr-modules-core, but the
 # dashboard's controllers/smb.py imports it unconditionally, so the mgr crashed loading the dashboard
@@ -37,3 +38,42 @@
   when: "'dashboard' not in (pve_ceph_mgr_modules.stdout | from_json).enabled_modules"
   changed_when: true
   run_once: true
+
+# A standby mgr would otherwise redirect to the active mgr's IP, or answer 500. 503 is what nginx retries on.
+- name: Read the dashboard's standby settings
+  ansible.builtin.command: ceph config get mgr mgr/dashboard/{{ item }}
+  loop: "{{ pve_ceph_dashboard_standby_settings.keys() }}"
+  register: pve_ceph_dashboard_standby_current
+  changed_when: false
+  run_once: true
+
+- name: Make standby mgrs answer 503 to dashboard requests
+  ansible.builtin.command: ceph config set mgr mgr/dashboard/{{ item.item }} {{ pve_ceph_dashboard_standby_settings[item.item] }}
+  loop: "{{ pve_ceph_dashboard_standby_current.results }}"
+  loop_control:
+    label: "{{ item.item }}"
+  when: item.stdout | trim != pve_ceph_dashboard_standby_settings[item.item] | string
+  changed_when: true
+  run_once: true
+
+- name: Read the mgr addresses
+  ansible.builtin.command: ceph mgr metadata --format json
+  register: pve_ceph_mgr_metadata
+  changed_when: false
+  run_once: true
+
+- name: Serve the dashboard over HTTPS through nginx
+  ansible.builtin.template:
+    src: ceph-dashboard.conf
+    dest: /etc/nginx/conf.d/ceph-dashboard.conf
+    mode: "0644"
+  vars:
+    pve_ceph_mgr_addrs: "{{ pve_ceph_mgr_metadata.stdout | from_json | map(attribute='addr') | sort }}"
+  register: pve_ceph_dashboard_nginx
+  notify: Reload nginx
+
+# A conf.d file can't be checked on its own, so check the whole config before the handler reloads nginx.
+- name: Check the nginx configuration
+  ansible.builtin.command: nginx -t
+  when: pve_ceph_dashboard_nginx is changed
+  changed_when: false

@@ -3,7 +3,7 @@ type: Platform Component
 title: Proxmox
 description: The Proxmox VE cluster, its Ceph storage, and the Terraform-built VM templates.
 tags: [proxmox, ceph, terraform, iac]
-generated: { by: "process:claude-code", at: "2026-12-10T13:50:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-10T14:20:00Z" }
 verified: { by: "human:gorlins", at: "2026-11-30T03:42:24Z" }
 sources:
   - id: proxmox-tf
@@ -26,6 +26,10 @@ sources:
 - The Ceph mgr dashboard is enabled by the `pve_ceph` Ansible role ([`dashboard.yml`](../../ansible/roles/pve_ceph/tasks/dashboard.yml)),
   which also installs its optional Python dependencies. It was off from May to December 2026 after Proxmox's early
   Ceph 20.2 packages crashed it (missing `smb` mgr module); 20.2.5 fixed that.
+  It is served at `https://ceph.<domain>` by nginx on each node, beside the Proxmox UI, with the node's Proxmox
+  (ACME) certificate. nginx tries every mgr and skips the standbys, which answer 503
+  ([`ceph-dashboard.conf`](../../ansible/roles/pve_ceph/templates/ceph-dashboard.conf)). `ceph.<domain>` must
+  point at the node `pve.<domain>` points at (`pve-3`), whose certificate carries both names.
 - The cluster VMs use the `cluster` bridge.
 - Templates are defined in [`proxmox.tf`](../../proxmox.tf): Ubuntu 20/22/24/26 LTS, Debian 12/13, openSUSE MicroOS.
   A cloud-init vendor snippet installs `qemu-guest-agent`.
