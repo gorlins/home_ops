@@ -3,7 +3,7 @@ type: Platform Component
 title: Proxmox
 description: The Proxmox VE cluster, its Ceph storage, and the Terraform-built VM templates.
 tags: [proxmox, ceph, terraform, iac]
-generated: { by: "process:claude-code", at: "2026-11-30T03:42:24Z" }
+generated: { by: "process:claude-code", at: "2026-12-10T13:20:00Z" }
 verified: { by: "human:gorlins", at: "2026-11-30T03:42:24Z" }
 sources:
   - id: proxmox-tf
@@ -12,6 +12,10 @@ sources:
     resource: ../../main.tf
   - id: proxmox-modules
     resource: ../../modules/proxmox
+  - id: coreos-tf
+    resource: ../../coreos.tf
+  - id: butane
+    resource: ../../butane
 ---
 
 # Current state
@@ -22,6 +26,9 @@ sources:
 - The cluster VMs use the `cluster` bridge.
 - Templates are defined in [`proxmox.tf`](../../proxmox.tf): Ubuntu 20/22/24/26 LTS, Debian 12/13, openSUSE MicroOS.
   A cloud-init vendor snippet installs `qemu-guest-agent`.
+- [`coreos.tf`](../../coreos.tf) can build a Fedora CoreOS image and a test VM, configured from a Butane template in
+  [`butane/`](../../butane) that Terraform turns into Ignition and passes as cloud-init vendor data. It is switched off
+  (`fcos_enabled = false`) and kept for a possible move of the k3s nodes; what it taught is in `butane/README.md`.
 - Terraform state lives in HCP Terraform (org `soybagel`, workspace `local`). Secrets come from SOPS (see [Secrets](../gitops/secrets.md)).
 
 # Decisions
@@ -49,3 +56,26 @@ cloud images into shared storage with pinned checksums, which Renovate can updat
 **Trade-offs:** The Talos VMs themselves aren't (fully) managed by Terraform. A Talos
 module exists in [`modules/talos_cluster`](../../modules/talos_cluster), but the call to it
 in `main.tf` is commented out. See [Talos cluster](../clusters/talos-cluster.md).
+
+## Run the stateful Docker hosts on Ubuntu
+
+- **Decided:** 2026-12-10 · **Confidence:** confirmed
+
+**Why:** komodo and nextcloud-aio are two long-lived hosts with state, configured by the existing Ansible roles
+(`common`, `docker_data_disk`, `komodo`, `cephfs_client`) and changed in place. They need Linux 7.0+ so their kernel
+CephFS mounts can use aes256k cephx keys, and Ubuntu 26.04 has it. Fedora CoreOS fits machines that are rebuilt to
+change them: its Ignition config applies only on first boot, so every host change would mean rebuilding the VM and
+moving its data disk, and every role would have to be rewritten as Butane. The rule of thumb is pets on Ubuntu with
+Ansible, interchangeable nodes (such as k3s) as candidates for CoreOS.
+
+**Alternatives:** Fedora CoreOS (chosen on 2026-12-09, then reversed). Debian (lean, but its 6.12 kernel can't read
+aes256k keys). openSUSE MicroOS (ceph-common too old). Flatcar (no channel had a 7.0 kernel).
+
+**Trade-offs:** Ubuntu is heavier than the owner would like and isn't immutable; the base roles can trim it (start from
+the minimal cloud image, remove snapd). Its ceph-common was still 20.2.0 in 26.04 at the time, too old for aes256k, so
+until 20.2.4 is in -updates the mount passes the key straight to the kernel with `secret=` instead of using
+`mount.ceph`.
+
+**Previously:** Run the Docker hosts on Fedora CoreOS (2026-12-09): the owner wanted an immutable OS for container-only
+hosts, and CoreOS stable had a 7.x kernel, Docker in the image and atomic updates with rollback. Reversed once the
+`fcos-test` VM showed what changing a host would take (`butane/README.md`).
