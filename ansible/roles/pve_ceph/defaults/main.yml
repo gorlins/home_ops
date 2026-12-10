@@ -32,7 +32,7 @@ pve_ceph_rgw_users: []
 pve_ceph_rgw_buckets: []
 
 # Connect the Ceph dashboard's Object Gateway pages to RGW (when the dashboard module is on). They also need
-# python3-xmltodict on the mgr nodes.
+# python3-xmltodict on the mgr nodes (dashboard.yml installs it).
 pve_ceph_rgw_dashboard: true
 
 # Internal: every option the role sets in the config database.
