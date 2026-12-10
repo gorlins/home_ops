@@ -2,8 +2,7 @@
 # See ansible/README.md for creating the token and encrypting this file (infra age key, every value).
 #
 # Ansible's single Proxmox API token: the dynamic inventory and the pve role (ACME certificates) use it.
-# A dedicated user and a privilege-separated token with PVEAuditor plus AnsibleModify; the privileges each use needs
-# are listed in ansible/README.md ("Proxmox API token"). Not the Terraform token.
+# A dedicated user and token with the Administrator role (ansible/README.md, "Proxmox API token"). Not the Terraform token.
 url: https://<proxmox host>:8006
 user: ansible@pve
 token_id: ansible

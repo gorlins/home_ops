@@ -36,7 +36,7 @@ sources:
   certificate carries both shared names besides its own `pve-N`/`ceph-N`, ordered through the Cloudflare DNS plugin,
   so whichever node holds the VIP presents a valid certificate. The `pve` role sets the domains through the API with
   `community.proxmox.proxmox_acme_certificate` ([`acme.yml`](../../ansible/roles/pve/tasks/acme.yml)), using a
-  Ansible's one Proxmox API token, which adds only `Sys.Modify` to read-only `PVEAuditor` (`ansible/README.md`). The owner wants Proxmox configured with `community.proxmox`
+  Ansible's one Proxmox API token (`ansible/README.md`). The owner wants Proxmox configured with `community.proxmox`
   modules, not raw `pvenode` commands; where no module exists, the steps are documented instead.
 - The cluster VMs use the `cluster` bridge.
 - Templates are defined in [`proxmox.tf`](../../proxmox.tf): Ubuntu 20/22/24/26 LTS, Debian 12/13, openSUSE MicroOS.

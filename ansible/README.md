@@ -50,26 +50,22 @@ carries on with the static hosts. Lookups use paths relative to the repo root, s
 ## Proxmox API token
 
 Ansible uses one Proxmox API token for everything, separate from the Terraform one, in `ansible/proxmox.sops.yaml`.
-It gets the read-only `PVEAuditor` role plus a small custom role, `AnsibleModify`, for what Ansible changes.
-Add a privilege to `AnsibleModify` (and a row below) when a new task needs it.
+Ansible is trusted like root on the Proxmox hosts (it already logs in as root over SSH), so the token gets the
+built-in `Administrator` role on `/` rather than per-task privileges. What uses it:
 
-| Used by | Privileges |
-|---------|------------|
-| Dynamic inventory (`inventory/10-pve.proxmox.yml`) | `PVEAuditor`, which includes `VM.GuestAgent.Audit` (`VM.Monitor` on Proxmox VE 8) for guest-agent IPs |
-| Node ACME domains and certificates (`roles/pve/tasks/acme.yml`) | `Sys.Modify` on `/` (node config) and `/nodes/<node>/certificates` |
+| Used by | Needs at least |
+|---------|----------------|
+| Dynamic inventory (`inventory/10-pve.proxmox.yml`) | `PVEAuditor`, including `VM.GuestAgent.Audit` for guest-agent IPs |
+| Node ACME domains and certificates (`roles/pve/tasks/acme.yml`) | `Sys.Modify` on `/` and `/nodes/<node>/certificates` |
 
 On a Proxmox host:
 
 ```bash
-pveum role add AnsibleModify --privs "Sys.Modify"
-pveum user add ansible@pve --comment "Ansible (inventory and node config)"
-pveum acl modify / --users ansible@pve --roles PVEAuditor,AnsibleModify
+pveum user add ansible@pve --comment "Ansible"
+pveum acl modify / --users ansible@pve --roles Administrator
 pveum user token add ansible@pve ansible --privsep 1
-pveum acl modify / --tokens 'ansible@pve!ansible' --roles PVEAuditor,AnsibleModify
+pveum acl modify / --tokens 'ansible@pve!ansible' --roles Administrator
 ```
-
-To change the privileges later: `pveum role modify AnsibleModify --privs "<full list>"`. If `ansible-inventory --host <vm>`
-shows no `ansible_host`, check that `PVEAuditor` includes `VM.GuestAgent.Audit` with `pveum role list`.
 
 Then create the credentials file from the template. `.sops.yaml` encrypts it to the infra age key:
 
