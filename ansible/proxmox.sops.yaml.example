@@ -1,9 +1,10 @@
 # Template for ansible/proxmox.sops.yaml, the credentials for inventory/10-pve.proxmox.yml.
 # See ansible/README.md for creating the token and encrypting this file (infra age key, every value).
 #
-# The token should be read-only: a dedicated user with the PVEAuditor role on /, and a token with
-# privilege separation that has the same role. Not the Terraform token.
+# Ansible's single Proxmox API token: the dynamic inventory and the pve role (ACME certificates) use it.
+# A dedicated user and a privilege-separated token with PVEAuditor plus AnsibleModify; the privileges each use needs
+# are listed in ansible/README.md ("Proxmox API token"). Not the Terraform token.
 url: https://<proxmox host>:8006
-user: ansible-inventory@pve
-token_id: inventory
+user: ansible@pve
+token_id: ansible
 token_secret: <uuid>

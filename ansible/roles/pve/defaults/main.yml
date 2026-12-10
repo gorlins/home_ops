@@ -24,5 +24,5 @@ pve_acme_domains:
 # The ACME account and DNS plugin, configured cluster-wide in Datacenter > ACME (plugin credentials stay there).
 pve_acme_account: soybagel
 pve_acme_plugin: soybagel-com
-# API token allowed to change node config and order certificates (see ansible/README.md, "Proxmox ACME token").
-pve_acme_credentials_file: "{{ playbook_dir }}/../proxmox-acme.sops.yaml"
+# Ansible's Proxmox API token, shared with the dynamic inventory (privileges in ansible/README.md, "Proxmox API token").
+pve_acme_credentials_file: "{{ playbook_dir }}/../proxmox.sops.yaml"

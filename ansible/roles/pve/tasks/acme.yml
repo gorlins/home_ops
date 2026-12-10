@@ -1,6 +1,6 @@
 # Each node's ACME domains and certificate, through the Proxmox API (community.proxmox). The module sets the node's
 # acmedomainN entries and orders a new certificate only when they differ; Proxmox renews it by itself afterwards.
-- name: Check for the ACME API token
+- name: Check for the Proxmox API token
   ansible.builtin.stat:
     path: "{{ pve_acme_credentials_file }}"
   delegate_to: localhost
@@ -31,6 +31,6 @@
   ansible.builtin.debug:
     msg: >-
       {{ pve_acme_credentials_file }} doesn't exist, so the nodes' ACME domains weren't checked.
-      See ansible/README.md, "Proxmox ACME token".
+      See ansible/README.md, "Proxmox API token".
   when: not pve_acme_credentials.stat.exists
   run_once: true

@@ -3,7 +3,7 @@ type: Platform Component
 title: Ansible
 description: How non-Talos hosts are configured with Ansible, and how the inventory combines static bare metal with Proxmox VMs discovered by tag.
 tags: [ansible, inventory, proxmox, iac]
-generated: { by: "process:claude-code", at: "2026-12-09T04:00:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-10T14:40:00Z" }
 sources:
   - id: ansible-dir
     resource: ../../ansible
@@ -45,8 +45,12 @@ Terraform-built VMs log in with the cloud-init user from Terraform's SOPS file, 
 from the Proxmox API means a new VM needs no inventory edit, and its tags decide which playbooks apply to it.
 Bare metal doesn't change often and Proxmox doesn't know about it, so it stays in a static file.
 
-**How:** Tags are the contract between Terraform and Ansible. Each becomes a group `tag_<tag>`. The inventory token is
-read-only and separate from Terraform's. If Proxmox or the token is unavailable, Ansible still runs against the static hosts.
+**How:** Tags are the contract between Terraform and Ansible. Each becomes a group `tag_<tag>`. Ansible has one Proxmox API token,
+separate from Terraform's: read-only `PVEAuditor` plus a small `AnsibleModify` role for what roles change through the API
+(privileges per use are listed in `ansible/README.md`). If Proxmox or the token is unavailable, Ansible still runs against the static hosts.
+
+**Previously:** the token was read-only and used by the inventory alone, until the `pve` role needed `Sys.Modify` to manage
+ACME certificates (2026-12-10). The owner chose one token for all of Ansible over one per use.
 
 **Trade-offs:** Playbooks for VMs need the Proxmox API to be up. VMs not built by Terraform need their tags set by hand.
 
