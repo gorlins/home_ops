@@ -32,8 +32,10 @@ sources:
 - `pve.<domain>` (A record) and `ceph.<domain>` (CNAME to it) point at a virtual IP on the LAN bridge `vmbr0` that
   keepalived floats across the nodes ([`vip.yml`](../../ansible/roles/pve/tasks/vip.yml), address in
   [`group_vars/proxmox.yml`](../../ansible/inventory/group_vars/proxmox.yml)). Every node's ACME
-  certificate carries both shared names besides its own `pve-N`/`ceph-N`, ordered through the Cloudflare DNS plugin
-  ([`acme.yml`](../../ansible/roles/pve/tasks/acme.yml)), so whichever node holds the VIP presents a valid certificate.
+  certificate carries both shared names besides its own `pve-N`/`ceph-N`, ordered through the Cloudflare DNS plugin,
+  so whichever node holds the VIP presents a valid certificate. The domains are set by hand once per node
+  (`NOTES.md`, "Certificates for the Proxmox VIP names"): the owner doesn't want raw commands configuring Proxmox
+  from Ansible, and `community.proxmox`'s ACME module needs a `root@pam` credential.
 - The cluster VMs use the `cluster` bridge.
 - Templates are defined in [`proxmox.tf`](../../proxmox.tf): Ubuntu 20/22/24/26 LTS, Debian 12/13, openSUSE MicroOS.
   A cloud-init vendor snippet installs `qemu-guest-agent`.
@@ -59,7 +61,8 @@ the cluster runs on Proxmox. DNS pointing at one node (what it did before): no f
 `ceph.<domain>`: the dashboard is a browser UI used from the LAN, so one address is simpler.
 
 **Trade-offs:** nginx on the VIP holder proxies the Ceph dashboard to the active mgr on another node in plain HTTP
-over the Ceph network. Each node orders a certificate with the shared names, so the DNS plugin must keep working.
+over the Ceph network. Each node orders a certificate with the shared names, so the DNS plugin must keep working, and a new node needs its
+ACME domains set by hand.
 
 ## Run cluster nodes as Proxmox VMs on local storage
 
