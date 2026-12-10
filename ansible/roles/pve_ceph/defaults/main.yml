@@ -1,6 +1,6 @@
 # Names nginx answers with the Ceph dashboard (templates/ceph-dashboard.conf). Each must be in the node's Proxmox
 # certificate (pveproxy-ssl.pem, ordered by ACME in the Proxmox UI); a name missing from it gets a certificate warning.
-# ceph.<domain> is a DNS alias of the node that pve.<domain> points at; ceph-N.<domain> name each node.
+# ceph.<domain> points at the Proxmox VIP (pve role, keepalived), like pve.<domain>; ceph-N.<domain> name each node.
 pve_ceph_dashboard_server_names:
   - "ceph.{{ home_domain }}"
   - "~^ceph-\\d+\\.{{ home_domain | regex_escape }}$"

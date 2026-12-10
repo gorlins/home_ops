@@ -1,0 +1,20 @@
+# A virtual IP on the LAN for pve.<domain> and ceph.<domain>, held by one node at a time (keepalived, VRRP).
+- name: Install keepalived
+  ansible.builtin.apt:
+    pkg: keepalived
+  when: pve_vip_address | length > 0
+
+- name: Configure keepalived
+  ansible.builtin.template:
+    src: keepalived.conf
+    dest: /etc/keepalived/keepalived.conf
+    mode: "0644"
+  when: pve_vip_address | length > 0
+  notify: Reload keepalived
+
+- name: Run keepalived
+  ansible.builtin.systemd_service:
+    name: keepalived
+    enabled: true
+    state: started
+  when: pve_vip_address | length > 0

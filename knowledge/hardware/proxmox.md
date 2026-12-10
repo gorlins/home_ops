@@ -3,7 +3,7 @@ type: Platform Component
 title: Proxmox
 description: The Proxmox VE cluster, its Ceph storage, and the Terraform-built VM templates.
 tags: [proxmox, ceph, terraform, iac]
-generated: { by: "process:claude-code", at: "2026-12-10T14:20:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-10T14:30:00Z" }
 verified: { by: "human:gorlins", at: "2026-11-30T03:42:24Z" }
 sources:
   - id: proxmox-tf
@@ -28,8 +28,11 @@ sources:
   Ceph 20.2 packages crashed it (missing `smb` mgr module); 20.2.5 fixed that.
   It is served at `https://ceph.<domain>` by nginx on each node, beside the Proxmox UI, with the node's Proxmox
   (ACME) certificate. nginx tries every mgr and skips the standbys, which answer 503
-  ([`ceph-dashboard.conf`](../../ansible/roles/pve_ceph/templates/ceph-dashboard.conf)). `ceph.<domain>` must
-  point at the node `pve.<domain>` points at (`pve-3`), whose certificate carries both names.
+  ([`ceph-dashboard.conf`](../../ansible/roles/pve_ceph/templates/ceph-dashboard.conf)).
+- `pve.<domain>` and `ceph.<domain>` point at a virtual IP that keepalived floats across the nodes
+  ([`vip.yml`](../../ansible/roles/pve/tasks/vip.yml), `pve_vip_*` in the `pve` role's defaults). Every node's ACME
+  certificate carries both shared names besides its own `pve-N`/`ceph-N`, ordered through the Cloudflare DNS plugin
+  ([`acme.yml`](../../ansible/roles/pve/tasks/acme.yml)), so whichever node holds the VIP presents a valid certificate.
 - The cluster VMs use the `cluster` bridge.
 - Templates are defined in [`proxmox.tf`](../../proxmox.tf): Ubuntu 20/22/24/26 LTS, Debian 12/13, openSUSE MicroOS.
   A cloud-init vendor snippet installs `qemu-guest-agent`.
@@ -39,6 +42,22 @@ sources:
 - Terraform state lives in HCP Terraform (org `soybagel`, workspace `local`). Secrets come from SOPS (see [Secrets](../gitops/secrets.md)).
 
 # Decisions
+
+## Float a keepalived VIP across the Proxmox nodes for the web UIs
+
+- **Decided:** 2026-12-10 · **Confidence:** proposed
+
+**Why:** Every node already runs nginx in front of the Proxmox UI, the Ceph dashboard and S3, so any node can answer
+`pve.<domain>` and `ceph.<domain>`. keepalived (VRRP) puts one address on a node whose nginx answers and moves it when
+that node or its nginx fails, with no extra machines. It doesn't depend on Kubernetes, which matters because the
+Proxmox UI is most needed when the clusters on top of it are broken.
+
+**Alternatives:** A pair of HAProxy + keepalived load-balancer VMs (the unfinished `haproxy` role in the old private
+Ansible repo): more machines to run, and they live on the cluster they front. A Kubernetes ingress: circular, since
+the cluster runs on Proxmox. DNS pointing at one node (what it did before): no failover.
+
+**Trade-offs:** nginx on the VIP holder proxies the Ceph dashboard to the active mgr on another node in plain HTTP
+over the Ceph network. Each node orders a certificate with the shared names, so the DNS plugin must keep working.
 
 ## Run cluster nodes as Proxmox VMs on local storage
 

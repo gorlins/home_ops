@@ -80,3 +80,9 @@
     dest: /etc/nginx/conf.d/proxmox.conf
     mode: "0644"
   notify: Restart nginx
+
+- name: Order certificates that cover the shared names
+  ansible.builtin.import_tasks: acme.yml
+
+- name: Float the virtual IP for pve.<domain> and ceph.<domain>
+  ansible.builtin.import_tasks: vip.yml

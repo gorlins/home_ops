@@ -1,0 +1,20 @@
+# Virtual IP for the Proxmox UI and the Ceph dashboard (pve.<domain> and ceph.<domain> point at it).
+# keepalived (templates/keepalived.conf) holds it on one node with a working nginx and moves it on failure.
+# Empty turns keepalived off. Must be a free LAN address outside the DHCP range.
+pve_vip_address: ""
+pve_vip_prefix: 24
+# The bridge on the LAN the address belongs to.
+pve_vip_interface: vmbr0
+# VRRP router id, unique on the LAN (1-255).
+pve_vip_router_id: 52
+
+# Names in each node's Proxmox certificate (pveproxy-ssl.pem), ordered by Proxmox's ACME client through the DNS
+# plugin below, so any node can hold the VIP and still present a valid certificate for pve.<domain> and ceph.<domain>.
+# nginx serves the same certificate for the Proxmox UI, the Ceph dashboard and S3.
+pve_acme_domains:
+  - "{{ inventory_hostname }}.{{ home_domain }}"
+  - "{{ inventory_hostname | replace('pve-', 'ceph-') }}.{{ home_domain }}"
+  - "pve.{{ home_domain }}"
+  - "ceph.{{ home_domain }}"
+# The ACME DNS plugin configured in Datacenter > ACME (its credentials live there, not in git).
+pve_acme_plugin: soybagel-com
