@@ -3,7 +3,7 @@ type: Platform Component
 title: Proxmox
 description: The Proxmox VE cluster, its Ceph storage, and the Terraform-built VM templates.
 tags: [proxmox, ceph, terraform, iac]
-generated: { by: "process:claude-code", at: "2026-12-10T13:20:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-10T13:50:00Z" }
 verified: { by: "human:gorlins", at: "2026-11-30T03:42:24Z" }
 sources:
   - id: proxmox-tf
@@ -23,6 +23,9 @@ sources:
 - Nodes are named `pve-*`. VM templates are built on `pve-3`.
 - Datastores: `local-lvm` (one per node), `cephy` (Ceph RBD, shared), `cephfs` (ISOs and snippets).
 - The Ceph manager metrics endpoints are 10.10.10.63, .64 and .72 (port 9283). These are the Ceph hosts.
+- The Ceph mgr dashboard is enabled by the `pve_ceph` Ansible role ([`dashboard.yml`](../../ansible/roles/pve_ceph/tasks/dashboard.yml)),
+  which also installs its optional Python dependencies. It was off from May to December 2026 after Proxmox's early
+  Ceph 20.2 packages crashed it (missing `smb` mgr module); 20.2.5 fixed that.
 - The cluster VMs use the `cluster` bridge.
 - Templates are defined in [`proxmox.tf`](../../proxmox.tf): Ubuntu 20/22/24/26 LTS, Debian 12/13, openSUSE MicroOS.
   A cloud-init vendor snippet installs `qemu-guest-agent`.

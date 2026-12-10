@@ -4,3 +4,6 @@
     pkg:
       - radosgw
       - ceph-mgr-dashboard
+
+- name: Enable the Ceph dashboard
+  ansible.builtin.import_tasks: dashboard.yml
