@@ -1,5 +1,8 @@
 # Directory Update Log
 
+## 2026-12-10
+* **Decision**: komodo and nextcloud-aio move to Ubuntu 26.04 with the existing Ansible roles, reversing the Fedora CoreOS choice of 2026-12-09: CoreOS applies its config only on first boot, so changing these stateful hosts would mean rebuilding them. `coreos.tf` is switched off and kept for a possible k3s move; `butane/README.md` records what the test VM taught (`hardware/proxmox`).
+
 ## 2026-12-09
 * **Decision**: Every Docker host keeps Docker's data directory on its own RBD disk (a second disk of the VM, runbook in `NOTES.md`), moved to a rebuilt VM with `qm disk move`. Terraform adds the disk to komodo and docker; the `docker_data_disk` role only keeps it mounted, and moving the data is manual. nextcloud-aio is first (`apps/compose-stacks`).
 * **Decision**: komodo and nextcloud-aio will be rebuilt on Fedora CoreOS (Ubuntu, MicroOS and Flatcar were compared). Added the CoreOS image and a throwaway `fcos-test` VM (`coreos.tf`, `butane/`) to check that CephFS mounts with an aes256k key without `mount.ceph` (`hardware/proxmox`).

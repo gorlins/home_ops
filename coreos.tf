@@ -1,7 +1,12 @@
-# Fedora CoreOS: the immutable OS chosen for the Docker hosts (komodo, nextcloud-aio). See
-# knowledge/hardware/proxmox.md and butane/README.md.
+# Fedora CoreOS on Proxmox: the image, Butane rendered to Ignition, and a test VM. Turned off: the Docker hosts went
+# to Ubuntu instead (knowledge/hardware/proxmox.md), and this is kept as working groundwork in case the k3s nodes move
+# to CoreOS. What the test VM taught us is in butane/README.md. Set fcos_enabled = true to build the image and VM.
+#
+# Turning it off destroys fcos-test and deletes the image file; the VM has no data disk.
 
 locals {
+  fcos_enabled = false
+
   # Stable stream, proxmoxve platform: https://builds.coreos.fedoraproject.org/streams/stable.json
   # (architectures.x86_64.artifacts.proxmoxve). The checksum is the *uncompressed* image's.
   fcos = {
@@ -16,6 +21,8 @@ locals {
 # (gz, lzo, zst and bz2 only), so the template node downloads and unpacks it over SSH instead.
 # TODO: replace with proxmox_download_file (decompression_algorithm = "xz") once bpg/proxmox supports xz.
 resource "terraform_data" "fcos_image" {
+  count = local.fcos_enabled ? 1 : 0
+
   input = {
     node = local.template_node
     path = "${local.fcos.proxmox_fs_import}/${local.fcos.file_name}"
@@ -48,8 +55,9 @@ locals {
 }
 
 # Throwaway VM that tests a CephFS mount with an aes256k key and no mount.ceph (butane/README.md).
-# TODO: delete this VM, its snippet and butane/fcos-test.bu.tftpl once the test is done.
 data "ct_config" "fcos_test" {
+  count = local.fcos_enabled ? 1 : 0
+
   content = templatefile("${path.module}/butane/fcos-test.bu.tftpl", {
     hostname = "fcos-test"
     ssh_keys = local.user_account.keys
@@ -58,18 +66,21 @@ data "ct_config" "fcos_test" {
 }
 
 resource "proxmox_virtual_environment_file" "fcos_test_ignition" {
+  count = local.fcos_enabled ? 1 : 0
+
   node_name    = local.template_node
   datastore_id = local.shared_fs
   content_type = "snippets"
 
   source_raw {
     file_name = "fcos-test.ign"
-    data      = data.ct_config.fcos_test.rendered
+    data      = data.ct_config.fcos_test[0].rendered
   }
 }
 
 module "fcos_test" {
   source     = "./modules/proxmox/vm_from_image"
+  count      = local.fcos_enabled ? 1 : 0
   depends_on = [terraform_data.fcos_image]
 
   node_name   = local.template_node
@@ -88,7 +99,7 @@ module "fcos_test" {
   memory_floating = null
 
   # Ignition goes in as cloud-init vendor data. The cloud-init user isn't used: Butane adds the SSH keys to `core`.
-  vendor_data_file_id = proxmox_virtual_environment_file.fcos_test_ignition.id
+  vendor_data_file_id = proxmox_virtual_environment_file.fcos_test_ignition[0].id
   user_account        = { keys = local.user_account.keys }
 
   network_devices = [{ bridge = local.cluster_bridge }]
