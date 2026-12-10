@@ -29,8 +29,9 @@ sources:
   It is served at `https://ceph.<domain>` by nginx on each node, beside the Proxmox UI, with the node's Proxmox
   (ACME) certificate. nginx tries every mgr and skips the standbys, which answer 503
   ([`ceph-dashboard.conf`](../../ansible/roles/pve_ceph/templates/ceph-dashboard.conf)).
-- `pve.<domain>` and `ceph.<domain>` point at a virtual IP that keepalived floats across the nodes
-  ([`vip.yml`](../../ansible/roles/pve/tasks/vip.yml), `pve_vip_*` in the `pve` role's defaults). Every node's ACME
+- `pve.<domain>` (A record) and `ceph.<domain>` (CNAME to it) point at a virtual IP on the LAN bridge `vmbr0` that
+  keepalived floats across the nodes ([`vip.yml`](../../ansible/roles/pve/tasks/vip.yml), address in
+  [`group_vars/proxmox.yml`](../../ansible/inventory/group_vars/proxmox.yml)). Every node's ACME
   certificate carries both shared names besides its own `pve-N`/`ceph-N`, ordered through the Cloudflare DNS plugin
   ([`acme.yml`](../../ansible/roles/pve/tasks/acme.yml)), so whichever node holds the VIP presents a valid certificate.
 - The cluster VMs use the `cluster` bridge.
@@ -45,7 +46,7 @@ sources:
 
 ## Float a keepalived VIP across the Proxmox nodes for the web UIs
 
-- **Decided:** 2026-12-10 · **Confidence:** proposed
+- **Decided:** 2026-12-10 · **Confidence:** confirmed
 
 **Why:** Every node already runs nginx in front of the Proxmox UI, the Ceph dashboard and S3, so any node can answer
 `pve.<domain>` and `ceph.<domain>`. keepalived (VRRP) puts one address on a node whose nginx answers and moves it when
@@ -54,7 +55,8 @@ Proxmox UI is most needed when the clusters on top of it are broken.
 
 **Alternatives:** A pair of HAProxy + keepalived load-balancer VMs (the unfinished `haproxy` role in the old private
 Ansible repo): more machines to run, and they live on the cluster they front. A Kubernetes ingress: circular, since
-the cluster runs on Proxmox. DNS pointing at one node (what it did before): no failover.
+the cluster runs on Proxmox. DNS pointing at one node (what it did before): no failover. A second VIP on the `cluster` network for
+`ceph.<domain>`: the dashboard is a browser UI used from the LAN, so one address is simpler.
 
 **Trade-offs:** nginx on the VIP holder proxies the Ceph dashboard to the active mgr on another node in plain HTTP
 over the Ceph network. Each node orders a certificate with the shared names, so the DNS plugin must keep working.
