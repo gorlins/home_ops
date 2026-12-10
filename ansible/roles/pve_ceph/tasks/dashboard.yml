@@ -40,19 +40,19 @@
   run_once: true
 
 # A standby mgr would otherwise redirect to the active mgr's IP, or answer 500. 503 is what nginx retries on.
-- name: Read the dashboard's standby settings
+- name: Read the dashboard settings
   ansible.builtin.command: ceph config get mgr mgr/dashboard/{{ item }}
-  loop: "{{ pve_ceph_dashboard_standby_settings.keys() }}"
-  register: pve_ceph_dashboard_standby_current
+  loop: "{{ pve_ceph_dashboard_settings.keys() }}"
+  register: pve_ceph_dashboard_current
   changed_when: false
   run_once: true
 
-- name: Make standby mgrs answer 503 to dashboard requests
-  ansible.builtin.command: ceph config set mgr mgr/dashboard/{{ item.item }} {{ pve_ceph_dashboard_standby_settings[item.item] }}
-  loop: "{{ pve_ceph_dashboard_standby_current.results }}"
+- name: Set the dashboard settings (plain HTTP on the mgrs, standbys answer 503)
+  ansible.builtin.command: ceph config set mgr mgr/dashboard/{{ item.item }} {{ pve_ceph_dashboard_settings[item.item] | quote }}
+  loop: "{{ pve_ceph_dashboard_current.results }}"
   loop_control:
     label: "{{ item.item }}"
-  when: item.stdout | trim != pve_ceph_dashboard_standby_settings[item.item] | string
+  when: item.stdout | trim != pve_ceph_dashboard_settings[item.item] | string
   changed_when: true
   run_once: true
 

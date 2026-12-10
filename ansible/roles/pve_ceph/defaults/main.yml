@@ -5,11 +5,14 @@ pve_ceph_dashboard_server_names:
   - "ceph.{{ home_domain }}"
   - "~^ceph-\\d+\\.{{ home_domain | regex_escape }}$"
 
-# The dashboard's plain-HTTP port on every mgr (mgr/dashboard/server_port). TLS ends at nginx.
+# The dashboard's plain-HTTP port on every mgr. TLS ends at nginx.
 pve_ceph_dashboard_port: 8080
 
-# Standby mgrs answer dashboard requests with this error instead of redirecting to the active mgr's IP;
-# nginx skips a backend that answers 503.
-pve_ceph_dashboard_standby_settings:
+# Dashboard options in the monitors' config database (ceph config set mgr mgr/dashboard/<key>), set when they differ.
+# Values are strings, compared with what `ceph config get` prints.
+pve_ceph_dashboard_settings:
+  ssl: "false"                                       # plain HTTP to nginx, which holds the certificate
+  server_port: "{{ pve_ceph_dashboard_port }}"
+  # Standby mgrs answer with this error instead of redirecting to the active mgr's IP; nginx skips a 503.
   standby_behaviour: error
-  standby_error_status_code: 503
+  standby_error_status_code: "503"
