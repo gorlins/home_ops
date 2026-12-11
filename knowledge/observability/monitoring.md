@@ -3,7 +3,7 @@ type: Platform Component
 title: Monitoring
 description: Metrics, dashboards, logs and uptime checks, plus the tools that were tried and archived.
 tags: [observability, monitoring, prometheus, grafana]
-generated: { by: "process:claude-code", at: "2026-11-30T03:30:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-11T02:10:00Z" }
 verified: { by: "human:gorlins", at: "2026-11-30T03:32:45Z" }
 sources:
   - id: observability-apps
@@ -19,7 +19,7 @@ sources:
 | Need | Tool |
 |------|------|
 | Metrics | kube-prometheus-stack. etcd, the scheduler and the controller-manager bind metrics on `0.0.0.0` (controller patch) so they can be scraped. The external Ceph manager metrics are scraped too |
-| Dashboards | Grafana (`envoy-internal`) |
+| Dashboards | Grafana (`envoy-internal`). The Proxmox Ceph dashboard (`ceph.<domain>`) uses this Prometheus and Alertmanager and embeds Grafana's Ceph dashboards (settings in the `pve_ceph` Ansible role) |
 | Logs | Loki |
 | Uptime / synthetic checks | Gatus, with a Kustomize component per app (`kubernetes/components/gatus/{external,guarded}`) |
 

@@ -47,7 +47,7 @@
   changed_when: false
   run_once: true
 
-- name: Set the dashboard settings (plain HTTP on the mgrs, standbys answer 503)
+- name: Set the dashboard settings (ports, standby behaviour, Prometheus, Alertmanager, Grafana)
   ansible.builtin.command: ceph config set mgr mgr/dashboard/{{ item.item }} {{ pve_ceph_dashboard_settings[item.item] | quote }}
   loop: "{{ pve_ceph_dashboard_current.results }}"
   loop_control:
