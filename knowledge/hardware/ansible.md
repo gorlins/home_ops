@@ -3,7 +3,7 @@ type: Platform Component
 title: Ansible
 description: How non-Talos hosts are configured with Ansible, and how the inventory combines static bare metal with Proxmox VMs discovered by tag.
 tags: [ansible, inventory, proxmox, iac]
-generated: { by: "process:claude-code", at: "2026-12-08T22:00:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-11T04:30:00Z" }
 sources:
   - id: ansible-dir
     resource: ../../ansible
@@ -26,9 +26,10 @@ covers day-to-day use.
 
 | Playbook | Hosts | Roles |
 |----------|-------|-------|
-| [`bare_metal.yml`](../../ansible/playbooks/bare_metal.yml) | Proxmox nodes, the backup server | `pve`, `pve_ceph`, `pbs` |
+| [`proxmox.yml`](../../ansible/playbooks/proxmox.yml) | Proxmox nodes, the backup server | `pve`, `pbs` |
+| [`ceph.yml`](../../ansible/playbooks/ceph.yml) | Proxmox nodes (run after `proxmox.yml`, which sets up nginx) | `pve_ceph` (dashboard, Ceph RGW) |
 | [`update_all.yml`](../../ansible/playbooks/update_all.yml) | Proxmox nodes, then other bare metal, then `tag_debian`/`tag_ubuntu` VMs | `pve_upgrade`, `rolling_upgrade` |
-| [`vms.yml`](../../ansible/playbooks/vms.yml) | `tag_debian`/`tag_ubuntu` VMs, `nextcloud-aio` | `qemu_vm`, `common`, `nextcloud_aio` |
+| [`vms.yml`](../../ansible/playbooks/vms.yml) | `tag_debian`/`tag_ubuntu` VMs, `nextcloud-aio`, `tag_docker_data` | `qemu_vm`, `common`, `nextcloud_aio`, `docker_data_disk` |
 | [`komodo.yml`](../../ansible/playbooks/komodo.yml) | `komodo`, `tag_komodo_agent` VMs | `komodo`, `komodo_periphery`, `docker` |
 | [`k3s/`](../../ansible/playbooks/k3s) | The k3s cluster | see [k3s cluster](../clusters/k3s-cluster.md) |
 
@@ -46,8 +47,12 @@ Terraform-built VMs log in with the cloud-init user from Terraform's SOPS file, 
 from the Proxmox API means a new VM needs no inventory edit, and its tags decide which playbooks apply to it.
 Bare metal doesn't change often and Proxmox doesn't know about it, so it stays in a static file.
 
-**How:** Tags are the contract between Terraform and Ansible. Each becomes a group `tag_<tag>`. The inventory token is
-read-only and separate from Terraform's. If Proxmox or the token is unavailable, Ansible still runs against the static hosts.
+**How:** Tags are the contract between Terraform and Ansible. Each becomes a group `tag_<tag>`. Ansible has one Proxmox API token,
+separate from Terraform's, with the `Administrator` role: Ansible is trusted like root on the Proxmox hosts, which it
+already reaches as root over SSH (what each use needs is listed in `ansible/README.md`). If Proxmox or the token is unavailable, Ansible still runs against the static hosts.
+
+**Previously:** the token was read-only and used by the inventory alone, until the `pve` role needed `Sys.Modify` to manage
+ACME certificates (2026-12-10). The owner chose one token for all of Ansible over one per use, and broad rights over minimal ones.
 
 **Trade-offs:** Playbooks for VMs need the Proxmox API to be up. VMs not built by Terraform need their tags set by hand.
 
@@ -93,10 +98,30 @@ an API token that can write.
 every OSD to be up and every placement group to be active+clean before the next. Otherwise a second node could reboot while the first
 is still recovering, and I/O on the VMs would stall. Proxmox kernels don't create `/var/run/reboot-required`, so the nodes
 reboot when the running kernel isn't the newest installed one. Other hosts use the generic `rolling_upgrade`.
+The play runs with `serial: 1`, not `throttle: 1`: `throttle` limits each task, so all nodes rebooted back to back before any
+waited for Ceph, and a run left `noout` set. `noout` is now unset right after recovery, and also from another node if
+the upgrade fails.
 
 **Trade-offs:** VMs on a node are shut down while it reboots; nothing migrates them first.
 
 **Previously:** The private repo rebooted nodes one at a time without waiting for Ceph, and only when `/var/run/reboot-required` existed.
+
+## CephFS clients read their key from the cluster, and never use `client.admin`
+
+- **Decided:** 2026-12-08 (owner) · **Confidence:** proposed
+
+**Why:** A cephx key works from anywhere that can reach the Ceph monitors, and the admin key controls the whole cluster, so it
+must not be committed in any form. A Ceph user per host, limited to CephFS (`ceph fs authorize`), means one host's key can't
+touch RBD images or other users. The [`cephfs_client`](../../ansible/roles/cephfs_client) role reads that user's key and a
+minimal `ceph.conf` from a Proxmox node on each run, so the repo holds no keys or monitor addresses, and a rotated key reaches
+the host on the next run.
+New users get `aes256k` keys, created explicitly because the cluster's preferred cipher is still `aes`; that needs Linux 7.0+
+on the client, and `ceph-common` 19.2.6+/20.2.4+, which on Debian trixie comes from Proxmox's Ceph repository
+(see [`ansible/README.md`](../../ansible/README.md)).
+
+**Trade-offs:** The role needs a Proxmox node up and reachable from the controller. Users are created by hand, once.
+
+**Previously:** The private repo kept each user's key in Ansible Vault, and `omv` mounted as `client.admin`.
 
 ## SSH keys come from cloud-init, not Ansible
 
@@ -116,8 +141,9 @@ same `ci.keys` list, rather than `.pub` files in the repo.
 whether Komodo is reachable from the internet. Generating them on the host keeps them out of git whatever the answer. The role
 writes `/etc/komodo/secrets.env` once and never touches it again, because Mongo keeps the password it was created with.
 
-**Trade-offs:** Rebuilding the Komodo VM loses those secrets, so sessions and webhooks need setting up again; the database
-itself is backed up separately.
+**Trade-offs:** The secrets are on the VM's root disk, while Mongo is on Docker's data disk, which moves to a rebuilt VM
+(see [Compose stacks](../apps/compose-stacks.md)). So `secrets.env` has to be copied across by hand (`NOTES.md`); the role
+stops rather than generate new secrets next to an existing database.
 
 **Previously:** All of Komodo's secrets were in plaintext in the private repo's `compose.env`.
 

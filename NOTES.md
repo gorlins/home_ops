@@ -116,3 +116,34 @@ kubectl patch cluster $N-postgres -n $N --type merge -p '{"spec":{"instances": 3
 # which must never go into a cluster (see knowledge/gitops/secrets.md).
 cat age.flux.key | kubectl create secret generic sops-age --namespace=flux-system --from-file=age.agekey=/dev/stdin
 ```
+
+## Move Docker's data directory to its own disk
+
+Every Docker host keeps Docker's data directory on its own disk (serial and label `docker-data`), so it can be handed to
+a rebuilt VM. The AIO readme recommends this for keeping the installation on a separate drive. The `docker_data_disk`
+role (`vms.yml`, VMs tagged `docker-data`) formats a blank disk and mounts it at `/var/lib/docker`.
+
+First give the VM the disk and the `docker-data` tag. A Terraform VM has both in `proxmox.tf`: `terraform plan` must show
+it updated in place, never replaced. For a hand-built VM, tag it in the Proxmox UI and add the disk on a Proxmox node:
+`pvesh set /nodes/$NODE/qemu/$VMID/config --scsi1 cephy:64,discard=on,ssd=1,serial=docker-data`.
+
+Then, one host at a time (for Nextcloud AIO, stop its containers in the AIO interface first):
+
+```sh
+sudo systemctl stop docker.socket docker.service                 # 1. stop Docker
+sudo mv /var/lib/docker /var/lib/docker.pre-disk                   # 2. set the old data aside
+ansible-playbook ansible/playbooks/vms.yml --limit <vm> --tags docker_data_disk --skip-tags docker_start  # 3. mount
+sudo rsync -aHAXS --numeric-ids /var/lib/docker.pre-disk/ /var/lib/docker/   # 4. copy the data onto it
+ansible-playbook ansible/playbooks/vms.yml --limit <vm>            # 5. (from the repo) starts Docker; then the containers
+```
+
+Step 3 runs only the `docker_data_disk` role, without its last task, which keeps Docker running; no other role in
+`vms.yml` touches Docker. Step 5 is the normal run, which starts Docker again. Check the apps; after a day of normal
+running, delete `/var/lib/docker.pre-disk`. The role refuses to mount over a
+`/var/lib/docker` that still holds data, so skipping step 2 fails safely.
+
+To hand the disk to a replacement VM, shut both down and reassign it: in the Proxmox UI, select the disk under the old
+VM's Hardware, then Disk Action > Reassign Owner; or `qm disk move $OLD scsi1 --target-vmid $NEW --target-disk scsi1`.
+Never attach it to two running VMs. Deleting or replacing a VM deletes the disks it owns, including a Terraform-driven
+replacement: move the disk off first.
+

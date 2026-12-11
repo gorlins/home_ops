@@ -1,0 +1,93 @@
+# Ceph mgr dashboard, served by the active mgr over plain HTTP on its Ceph address (`ceph mgr services` shows it).
+# nginx on each node serves it over HTTPS as ceph.<domain> (templates/ceph-dashboard.conf).
+#
+# History: Proxmox's Ceph 20.2.0/20.2.1 packages left the `smb` mgr module out of ceph-mgr-modules-core, but the
+# dashboard's controllers/smb.py imports it unconditionally, so the mgr crashed loading the dashboard
+# ("ModuleNotFoundError: No module named 'smb'"; Proxmox forum thread "Ceph 20.2 Tentacle Release Available as test
+# preview"). The dashboard was then turned off. 20.2.5-pve1 ships /usr/share/ceph/mgr/smb again and loads cleanly,
+# so no workaround is needed here; if the crash comes back, check `dpkg -L ceph-mgr-modules-core | grep smb`.
+
+# Optional imports of the dashboard that Proxmox's ceph-mgr-dashboard doesn't depend on. Without them the mgr logs
+# "Module 'jmespath' is not installed" (SSO role mapping) and "Module 'xmltodict' is not installed" (RGW bucket
+# lifecycle and notifications pages fail).
+#
+# ceph-mgr-cephadm is installed but never enabled: Proxmox manages Ceph with pveceph, not cephadm. The 20.2 dashboard's
+# home page reads the cephadm module's config (hw_monitoring) for any user who can read config options, without
+# checking that the module exists, and the backend answers 500 when it doesn't ("Http failure response for
+# .../api/mgr/module/cephadm"), which shows a red toast on every refresh. With the package installed, the module is
+# merely available and the call returns its defaults.
+# TODO: drop ceph-mgr-cephadm once the dashboard checks for the module first (dashboard-v3.component.ts
+# getHardwareConfig, overview-health-card.component.ts enabled$).
+- name: Install the dashboard's optional dependencies
+  ansible.builtin.apt:
+    pkg:
+      - python3-jmespath
+      - python3-xmltodict
+      - ceph-mgr-cephadm
+  register: pve_ceph_dashboard_deps
+
+# The mgr loads every module's code at startup, enabled or not, so it only sees new packages after a restart.
+# One node at a time, so a standby mgr takes over while each restarts.
+- name: Restart the Ceph mgr to pick up the new packages
+  ansible.builtin.systemd_service:
+    name: ceph-mgr@{{ inventory_hostname }}
+    state: restarted
+  when: pve_ceph_dashboard_deps is changed
+  throttle: 1
+
+- name: Read the enabled mgr modules
+  ansible.builtin.command: ceph mgr module ls --format json
+  register: pve_ceph_mgr_modules
+  changed_when: false
+  check_mode: false  # read-only; later tasks need its output under --check
+  run_once: true
+
+- name: Check that cephadm stays off (Proxmox, not cephadm, manages this cluster)
+  ansible.builtin.assert:
+    that: "'cephadm' not in (pve_ceph_mgr_modules.stdout | from_json).enabled_modules"
+    fail_msg: The cephadm mgr module is enabled; turn it off with `ceph mgr module disable cephadm`.
+  run_once: true
+
+# Its settings (admin user, ssl, Grafana URL) live in the monitors' config database and survive being turned off.
+- name: Enable the dashboard mgr module
+  ansible.builtin.command: ceph mgr module enable dashboard
+  when: "'dashboard' not in (pve_ceph_mgr_modules.stdout | from_json).enabled_modules"
+  changed_when: true
+  run_once: true
+
+# A standby mgr would otherwise redirect to the active mgr's IP, or answer 500. 503 is what nginx retries on.
+- name: Set the dashboard settings (ports, standby behaviour, Prometheus, Alertmanager, Grafana)
+  vars:
+    pve_ceph_dashboard_current: >-
+      {{ pve_ceph_config_dump.stdout | from_json | selectattr('section', 'equalto', 'mgr')
+         | items2dict(key_name='name', value_name='value') }}
+  ansible.builtin.command: ceph config set mgr mgr/dashboard/{{ item.key }} {{ item.value | quote }}
+  loop: "{{ pve_ceph_dashboard_settings | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+  when: pve_ceph_dashboard_current['mgr/dashboard/' ~ item.key] | default('') != item.value | string
+  changed_when: true
+  run_once: true
+
+- name: Read the mgr addresses
+  ansible.builtin.command: ceph mgr metadata --format json
+  register: pve_ceph_mgr_metadata
+  changed_when: false
+  check_mode: false  # read-only; later tasks need its output under --check
+  run_once: true
+
+- name: Serve the dashboard over HTTPS through nginx
+  ansible.builtin.template:
+    src: ceph-dashboard.conf
+    dest: /etc/nginx/conf.d/ceph-dashboard.conf
+    mode: "0644"
+  vars:
+    pve_ceph_mgr_addrs: "{{ pve_ceph_mgr_metadata.stdout | from_json | map(attribute='addr') | sort }}"
+  register: pve_ceph_dashboard_nginx
+  notify: Reload nginx
+
+# A conf.d file can't be checked on its own, so check the whole config before the handler reloads nginx.
+- name: Check the nginx configuration
+  ansible.builtin.command: nginx -t
+  when: pve_ceph_dashboard_nginx is changed
+  changed_when: false

@@ -40,6 +40,8 @@ This bundle doesn't try to document everything: only what is worth knowing later
 - [ ] **Storage network** (10.10.11.0/24, MTU 9000, the Ceph network): commented out on every Talos worker. It's only useful if
       Rook or Longhorn get a dedicated storage NIC, which needs Multus working with Cilium. ([Cilium](networking/cilium.md))
 - [ ] **What the k3s cluster is for.** ([k3s cluster](clusters/k3s-cluster.md))
+- [ ] **k3s nodes on Fedora CoreOS?** Interchangeable nodes suit CoreOS's rebuild-to-change model; `coreos.tf` is kept
+      switched off for this. ([Proxmox](hardware/proxmox.md))
 - [ ] **Gitea vs. self-hosted GitLab** for sensitive repos, given GitLab's better MCP/Claude support. Probably overkill. ([Gitea](apps/gitea.md))
 - [ ] **Paperless and Nextcloud AIO in Kubernetes?** Paperless has no official chart. Nextcloud's Helm release lacks AIO features
       such as backup. ([Compose stacks](apps/compose-stacks.md))

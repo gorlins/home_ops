@@ -1,0 +1,58 @@
+# Names nginx answers with the Ceph dashboard (templates/ceph-dashboard.conf). Each must be in the node's Proxmox
+# certificate (pveproxy-ssl.pem, ordered by the pve role's tasks/acme.yml); a name missing from it gets a certificate warning.
+# ceph.<domain> points at the Proxmox VIP (pve role, keepalived), like pve.<domain>; ceph-N.<domain> name each node.
+pve_ceph_dashboard_server_names:
+  - "ceph.{{ home_domain }}"
+  - "~^ceph-\\d+\\.{{ home_domain | regex_escape }}$"
+
+# The dashboard's plain-HTTP port on every mgr. TLS ends at nginx.
+pve_ceph_dashboard_port: 8080
+
+# Dashboard options in the monitors' config database (ceph config set mgr mgr/dashboard/<key>), set when they differ.
+# Values are strings, compared with what `ceph config get` prints.
+pve_ceph_dashboard_settings:
+  ssl: "false"                                       # plain HTTP to nginx, which holds the certificate
+  server_port: "{{ pve_ceph_dashboard_port }}"
+  # Standby mgrs answer with this error instead of redirecting to the active mgr's IP; nginx skips a 503.
+  standby_behaviour: error
+  standby_error_status_code: "503"
+  # The Talos cluster's observability stack (kubernetes/apps/observability), behind envoy-internal with valid
+  # certificates. The mgr queries Prometheus and Alertmanager server-side for its charts and alerts page; the browser
+  # loads Grafana's Ceph dashboards in iframes (Grafana allows embedding and anonymous viewers, and provisions the
+  # ceph-mixin dashboards with the Dashboard1 datasource they expect). Ceph alert rules come from Rook
+  # (rook-ceph-pve, createPrometheusRules).
+  PROMETHEUS_API_HOST: "https://prometheus.{{ home_domain }}"
+  PROMETHEUS_API_SSL_VERIFY: "true"
+  ALERTMANAGER_API_HOST: "https://alertmanager.{{ home_domain }}"
+  ALERTMANAGER_API_SSL_VERIFY: "true"
+  GRAFANA_API_URL: "https://grafana.{{ home_domain }}"
+  GRAFANA_FRONTEND_API_URL: "https://grafana.{{ home_domain }}"
+  GRAFANA_API_SSL_VERIFY: "true"
+
+# Ceph RGW (S3) on the Proxmox nodes. See README.md in this role for what it does and how to use it.
+
+# Run an RGW daemon on these Proxmox nodes. Proxmox nodes not listed have the daemon stopped and disabled.
+# One per node, so S3 survives a node going down. Clients use ceph.<domain>, which follows the Proxmox VIP
+# (pve role, keepalived), or a node's own ceph-N.<domain>.
+pve_ceph_rgw_hosts: "{{ groups['proxmox'] }}"
+
+# The RGW daemon listens in plain HTTP on localhost, where nginx serves it over TLS on the port below, and on the
+# node's Ceph public address, where the dashboard on the active mgr reaches it (see tasks/rgw.yml).
+pve_ceph_rgw_port: 7480
+# HTTPS port for S3 on each node, terminated by nginx with the node's Proxmox certificate (the one the
+# web UI on 443 uses), so clients connect to https://ceph.<domain>:<port>.
+pve_ceph_rgw_https_port: 7443
+
+# Cipher of new RGW cephx keys. radosgw is userspace and on the Proxmox Ceph release, which reads aes256k.
+pve_ceph_rgw_key_type: aes256k
+
+# Ceph options for every RGW daemon, stored in the monitors' config database (ceph config set client.rgw.<node>),
+# not in ceph.conf. rgw_frontends is added by the role (tasks/rgw.yml).
+pve_ceph_rgw_config: {}
+
+# Connect the Ceph dashboard's Object Gateway pages to RGW (when the dashboard module is on). They also need
+# python3-xmltodict on the mgr nodes (dashboard.yml installs it).
+pve_ceph_rgw_dashboard: true
+
+# Internal: every option the role sets in the config database.
+pve_ceph_rgw_settings: "{{ {'rgw_frontends': pve_ceph_rgw_frontends} | combine(pve_ceph_rgw_config) }}"

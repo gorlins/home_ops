@@ -1,0 +1,159 @@
+# Mounts CephFS from the Proxmox Ceph cluster with the kernel client.
+# The cephx key is read from the cluster on each run and written only to the host's keyring, so no key
+# is ever committed. Create the user once on a Proxmox node first, e.g. for omv:
+#   ceph auth get-or-create client.omv mon 'allow r fsname=cephfs' mds 'allow rw fsname=cephfs' \
+#     osd 'allow rw tag cephfs data=cephfs' --key-type=aes256k
+# These are the caps `ceph fs authorize cephfs client.omv / rw` grants, but that command would make a key
+# with the cluster's preferred cipher, which is still the old aes. aes256k needs Linux 7.0+ on the client
+# for the kernel mount; an older kernel needs an aes key until it is upgraded.
+- name: Refuse to mount as client.admin
+  ansible.builtin.assert:
+    that:
+      - cephfs_client_user | length > 0
+      - cephfs_client_user != 'admin'
+    fail_msg: >-
+      cephfs_client_user must name a CephFS-only cephx user (ceph fs authorize), not client.admin,
+      whose key controls the whole Ceph cluster.
+
+# ceph-common must be new enough to read aes256k keys: mount.ceph parses the keyring in userspace before handing
+# the key to the kernel, and Reef (Debian trixie's own 18.2.x) fails with "Malformed input". download.ceph.com
+# has no trixie builds, so trixie uses the same Ceph release from Proxmox's repository, as the Proxmox nodes do.
+- name: Add the Ceph apt repository (download.ceph.com)
+  when: ansible_facts['distribution_release'] not in ['trixie', 'resolute']
+  block:
+    - name: Download the Ceph release key
+      become: true
+      ansible.builtin.get_url:
+        url: https://download.ceph.com/keys/release.asc
+        dest: /etc/apt/keyrings/ceph.asc
+        mode: "0644"
+
+    - name: Add the Ceph apt source
+      become: true
+      ansible.builtin.template:
+        src: ceph.sources
+        dest: /etc/apt/sources.list.d/ceph.sources
+        mode: "0644"
+
+    - name: Remove the old Ceph apt source
+      become: true
+      ansible.builtin.file:
+        path: /etc/apt/sources.list.d/download_ceph_com_debian_squid.list
+        state: absent
+
+- name: Add the Ceph apt repository (Proxmox, trixie)
+  when: ansible_facts['distribution_release'] == 'trixie'
+  block:
+    # The repository itself is no-subscription (templates/ceph-proxmox.sources). Proxmox publishes this public
+    # signing key, used by every repo of theirs, only under enterprise.proxmox.com; no subscription is needed to fetch it.
+    # The proxmox-archive-keyring package takes this file over if it is ever installed, so the checksum is
+    # only checked when the file is first downloaded (get_url doesn't replace an existing file).
+    - name: Download the Proxmox archive key
+      become: true
+      ansible.builtin.get_url:
+        url: https://enterprise.proxmox.com/debian/proxmox-archive-keyring-trixie.gpg
+        dest: /usr/share/keyrings/proxmox-archive-keyring.gpg
+        checksum: sha256:136673be77aba35dcce385b28737689ad64fd785a797e57897589aed08db6e45
+        mode: "0644"
+
+    - name: Add the Proxmox Ceph apt source
+      become: true
+      ansible.builtin.template:
+        src: ceph-proxmox.sources
+        dest: /etc/apt/sources.list.d/ceph.sources
+        mode: "0644"
+
+# latest, not present: a host that already has the distribution's older ceph-common must be upgraded.
+- name: Install ceph-common
+  become: true
+  ansible.builtin.apt:
+    pkg: ceph-common
+    state: latest  # noqa package-latest
+    update_cache: true
+
+- name: Read the installed ceph-common version
+  ansible.builtin.command: dpkg-query -W -f=${Version} ceph-common
+  changed_when: false
+  register: cephfs_client_ceph_version
+
+# Squid 19.2.6+ or Tentacle 20.2.4+ read aes256k keys.
+- name: Check that ceph-common can read aes256k keys
+  vars:
+    cephfs_client_ceph_upstream: "{{ cephfs_client_ceph_version.stdout | regex_replace('^(?:[0-9]+:)?([0-9.]+).*$', '\\1') }}"
+  ansible.builtin.assert:
+    that: >-
+      (cephfs_client_ceph_upstream is version('19.2.6', '>=') and cephfs_client_ceph_upstream is version('20', '<'))
+      or cephfs_client_ceph_upstream is version('20.2.4', '>=')
+    fail_msg: >-
+      ceph-common {{ cephfs_client_ceph_version.stdout }} on {{ inventory_hostname }} can't read aes256k keys
+      (needs 19.2.6+ or 20.2.4+). Add a newer Ceph repository for {{ ansible_facts['distribution_release'] }},
+      or set cephfs_client_require_aes256k to false for a user with an aes key.
+  when: cephfs_client_require_aes256k | bool
+
+- name: Read a minimal ceph.conf from the cluster
+  ansible.builtin.command: ceph config generate-minimal-conf
+  delegate_to: "{{ cephfs_client_ceph_host }}"
+  run_once: true
+  changed_when: false
+  register: cephfs_client_conf
+
+- name: Read the client key from the cluster
+  ansible.builtin.command: ceph auth print-key client.{{ cephfs_client_user }}
+  delegate_to: "{{ cephfs_client_ceph_host }}"
+  when: cephfs_client_key is not defined
+  changed_when: false
+  failed_when: false
+  register: cephfs_client_key_read
+  no_log: true
+
+- name: Check that the cephx user exists
+  ansible.builtin.assert:
+    that: cephfs_client_key is defined or cephfs_client_key_read.rc == 0
+    fail_msg: >-
+      Couldn't read the key for client.{{ cephfs_client_user }} on {{ cephfs_client_ceph_host }}.
+      Create it there with:
+      ceph auth get-or-create client.{{ cephfs_client_user }} mon 'allow r fsname={{ cephfs_client_fs }}'
+      mds 'allow rw fsname={{ cephfs_client_fs }}{{ '' if cephfs_client_target == '/' else ' path=' ~ cephfs_client_target }}'
+      osd 'allow rw tag cephfs data={{ cephfs_client_fs }}' --key-type=aes256k
+      (aes256k needs Linux 7.0+ on this host; this host runs {{ ansible_facts['kernel'] | default('an unknown kernel') }}).
+
+- name: Create /etc/ceph
+  become: true
+  ansible.builtin.file:
+    path: /etc/ceph
+    state: directory
+    mode: "0755"
+
+- name: Write ceph.conf
+  become: true
+  ansible.builtin.copy:
+    content: "{{ cephfs_client_conf.stdout }}\n"
+    dest: /etc/ceph/ceph.conf
+    mode: "0644"
+
+- name: Write the client keyring
+  become: true
+  ansible.builtin.copy:
+    content: |
+      [client.{{ cephfs_client_user }}]
+              key = {{ cephfs_client_key | default(cephfs_client_key_read.stdout) }}
+    dest: /etc/ceph/ceph.client.{{ cephfs_client_user }}.keyring
+    mode: "0600"
+  no_log: true
+
+- name: Create the mount point
+  become: true
+  ansible.builtin.file:
+    path: "{{ cephfs_client_path }}"
+    state: directory
+    mode: "0755"
+
+# New-style device string (user@.fs=/path); mount.ceph finds the keyring and monitors in /etc/ceph.
+# A changed user or target remounts the path.
+- name: Mount CephFS
+  become: true
+  ansible.posix.mount:
+    src: "{{ cephfs_client_user }}@.{{ cephfs_client_fs }}={{ cephfs_client_target }}"
+    path: "{{ cephfs_client_path }}"
+    fstype: ceph
+    state: "{{ cephfs_client_mount_state }}"

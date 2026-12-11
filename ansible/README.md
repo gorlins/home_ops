@@ -16,16 +16,17 @@ ansible-playbook ansible/playbooks/k3s/site.yml
 | `inventory/00-static.yml` | Bare-metal hosts and groups that playbooks name directly |
 | `inventory/10-pve.proxmox.yml` | Every running Proxmox VM, from the Proxmox API (`community.proxmox`) |
 | `inventory/host_vars/`, `inventory/group_vars/` | Variables. `*.sops.yaml` files here are decrypted by the `community.sops` vars plugin |
-| `proxmox.sops.yaml` | Read-only API token for the dynamic inventory (not committed yet; see below) |
+| `proxmox.sops.yaml` | The Proxmox API token for the dynamic inventory and the `pve` role (not committed yet; see below) |
 | `playbooks/`, `roles/` | Playbooks and local roles |
 
 ## Playbooks
 
 | Playbook | What |
 |----------|------|
-| `playbooks/bare_metal.yml` | Proxmox nodes (`pve`, `pve_ceph`) and the backup server (`pbs`) |
+| `playbooks/proxmox.yml` | Proxmox nodes (`pve`) and the backup server (`pbs`) |
+| `playbooks/ceph.yml` | Ceph extras on the Proxmox nodes (`pve_ceph`): the dashboard and RGW. Run after `proxmox.yml`, which sets up nginx |
 | `playbooks/update_all.yml` | `apt full-upgrade` one host at a time, rebooting where needed. Proxmox nodes go first (`pve_upgrade`) and wait for Ceph |
-| `playbooks/vms.yml` | Debian/Ubuntu VMs (`qemu_vm`, `common`) and Nextcloud AIO's Caddy |
+| `playbooks/vms.yml` | Debian/Ubuntu VMs (`qemu_vm`, `common`), Nextcloud AIO's Caddy, CephFS mounts, and Docker data disks (`docker_data_disk`, hosts tagged `docker-data`) |
 | `playbooks/komodo.yml` | Komodo Core on `komodo`; Periphery as a systemd service on `tag_komodo_agent` VMs (both pull in `docker`) |
 | `playbooks/k3s/` | The k3s cluster |
 
@@ -50,17 +51,23 @@ carries on with the static hosts. Lookups use paths relative to the repo root, s
 
 ## Proxmox API token
 
-The dynamic inventory needs a read-only token, separate from the Terraform one. On a Proxmox host:
+Ansible uses one Proxmox API token for everything, separate from the Terraform one, in `ansible/proxmox.sops.yaml`.
+Ansible is trusted like root on the Proxmox hosts (it already logs in as root over SSH), so the token gets the
+built-in `Administrator` role on `/` rather than per-task privileges. What uses it:
+
+| Used by | Needs at least |
+|---------|----------------|
+| Dynamic inventory (`inventory/10-pve.proxmox.yml`) | `PVEAuditor`, including `VM.GuestAgent.Audit` for guest-agent IPs |
+| Node ACME domains and certificates (`roles/pve/tasks/acme.yml`) | `Sys.Modify` on `/` and `/nodes/<node>/certificates` |
+
+On a Proxmox host:
 
 ```bash
-pveum user add ansible-inventory@pve --comment "Ansible dynamic inventory (read-only)"
-pveum acl modify / --users ansible-inventory@pve --roles PVEAuditor
-pveum user token add ansible-inventory@pve inventory --privsep 1
-pveum acl modify / --tokens 'ansible-inventory@pve!inventory' --roles PVEAuditor
+pveum user add ansible@pve --comment "Ansible"
+pveum acl modify / --users ansible@pve --roles Administrator
+pveum user token add ansible@pve ansible --privsep 1
+pveum acl modify / --tokens 'ansible@pve!ansible' --roles Administrator
 ```
-
-Reading guest-agent IPs needs `VM.GuestAgent.Audit` on Proxmox VE 9 (`VM.Monitor` on 8). If `ansible-inventory --host <vm>`
-shows no `ansible_host`, check that `PVEAuditor` includes it with `pveum role list`.
 
 Then create the credentials file from the template. `.sops.yaml` encrypts it to the infra age key:
 
@@ -68,3 +75,26 @@ Then create the credentials file from the template. `.sops.yaml` encrypts it to 
 cp ansible/proxmox.sops.yaml.example /tmp/p.yaml   # fill in the values
 sops encrypt --filename-override ansible/proxmox.sops.yaml /tmp/p.yaml > ansible/proxmox.sops.yaml && rm /tmp/p.yaml
 ```
+
+## Ceph RGW (S3)
+
+`roles/pve_ceph` runs Ceph RGW on the Proxmox nodes (`ceph.yml`). S3 users and buckets aren't managed by it. See [`roles/pve_ceph/README.md`](roles/pve_ceph/README.md).
+
+## CephFS mounts
+
+`roles/cephfs_client` mounts CephFS from the Proxmox Ceph cluster on VMs tagged `cephfs-client` (`vms.yml`).
+Each host mounts as its own cephx user, `client.<hostname>`, unless its vars set `cephfs_client_user`; `client.admin` is refused.
+The key is read from the cluster on every run (`ceph auth print-key`, on the first Proxmox node), so it is never in git.
+Create the user once on a Proxmox node before the first run. These are the caps `ceph fs authorize cephfs client.omv / rw`
+would grant, but that command uses the cluster's preferred cipher, which is still the old `aes`:
+
+```bash
+ceph auth get-or-create client.omv mon 'allow r fsname=cephfs' mds 'allow rw fsname=cephfs' \
+  osd 'allow rw tag cephfs data=cephfs' --key-type=aes256k
+```
+
+The kernel mount needs Linux 7.0+ on the client for an `aes256k` key. A host on an older kernel keeps an `aes` key until it's upgraded.
+
+The keyring is read by `mount.ceph` in userspace too, so `ceph-common` must be 19.2.6+ or 20.2.4+. Debian trixie's own is Reef (18.2),
+so on trixie the role installs it from Proxmox's `ceph-tentacle` repository, and it fails early if the installed version is too old.
+

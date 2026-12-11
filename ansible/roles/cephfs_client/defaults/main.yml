@@ -1,0 +1,25 @@
+# The cephx user this host mounts as, without the "client." prefix. One user per host by default
+# (client.omv on omv). Hosts that share a user (e.g. a "docker" user for several Docker VMs) set it
+# in group_vars or host_vars. client.admin is refused: see the assert in tasks/main.yml.
+cephfs_client_user: "{{ inventory_hostname }}"
+
+# Normally unset: the key is read from the Ceph cluster at run time (see tasks/main.yml), so it is never
+# committed. Set it only for a host whose key can't be read that way, from an inventory *.sops.yaml file.
+# cephfs_client_key: ""
+
+# Proxmox node used to read the key and a minimal ceph.conf. It needs the admin keyring, which every
+# Proxmox Ceph node has.
+cephfs_client_ceph_host: "{{ groups['proxmox'] | first }}"
+
+cephfs_client_fs: cephfs
+# Directory in the file system to mount, and where to mount it on this host.
+cephfs_client_target: /
+cephfs_client_path: /mnt/cephfs
+# "mounted", "unmounted" or "absent" (ansible.posix.mount states).
+cephfs_client_mount_state: mounted
+
+# Proxmox's Ceph repository for trixie hosts; keep it on the release the Proxmox nodes run.
+cephfs_client_proxmox_ceph_release: ceph-tentacle
+# Fail unless ceph-common can read aes256k keys (see tasks/main.yml). Set false only for a host whose
+# cephx user still has an aes key.
+cephfs_client_require_aes256k: true

@@ -1,0 +1,53 @@
+# Butane config for fcos-test, a throwaway Fedora CoreOS VM (coreos.tf). Terraform renders it with
+# templatefile() and the poseidon/ct provider turns it into Ignition, which Proxmox hands to the VM as
+# cloud-init vendor data on first boot only.
+#
+# The VM exists to test one thing before komodo and nextcloud-aio move to Fedora CoreOS: that the kernel mounts
+# CephFS as a user with an aes256k key with no mount.ceph (CoreOS ships no ceph-common). The steps are in
+# butane/README.md. The Docker hosts went to Ubuntu instead; this stays as a working example (coreos.tf has it off).
+variant: fcos
+version: 1.5.0
+
+passwd:
+  users:
+    - name: core
+      ssh_authorized_keys:
+%{ for key in ssh_keys ~}
+        - ${key}
+%{ endfor ~}
+
+storage:
+  files:
+    # The image already has an /etc/hostname, and Ignition refuses to replace a file unless told to.
+    - path: /etc/hostname
+      mode: 0644
+      overwrite: true
+      contents:
+        inline: ${hostname}
+  directories:
+    - path: /var/mnt/test
+
+# CoreOS has no QEMU guest agent, which Proxmox uses for clean shutdowns and the Ansible inventory for IPs. Layer it on
+# first boot, the way Fedora's docs layer packages from Butane: --apply-live starts it without a reboot, and the stamp
+# file keeps it to one run. rpm-ostree keeps the package across updates.
+systemd:
+  units:
+    - name: layer-qemu-guest-agent.service
+      enabled: true
+      contents: |
+        [Unit]
+        Description=Layer qemu-guest-agent with rpm-ostree
+        Wants=network-online.target
+        After=network-online.target
+        Before=zincati.service
+        ConditionPathExists=!/var/lib/%N.stamp
+
+        [Service]
+        Type=oneshot
+        RemainAfterExit=yes
+        ExecStart=/usr/bin/rpm-ostree install --apply-live --allow-inactive --idempotent qemu-guest-agent
+        ExecStart=/usr/bin/systemctl enable --now qemu-guest-agent.service
+        ExecStart=/usr/bin/touch /var/lib/%N.stamp
+
+        [Install]
+        WantedBy=multi-user.target

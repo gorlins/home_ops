@@ -1,0 +1,7 @@
+# Configure the ceph hosts.
+#   ansible-playbook ansible/playbooks/ceph.yml [--limit pve-1]
+
+- name: Proxmox VE hyperconverged ceph
+  hosts: proxmox
+  roles:
+    - pve_ceph

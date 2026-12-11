@@ -81,6 +81,7 @@ resource "proxmox_virtual_environment_vm" "vm" {
       ssd          = disk.value.ssd
       discard      = disk.value.discard
       backup       = disk.value.backup
+      serial       = disk.value.serial
     }
   }
 

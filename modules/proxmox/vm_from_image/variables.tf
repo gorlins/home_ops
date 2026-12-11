@@ -140,6 +140,8 @@ variable "additional_disks" {
     ssd      = optional(bool, true)
     discard  = optional(string, "on")
     backup   = optional(bool, true)
+    # Shows inside the VM as /dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_<serial>.
+    serial = optional(string)
     }
   ))
   default = {}

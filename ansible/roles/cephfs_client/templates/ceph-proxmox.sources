@@ -1,0 +1,6 @@
+# Ceph packages built by Proxmox for Debian trixie; the same release the Proxmox nodes run.
+Types: deb
+URIs: http://download.proxmox.com/debian/{{ cephfs_client_proxmox_ceph_release }}
+Suites: trixie
+Components: no-subscription
+Signed-By: /usr/share/keyrings/proxmox-archive-keyring.gpg

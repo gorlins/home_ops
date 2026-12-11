@@ -1,11 +1,11 @@
-# Upgrade the Proxmox nodes one at a time. They are also the Ceph cluster, so each reboot runs with noout set,
-# and the next node waits until Ceph has recovered. Run with any_errors_fatal so a failure stops the rollout.
+# Upgrade a Proxmox node. They are also the Ceph cluster, so each reboot runs with noout set, and the play waits
+# until Ceph has recovered before the next node. Run it with `serial: 1` and any_errors_fatal (see
+# playbooks/update_all.yml): `throttle` only limits each task, so with it every node rebooted back to back.
 - name: Update the apt cache
   ansible.builtin.apt:
     update_cache: true
 
-- name: Upgrade and reboot, one node at a time
-  throttle: 1
+- name: Upgrade and reboot
   block:
     - name: Wait for Ceph to be healthy before starting
       ansible.builtin.include_tasks: ceph_wait.yml
@@ -32,6 +32,7 @@
 
         - name: Reboot
           ansible.builtin.reboot:
+            reboot_timeout: 1200
 
         - name: Refresh the kernel fact
           ansible.builtin.setup:
@@ -40,10 +41,21 @@
         - name: Wait for Ceph to recover before the next node
           ansible.builtin.include_tasks: ceph_wait.yml
 
-      always:
         - name: Unset noout
-          ansible.builtin.command: ceph osd unset noout
-          changed_when: true
+          ansible.builtin.include_tasks: ceph_unset_noout.yml
+
+      # Also unset it if anything above failed, so a failed run doesn't leave it set. Run from another node,
+      # since this one may be down. Ansible skips this if the node becomes unreachable; noout then stays set
+      # and the play stops, so check `ceph osd dump | grep flags` after a failed run.
+      rescue:
+        - name: Unset noout after a failure
+          ansible.builtin.include_tasks: ceph_unset_noout.yml
+          vars:
+            pve_upgrade_ceph_host: "{{ groups['proxmox'] | difference([inventory_hostname]) | first }}"
+
+        - name: Fail the run
+          ansible.builtin.fail:
+            msg: The upgrade of {{ inventory_hostname }} failed; noout was unset. See the error above.
 
 - name: Remove packages that are no longer needed
   ansible.builtin.apt:

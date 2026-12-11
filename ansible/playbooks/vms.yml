@@ -11,3 +11,18 @@
   hosts: nextcloud-aio
   roles:
     - nextcloud_aio
+
+# Tag a VM cephfs-client in Proxmox to mount CephFS. Each host mounts as its own cephx user
+# (client.<hostname>) unless its vars say otherwise; see roles/cephfs_client/defaults/main.yml.
+- name: CephFS clients
+  hosts: tag_cephfs_client
+  roles:
+    - cephfs_client
+
+# Docker's data directory on its own disk (roles/docker_data_disk) on VMs tagged docker-data. Adding the disk and
+# moving existing data are manual: NOTES.md, "Move Docker's data directory to its own disk".
+- name: Docker data disks
+  hosts: tag_docker_data
+  tags: [docker_data_disk]
+  roles:
+    - docker_data_disk

@@ -4,3 +4,24 @@
     pkg:
       - radosgw
       - ceph-mgr-dashboard
+
+# Every `ceph` call costs about a second (Python start-up and a monitor connection), so the config database is read
+# once here and compared in Jinja, rather than with a `ceph config get` per option. `config dump` lists only options
+# that were set, so an option still at its default is set once, even if the default already matches.
+- name: Read the config database
+  ansible.builtin.command: ceph config dump --format json
+  register: pve_ceph_config_dump
+  changed_when: false
+  check_mode: false  # read-only; later tasks need its output under --check
+  run_once: true
+
+- name: Enable the Ceph dashboard
+  ansible.builtin.import_tasks: dashboard.yml
+
+# Ceph RGW (S3). Proxmox has no tooling for it, so this role does what cephadm would: see README.md.
+# Keep these after dashboard.yml: rgw_dashboard.yml connects the dashboard only if its module is on.
+- name: Configure the RGW daemon
+  ansible.builtin.import_tasks: rgw.yml
+
+- name: Connect the Ceph dashboard to RGW
+  ansible.builtin.import_tasks: rgw_dashboard.yml

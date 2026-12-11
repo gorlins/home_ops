@@ -21,6 +21,13 @@ Where documentation goes:
   at the code that says what it works around, links the upstream issue or source if there is one, and says
   when it can be removed (e.g. `# TODO: remove once <project> fixes <bug> (<link>)`).
 
+**Terraform can destroy data.** Replacing or deleting a Proxmox VM in Terraform also deletes every disk the VM owns,
+including data disks such as a Docker host's `/var/lib/docker` disk (see `knowledge/apps/compose-stacks.md`). Before
+writing a change that could replace a VM (for example `import_from`, `vm_id`, Ignition or cloud-init that forces
+replacement, or renaming or removing a module), check the plan for `must be replaced` or `destroy` on any VM. If one
+appears, stop and tell the owner which disks it would delete. Never run `terraform apply` or `destroy` on such a plan
+yourself; the owner moves the data disk off first (`NOTES.md`, "Move Docker's data directory to its own disk").
+
 When you make a change:
 
 - Update the concept that covers it: its current state, and its `# Decisions` section if the reasoning changed.

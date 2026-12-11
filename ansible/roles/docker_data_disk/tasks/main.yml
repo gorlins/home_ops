@@ -1,0 +1,91 @@
+# Keeps /var/lib/docker on its own disk. Assumes the VM has the disk (serial docker-data).
+- name: Check that the data disk is attached
+  ansible.builtin.stat:
+    path: /dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_{{ docker_data_disk_serial }}
+  register: docker_data_disk_device
+
+- name: Stop if it isn't
+  ansible.builtin.assert:
+    that: docker_data_disk_device.stat.exists
+    fail_msg: >-
+      {{ inventory_hostname }} has no disk with serial {{ docker_data_disk_serial }}. Add it first
+      (NOTES.md, "Move Docker's data directory to its own disk").
+
+- name: Read the disk's file system
+  become: true
+  ansible.builtin.command: blkid -o value -s TYPE /dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_{{ docker_data_disk_serial }}
+  changed_when: false
+  failed_when: false
+  register: docker_data_disk_fs
+
+# Only a disk with no file system at all is formatted, so an existing data disk is never wiped.
+- name: Format a new disk
+  become: true
+  ansible.builtin.command: >-
+    mkfs.ext4 -L {{ docker_data_disk_label }} /dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_{{ docker_data_disk_serial }}
+  when: docker_data_disk_fs.stdout | length == 0
+  changed_when: true
+
+- name: Check what /var/lib/docker is on
+  become: true
+  ansible.builtin.command: findmnt --noheadings --output LABEL --target /var/lib/docker
+  changed_when: false
+  register: docker_data_disk_mount
+
+# Mounting over a /var/lib/docker that still holds data would hide it, and Docker would start with nothing.
+- name: Stop if existing Docker data hasn't been moved yet
+  when: docker_data_disk_mount.stdout | trim != docker_data_disk_label
+  block:
+    - name: Look for existing Docker data
+      become: true
+      ansible.builtin.find:
+        paths: /var/lib/docker
+        file_type: any
+      register: docker_data_disk_old
+
+    - name: Stop if there is any
+      ansible.builtin.assert:
+        that: docker_data_disk_old.matched == 0
+        fail_msg: >-
+          /var/lib/docker on {{ inventory_hostname }} still holds data on the system disk. Copy it onto the data disk
+          first (NOTES.md, "Move Docker's data directory to its own disk").
+
+- name: Mount the disk at /var/lib/docker
+  become: true
+  ansible.posix.mount:
+    src: LABEL={{ docker_data_disk_label }}
+    path: /var/lib/docker
+    fstype: ext4
+    opts: defaults
+    state: mounted
+
+- name: Create Docker's systemd drop-in directory
+  become: true
+  ansible.builtin.file:
+    path: /etc/systemd/system/docker.service.d
+    state: directory
+    mode: "0755"
+
+# Docker must never start on the empty directory under the mount point, or containers start with no data.
+- name: Make Docker wait for the disk
+  become: true
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/docker.service.d/data-disk.conf
+    mode: "0644"
+    content: |
+      [Unit]
+      RequiresMountsFor=/var/lib/docker
+  notify: Reload systemd
+
+- name: Apply the systemd change now
+  ansible.builtin.meta: flush_handlers
+
+# Docker's normal state is running. The data migration in NOTES.md skips this (--skip-tags docker_start) so Docker stays
+# stopped until the data is on the disk.
+- name: Keep Docker running
+  become: true
+  ansible.builtin.systemd_service:
+    name: docker.service
+    state: started
+    enabled: true
+  tags: [docker_start]
