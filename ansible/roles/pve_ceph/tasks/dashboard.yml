@@ -10,16 +10,25 @@
 # Optional imports of the dashboard that Proxmox's ceph-mgr-dashboard doesn't depend on. Without them the mgr logs
 # "Module 'jmespath' is not installed" (SSO role mapping) and "Module 'xmltodict' is not installed" (RGW bucket
 # lifecycle and notifications pages fail).
-- name: Install the dashboard's optional Python dependencies
+#
+# ceph-mgr-cephadm is installed but never enabled: Proxmox manages Ceph with pveceph, not cephadm. The 20.2 dashboard's
+# home page reads the cephadm module's config (hw_monitoring) for any user who can read config options, without
+# checking that the module exists, and the backend answers 500 when it doesn't ("Http failure response for
+# .../api/mgr/module/cephadm"), which shows a red toast on every refresh. With the package installed, the module is
+# merely available and the call returns its defaults.
+# TODO: drop ceph-mgr-cephadm once the dashboard checks for the module first (dashboard-v3.component.ts
+# getHardwareConfig, overview-health-card.component.ts enabled$).
+- name: Install the dashboard's optional dependencies
   ansible.builtin.apt:
     pkg:
       - python3-jmespath
       - python3-xmltodict
+      - ceph-mgr-cephadm
   register: pve_ceph_dashboard_deps
 
-# The mgr imports every module's code at startup, enabled or not, so it only sees new packages after a restart.
+# The mgr loads every module's code at startup, enabled or not, so it only sees new packages after a restart.
 # One node at a time, so a standby mgr takes over while each restarts.
-- name: Restart the Ceph mgr to pick up the new Python packages
+- name: Restart the Ceph mgr to pick up the new packages
   ansible.builtin.systemd_service:
     name: ceph-mgr@{{ inventory_hostname }}
     state: restarted
@@ -30,6 +39,12 @@
   ansible.builtin.command: ceph mgr module ls --format json
   register: pve_ceph_mgr_modules
   changed_when: false
+  run_once: true
+
+- name: Check that cephadm stays off (Proxmox, not cephadm, manages this cluster)
+  ansible.builtin.assert:
+    that: "'cephadm' not in (pve_ceph_mgr_modules.stdout | from_json).enabled_modules"
+    fail_msg: The cephadm mgr module is enabled; turn it off with `ceph mgr module disable cephadm`.
   run_once: true
 
 # Its settings (admin user, ssl, Grafana URL) live in the monitors' config database and survive being turned off.
