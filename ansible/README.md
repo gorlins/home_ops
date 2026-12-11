@@ -77,8 +77,7 @@ sops encrypt --filename-override ansible/proxmox.sops.yaml /tmp/p.yaml > ansible
 
 ## Ceph RGW (S3)
 
-`roles/pve_ceph` runs Ceph RGW on the Proxmox nodes (`ceph.yml`) and creates the S3 users and buckets listed in
-`pve_ceph_rgw_users` and `pve_ceph_rgw_buckets`. See [`roles/pve_ceph/README.md`](roles/pve_ceph/README.md).
+`roles/pve_ceph` runs Ceph RGW on the Proxmox nodes (`ceph.yml`). S3 users and buckets aren't managed by it. See [`roles/pve_ceph/README.md`](roles/pve_ceph/README.md).
 
 ## CephFS mounts
 

@@ -14,7 +14,6 @@ after `proxmox.yml`: the `pve` role installs the nginx and the certificates this
 | S3 endpoint | `https://ceph.<domain>:7443` (the Proxmox VIP), or `https://ceph-N.<domain>:7443` for one node. nginx with the node's Proxmox certificate, which carries both names. Use path-style addressing |
 | Settings | Monitors' config database (`ceph config get client.rgw.<node>`), from `pve_ceph_rgw_config` |
 | Keyring | `/etc/ceph/ceph.client.rgw.<node>.keyring`, read from the cluster on every run; its path is passed by a systemd drop-in |
-| Users, buckets | `pve_ceph_rgw_users`, `pve_ceph_rgw_buckets` |
 | Pools | Created by RGW on first start: `.rgw.root` and `default.rgw.*`, on the default replicated rule |
 
 Every node's RGW serves the same data (one zone, `default`), so a client can use any node. `ceph.<domain>` follows the
@@ -34,25 +33,9 @@ Why it looks like this:
 
 ### Users and buckets
 
-Declare them in inventory vars, e.g. `ansible/inventory/group_vars/proxmox.yml`:
-
-```yaml
-pve_ceph_rgw_users:
-  - uid: terraform
-    display_name: Terraform state
-pve_ceph_rgw_buckets:
-  - name: terraform-state
-    owner: terraform
-    versioning: true
-```
-
-RGW generates each user's S3 keys; they never go in git. Read them on a Proxmox node when a client needs them:
-
-```bash
-radosgw-admin user info --uid terraform | jq '.keys[0]'
-```
-
-Removing a user or bucket from the vars leaves it in place; delete it with `radosgw-admin` if that's intended.
+Not managed here: the role sets RGW up with a vanilla configuration and leaves its contents alone. Create S3 users and
+buckets by hand (`radosgw-admin user create`, any S3 client) or from another role. RGW generates each user's S3 keys,
+which never go in git.
 
 ### Dashboard
 

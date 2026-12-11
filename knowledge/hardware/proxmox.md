@@ -3,7 +3,7 @@ type: Platform Component
 title: Proxmox
 description: The Proxmox VE cluster, its Ceph storage, and the Terraform-built VM templates.
 tags: [proxmox, ceph, terraform, iac]
-generated: { by: "process:claude-code", at: "2026-12-11T02:30:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-11T02:40:00Z" }
 verified: { by: "human:gorlins", at: "2026-11-30T03:42:24Z" }
 sources:
   - id: proxmox-tf
@@ -49,8 +49,8 @@ sources:
   (`fcos_enabled = false`) and kept for a possible move of the k3s nodes; what it taught is in `butane/README.md`.
 - **S3 (Ceph RGW)** runs on every Proxmox node, set up by the `pve_ceph` Ansible role
   ([`ansible/roles/pve_ceph/README.md`](../../ansible/roles/pve_ceph/README.md)): one radosgw per node on localhost, served over
-  TLS by the node's nginx on port 7443 (`https://ceph.<domain>:7443` through the VIP), with S3 users and buckets declared in
-  inventory vars.
+  TLS by the node's nginx on port 7443 (`https://ceph.<domain>:7443` through the VIP). The role
+  configures RGW only; S3 users and buckets are made by hand or by other roles.
 - Terraform state lives in HCP Terraform (org `soybagel`, workspace `local`). Secrets come from SOPS (see [Secrets](../gitops/secrets.md)).
 
 # Decisions
@@ -103,7 +103,7 @@ in `main.tf` is commented out. See [Talos cluster](../clusters/talos-cluster.md)
 
 **Why:** Proxmox doesn't support RGW and has no tooling for it, and a daemon set up by hand on one node drifted from
 anything written down. The owner wants it declarative, so the `pve_ceph` role does what cephadm would: the cephx user
-(aes256k), the keyring, the daemon, its settings and the S3 users and buckets. A gateway on every node means S3 doesn't
+(aes256k), the keyring, the daemon and its settings. What lives in RGW (users, buckets) stays out of this role (owner, 2026-12-11). A gateway on every node means S3 doesn't
 depend on one node being up. Settings go in the monitors' config database, because `/etc/pve/ceph.conf` is shared and
 overrides it. TLS is done by the nginx the nodes already run for the web UI, with the same certificate.
 
