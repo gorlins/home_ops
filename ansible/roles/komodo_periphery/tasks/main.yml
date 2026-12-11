@@ -26,6 +26,7 @@
     src: periphery-{{ komodo_version }}
     dest: /usr/local/bin/periphery
     state: link
+    force: true  # replaces the plain binary that Komodo's install script puts here
   notify: Restart periphery
 
 - name: Create /etc/komodo
@@ -46,6 +47,7 @@
     src: periphery.config.toml
     dest: /etc/komodo/periphery.config.toml
     mode: "0600"  # may hold the onboarding key
+    backup: true  # keeps the install script's config, or a hand edit, next to it
   notify: Restart periphery
 
 - name: Install the systemd unit
