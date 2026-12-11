@@ -36,7 +36,8 @@ pve_ceph_dashboard_settings:
 # (pve role, keepalived), or a node's own ceph-N.<domain>.
 pve_ceph_rgw_hosts: "{{ groups['proxmox'] }}"
 
-# The RGW daemon listens on localhost only, in plain HTTP; nginx serves it over TLS on the port below.
+# The RGW daemon listens in plain HTTP on localhost, where nginx serves it over TLS on the port below, and on the
+# node's Ceph public address, where the dashboard on the active mgr reaches it (see tasks/rgw.yml).
 pve_ceph_rgw_port: 7480
 # HTTPS port for S3 on each node, terminated by nginx with the node's Proxmox certificate (the one the
 # web UI on 443 uses), so clients connect to https://ceph.<domain>:<port>.
@@ -46,7 +47,7 @@ pve_ceph_rgw_https_port: 7443
 pve_ceph_rgw_key_type: aes256k
 
 # Ceph options for every RGW daemon, stored in the monitors' config database (ceph config set client.rgw.<node>),
-# not in ceph.conf. rgw_frontends is added by the role from pve_ceph_rgw_port.
+# not in ceph.conf. rgw_frontends is added by the role (tasks/rgw.yml).
 pve_ceph_rgw_config: {}
 
 # Connect the Ceph dashboard's Object Gateway pages to RGW (when the dashboard module is on). They also need
@@ -54,4 +55,4 @@ pve_ceph_rgw_config: {}
 pve_ceph_rgw_dashboard: true
 
 # Internal: every option the role sets in the config database.
-pve_ceph_rgw_settings: "{{ {'rgw_frontends': 'beast endpoint=127.0.0.1:' ~ pve_ceph_rgw_port} | combine(pve_ceph_rgw_config) }}"
+pve_ceph_rgw_settings: "{{ {'rgw_frontends': pve_ceph_rgw_frontends} | combine(pve_ceph_rgw_config) }}"
