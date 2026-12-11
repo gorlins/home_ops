@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-12-11
+* **Fix**: Removed the hand-written ServiceMonitor for the Proxmox mgrs. Rook already scrapes them (with `cluster="rook-ceph-pve"`), so every Ceph series existed twice and Grafana panels failed with "found duplicate series". Relabeling `cluster` to the Proxmox name waits for a Rook release with `monitoring.relabelings` (`observability/monitoring`).
 * **Fix**: The `pve_ceph` role's read-only `ceph` commands also run under `--check`, so a dry run of `ceph.yml` no longer fails on their missing output. `ceph.yml` (after `proxmox.yml`) is the playbook for the dashboard and RGW (`hardware/ansible`).
 * **Fix**: The `pve_ceph` role installs `ceph-mgr-cephadm` without enabling it, so the Ceph 20.2 dashboard's home page stops showing a 500 toast for the missing cephadm module on every refresh (`hardware/proxmox`).
 * **Update**: The Ceph dashboard points at the Talos cluster's Prometheus, Alertmanager and Grafana (`prometheus`/`alertmanager`/`grafana.<domain>`), set by the `pve_ceph` role (`hardware/proxmox`, `observability/monitoring`).

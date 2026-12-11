@@ -52,6 +52,13 @@ spec:
         - ip: "10.10.10.72"
       # Create Prometheus rules for alerting
       createPrometheusRules: true
+      # Rook's ServiceMonitor labels every Ceph metric cluster="rook-ceph-pve" (the namespace), which is the name the
+      # Grafana Ceph dashboards show.
+      # TODO: once the Rook release in use has monitoring.relabelings (on Rook's master, not in v1.21.3), relabel
+      # cluster to the Proxmox cluster's name:
+      #   relabelings:
+      #     - targetLabel: cluster
+      #       replacement: <name>
 
 #    route:
 #      dashboard:

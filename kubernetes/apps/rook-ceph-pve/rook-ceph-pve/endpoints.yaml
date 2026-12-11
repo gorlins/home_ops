@@ -1,0 +1,20 @@
+# Rook scrapes the Proxmox mgrs itself: with monitoring.enabled and externalMgrEndpoints (helmrelease.yaml) it creates
+# the rook-ceph-mgr-external Service, these Endpoints and a ServiceMonitor named rook-ceph-mgr that adds
+# cluster="rook-ceph-pve". A second, hand-written ServiceMonitor used to live here too; it scraped the same targets
+# without the cluster label, so every Ceph metric existed twice and Grafana's joins failed with "found duplicate series
+# for the match group".
+#
+# These Endpoints are kept, identical to what Rook writes, only so that Flux doesn't prune the object Rook relies on.
+apiVersion: v1
+kind: Endpoints
+metadata:
+  name: rook-ceph-mgr-external
+subsets:
+  - addresses:
+      - ip: "10.10.10.63"
+      - ip: "10.10.10.64"
+      - ip: "10.10.10.72"
+    ports:
+      - name: http-external-metrics
+        port: 9283
+        protocol: TCP
