@@ -3,3 +3,7 @@
 # The lab's DNS domain. Not secret. Kubernetes still reads it from the encrypted SECRET_DOMAIN
 # (see knowledge/open-questions.md).
 home_domain: soybagel.com
+
+# Komodo version for both Core (image tag) and Periphery (release binary). Periphery should match Core.
+# renovate: datasource=docker depName=ghcr.io/moghtech/komodo-core
+komodo_version: 2.3.4

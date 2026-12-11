@@ -1,0 +1,50 @@
+# Komodo Core, with MongoDB and a local Periphery, on the komodo VM.
+- name: Create the Komodo directory
+  become: true
+  ansible.builtin.file:
+    path: /etc/komodo
+    state: directory
+    mode: "0755"
+    group: docker
+
+# Secrets come from SOPS (inventory/host_vars/komodo.sops.yaml, infra key), so a rebuilt VM gets the same ones and
+# Core can still open the Mongo database on Docker's data disk. See defaults/main.yml for the variables.
+- name: Check that the secrets are set
+  ansible.builtin.assert:
+    that:
+      - komodo_database_password | length > 0
+      - komodo_jwt_secret | length > 0
+      - komodo_webhook_secret | length > 0
+    fail_msg: >-
+      Set komodo_database_password, komodo_jwt_secret and komodo_webhook_secret in
+      ansible/inventory/host_vars/{{ inventory_hostname }}.sops.yaml (ansible/README.md, "Komodo secrets").
+    quiet: true
+
+- name: Write the secrets
+  become: true
+  ansible.builtin.template:
+    src: secrets.env
+    dest: /etc/komodo/secrets.env
+    mode: "0600"
+    owner: root
+    group: root
+  no_log: true
+
+- name: Render the compose files
+  become: true
+  ansible.builtin.template:
+    src: "{{ item }}"
+    dest: /etc/komodo/{{ item }}
+    group: docker
+    mode: "0644"
+  loop:
+    - docker-compose.yaml
+    - compose.env
+
+- name: Start Komodo
+  become: true
+  community.docker.docker_compose_v2:
+    project_src: /etc/komodo
+    env_files:
+      - compose.env
+      - secrets.env

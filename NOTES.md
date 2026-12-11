@@ -147,3 +147,5 @@ VM's Hardware, then Disk Action > Reassign Owner; or `qm disk move $OLD scsi1 --
 Never attach it to two running VMs. Deleting or replacing a VM deletes the disks it owns, including a Terraform-driven
 replacement: move the disk off first.
 
+Nothing else needs copying: Ansible renders everything under `/etc/komodo`, from SOPS (`ansible/README.md`, "Komodo secrets").
+

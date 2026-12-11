@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-12-11
+* **Update**: Moved Komodo Core in, and switched Periphery from a container to a systemd service, following Komodo's own install script, with Core and Periphery on one pinned version, in `komodo.yml`. Core's secrets and the agents' onboarding key are in SOPS, so nothing under `/etc/komodo` has to be copied when a VM is rebuilt. Traefik isn't managed here yet; its Cloudflare token needs a home outside git first (`hardware/ansible`).
 * **Fix**: The Proxmox mgrs are scraped by one ServiceMonitor, owned by Flux, that labels Ceph metrics `cluster="ceph"`. Rook's own scrape setup is off: it forced `cluster="rook-ceph-pve"` and, next to a hand-written second ServiceMonitor, made every Ceph series exist twice so Grafana panels failed with "found duplicate series". Go back to Rook's once it has `monitoring.relabelings` (`observability/monitoring`).
 * **Fix**: The `pve_ceph` role's read-only `ceph` commands also run under `--check`, so a dry run of `ceph.yml` no longer fails on their missing output. `ceph.yml` (after `proxmox.yml`) is the playbook for the dashboard and RGW (`hardware/ansible`).
 * **Fix**: The `pve_ceph` role installs `ceph-mgr-cephadm` without enabling it, so the Ceph 20.2 dashboard's home page stops showing a 500 toast for the missing cephadm module on every refresh (`hardware/proxmox`).

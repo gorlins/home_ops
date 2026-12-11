@@ -3,7 +3,7 @@ type: Platform Component
 title: Ansible
 description: How non-Talos hosts are configured with Ansible, and how the inventory combines static bare metal with Proxmox VMs discovered by tag.
 tags: [ansible, inventory, proxmox, iac]
-generated: { by: "process:claude-code", at: "2026-12-11T02:30:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-11T05:00:00Z" }
 sources:
   - id: ansible-dir
     resource: ../../ansible
@@ -30,10 +30,11 @@ covers day-to-day use.
 | [`ceph.yml`](../../ansible/playbooks/ceph.yml) | Proxmox nodes (run after `proxmox.yml`, which sets up nginx) | `pve_ceph` (dashboard, Ceph RGW) |
 | [`update_all.yml`](../../ansible/playbooks/update_all.yml) | Proxmox nodes, then other bare metal, then `tag_debian`/`tag_ubuntu` VMs | `pve_upgrade`, `rolling_upgrade` |
 | [`vms.yml`](../../ansible/playbooks/vms.yml) | `tag_debian`/`tag_ubuntu` VMs, `nextcloud-aio`, `tag_docker_data` | `qemu_vm`, `common`, `nextcloud_aio`, `docker_data_disk` |
+| [`komodo.yml`](../../ansible/playbooks/komodo.yml) | `komodo`, `tag_komodo_agent` VMs | `komodo`, `komodo_periphery`, `docker` |
 | [`k3s/`](../../ansible/playbooks/k3s) | The k3s cluster | see [k3s cluster](../clusters/k3s-cluster.md) |
 
 The roles of the old private Ansible repo are still being moved in, one PR at a time, with their secrets converted to SOPS
-or moved out of git (see [open questions](../open-questions.md)). The Proxmox, backup server, upgrade and VM base roles have moved.
+or moved out of git (see [open questions](../open-questions.md)). The Proxmox, backup server, upgrade, VM base and Komodo roles have moved.
 Terraform-built VMs log in with the cloud-init user from Terraform's SOPS file, so there is one copy of it.
 
 # Decisions
@@ -131,3 +132,37 @@ list that drifts. Bare-metal keys are set at install. If bare metal ever needs m
 same `ci.keys` list, rather than `.pub` files in the repo.
 
 **Previously:** The private repo's `common` role added two `.pub` files to every host.
+
+## Komodo's secrets in SOPS
+
+- **Decided:** 2026-12-11 (owner) · **Confidence:** confirmed
+
+**Why:** Komodo's database lives on Docker's data disk, which moves to a rebuilt VM, and the owner wants no other state on
+the VM's own disk to copy by hand. So everything in `/etc/komodo` comes from Ansible: Core's secrets are in
+`host_vars/komodo.sops.yaml`, encrypted with the infra key. That follows the rule for LAN secrets, since Komodo is
+LAN-only and won't be exposed to the internet (some services it deploys, such as Nextcloud, will be). Core's database
+backups moved from `/etc/komodo/backups` to a named volume, onto the data disk. Agents use a privileged onboarding key, also in SOPS,
+so a rebuilt agent re-registers its new key pair on its own.
+
+**Trade-offs:** Mongo keeps the password it was created with, so `komodo_database_password` must never change on its
+own. The JWT and webhook secrets would let anyone who reaches Komodo log in or trigger deploys; they are as safe as the
+infra key. A privileged onboarding key can replace any Server's key in Core.
+
+**Previously:** Generated once on the host into `/etc/komodo/secrets.env` and never committed (2026-12-08), which meant
+copying that file by hand whenever the VM was rebuilt. Before that, all of Komodo's secrets were in plaintext in the
+private repo's `compose.env`.
+
+## Komodo Periphery as a systemd service, from our own role
+
+- **Decided:** 2026-12-08 (agent, within the owner's rule against outside dependencies) · **Confidence:** medium
+
+**Why:** Komodo's docs recommend running Periphery under systemd rather than in a container, which avoids the container's
+path-mapping and disk-reporting workarounds. The `komodo_periphery` role does what Komodo's own `setup-periphery.py` does, with
+the version pinned to Core's (`komodo_version`) and the config templated. The owner wants no dependencies that the Komodo project
+doesn't maintain. The community [`bpbradley.komodo`](https://github.com/bpbradley/ansible-role-komodo) role, which Komodo's docs
+link as an example, was tried first and dropped for that reason. Agents connect out to Core, so they open no port, and the
+one-time onboarding key is passed on the command line rather than committed.
+
+**Trade-offs:** Periphery runs as root, as the official install does. Komodo publishes no checksums for its release binaries.
+
+**Previously:** Periphery ran as a Docker container from a compose file in the private repo.

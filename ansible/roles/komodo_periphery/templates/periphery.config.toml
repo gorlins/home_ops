@@ -1,0 +1,15 @@
+# {{ ansible_managed }}
+# Only the settings we set; everything else is the default. Full reference:
+# https://github.com/moghtech/komodo/blob/main/config/periphery.config.toml
+root_directory = "/etc/komodo"
+
+# Outbound mode: Periphery connects to Core over a websocket. Core learns this agent's public key on
+# first connect; the private key stays in /etc/komodo/keys and is never in git.
+core_address = "{{ komodo_periphery_core_address }}"
+connect_as = "{{ komodo_periphery_connect_as }}"
+{% if komodo_periphery_onboarding_key %}
+onboarding_key = "{{ komodo_periphery_onboarding_key }}"
+{% endif %}
+
+# Trust the first Core this agent connects to, and only that one (Periphery writes the file if missing).
+core_public_keys = "file:/etc/komodo/keys/core.pub"

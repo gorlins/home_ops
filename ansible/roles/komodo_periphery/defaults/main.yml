@@ -1,0 +1,9 @@
+# Komodo Core to dial out to. Periphery runs in outbound mode, so it opens no inbound port.
+komodo_periphery_core_address: https://komodo.{{ home_domain }}
+# Server name in Core. A new name creates the server on first connect, if an onboarding key is given.
+komodo_periphery_connect_as: "{{ inventory_hostname }}"
+# Onboarding key from the Komodo UI (Settings > Onboarding). Set it in SOPS
+# (inventory/group_vars/tag_komodo_agent.sops.yaml) as a *privileged* key: then a new agent creates its Server, and a
+# rebuilt one replaces its old public key in Core, so nothing in /etc/komodo/keys needs keeping. Without it, a rebuilt
+# agent's new key is rejected until it is updated in Core by hand.
+komodo_periphery_onboarding_key: ""

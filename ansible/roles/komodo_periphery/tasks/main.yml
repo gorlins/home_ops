@@ -1,0 +1,68 @@
+# Komodo Periphery as a systemd service, the install Komodo recommends
+# (https://komo.do/docs/setup/connect-servers#systemd). Does what scripts/setup-periphery.py does,
+# but with a pinned version and a templated config.
+
+- name: Install packages for network volumes in stacks
+  become: true
+  ansible.builtin.apt:
+    pkg:
+      - nfs-common
+      - cifs-utils
+
+- name: Install the Periphery binary
+  become: true
+  vars:
+    komodo_periphery_arch: "{{ 'aarch64' if ansible_facts.architecture in ['aarch64', 'arm64'] else 'x86_64' }}"
+  ansible.builtin.get_url:
+    # Release assets are periphery-x86_64 and periphery-aarch64. Komodo publishes no checksums.
+    url: https://github.com/moghtech/komodo/releases/download/v{{ komodo_version }}/periphery-{{ komodo_periphery_arch }}
+    # The version is in the file name so a new komodo_version downloads again.
+    dest: /usr/local/bin/periphery-{{ komodo_version }}
+    mode: "0755"
+
+- name: Point /usr/local/bin/periphery at this version
+  become: true
+  ansible.builtin.file:
+    src: periphery-{{ komodo_version }}
+    dest: /usr/local/bin/periphery
+    state: link
+    force: true  # replaces the plain binary that Komodo's install script puts here
+  notify: Restart periphery
+
+- name: Create /etc/komodo
+  become: true
+  ansible.builtin.file:
+    path: /etc/komodo
+    state: directory
+    mode: "0755"
+    group: docker
+
+# TODO: remove once every agent has moved off the old Periphery container.
+- name: Move off the old Periphery container
+  ansible.builtin.import_tasks: migrate_container.yml
+
+- name: Write the Periphery config
+  become: true
+  ansible.builtin.template:
+    src: periphery.config.toml
+    dest: /etc/komodo/periphery.config.toml
+    mode: "0600"  # may hold the onboarding key
+    backup: true  # keeps the install script's config, or a hand edit, next to it
+  notify: Restart periphery
+
+- name: Install the systemd unit
+  become: true
+  ansible.builtin.template:
+    src: periphery.service
+    dest: /etc/systemd/system/periphery.service
+    mode: "0644"
+  notify: Restart periphery
+
+- name: Enable and start Periphery
+  become: true
+  ignore_errors: "{{ ansible_check_mode }}"  # under --check on a new host the unit doesn't exist yet
+  ansible.builtin.systemd_service:
+    name: periphery
+    enabled: true
+    state: started
+    daemon_reload: true

@@ -1,0 +1,4 @@
+# Core expects Traefik to route komodo.<domain> to it. Traefik isn't managed here yet: its Cloudflare token
+# needs a home outside git first (see knowledge/gitops/secrets.md).
+dependencies:
+  - role: docker
