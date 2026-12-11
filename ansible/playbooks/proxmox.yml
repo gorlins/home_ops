@@ -5,7 +5,6 @@
   hosts: proxmox
   roles:
     - pve
-    - pve_ceph
 
 - name: Proxmox Backup Server
   hosts: proxmox_backup_servers
