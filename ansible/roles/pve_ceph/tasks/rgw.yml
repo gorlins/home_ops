@@ -134,20 +134,17 @@
         mode: "0644"
       notify: Restart radosgw
 
-    - name: Read the RGW options in the config database
-      ansible.builtin.command: ceph config get {{ pve_ceph_rgw_entity }} {{ item.key }}
-      loop: "{{ pve_ceph_rgw_settings | dict2items }}"
-      register: pve_ceph_rgw_current
-      changed_when: false
-      check_mode: false  # read-only; later tasks need its output under --check
-
     - name: Set the RGW options in the config database
+      vars:
+        pve_ceph_rgw_current: >-
+          {{ pve_ceph_config_dump.stdout | from_json | selectattr('section', 'equalto', pve_ceph_rgw_entity)
+             | items2dict(key_name='name', value_name='value') }}
       ansible.builtin.command:
-        argv: [ceph, config, set, "{{ pve_ceph_rgw_entity }}", "{{ item.item.key }}", "{{ item.item.value }}"]
-      loop: "{{ pve_ceph_rgw_current.results }}"
+        argv: [ceph, config, set, "{{ pve_ceph_rgw_entity }}", "{{ item.key }}", "{{ item.value }}"]
+      loop: "{{ pve_ceph_rgw_settings | dict2items }}"
       loop_control:
-        label: "{{ item.item.key }}"
-      when: item.stdout | trim != item.item.value | string
+        label: "{{ item.key }}"
+      when: pve_ceph_rgw_current[item.key] | default('') != item.value | string
       changed_when: true
       notify: Restart radosgw
 
