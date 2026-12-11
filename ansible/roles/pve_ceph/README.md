@@ -10,7 +10,7 @@ after `proxmox.yml`: the `pve` role installs the nginx and the certificates this
 | What | Where |
 |------|-------|
 | Daemon | `ceph-radosgw@rgw.<node>` on every node in `pve_ceph_rgw_hosts` (default: all Proxmox nodes), cephx user `client.rgw.<node>` |
-| Listens on | `127.0.0.1:7480` (plain HTTP, local only) |
+| Listens on | `127.0.0.1:7480` for nginx, and `<Ceph public address>:7480` for the dashboard on the active mgr (plain HTTP) |
 | S3 endpoint | `https://ceph.<domain>:7443` (the Proxmox VIP), or `https://ceph-N.<domain>:7443` for one node. nginx with the node's Proxmox certificate, which carries both names. Use path-style addressing |
 | Settings | Monitors' config database (`ceph config get client.rgw.<node>`), from `pve_ceph_rgw_config` |
 | Keyring | `/etc/ceph/ceph.client.rgw.<node>.keyring`, read from the cluster on every run; its path is passed by a systemd drop-in |

@@ -25,10 +25,12 @@
 
     - name: Give the dashboard its RGW credentials
       ansible.builtin.command: ceph dashboard set-rgw-credentials
+      # Since Squid the stored key is a JSON map of realm to key ({"": "<key>"} without realms), so look for the
+      # user's key inside it rather than comparing the whole string.
       when: >-
         pve_ceph_rgw_dashboard_user.rc != 0
         or (pve_ceph_rgw_dashboard_user.stdout | from_json)['keys'] | map(attribute='access_key')
-           | select('equalto', pve_ceph_rgw_dashboard_key.stdout | trim) | list | length == 0
+           | select('in', pve_ceph_rgw_dashboard_key.stdout) | list | length == 0
       changed_when: true
       no_log: true
 
