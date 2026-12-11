@@ -10,14 +10,15 @@ cephadm would do on a plain Ceph cluster. Run it with `ansible-playbook ansible/
 |------|-------|
 | Daemon | `ceph-radosgw@rgw.<node>` on every node in `pve_ceph_rgw_hosts` (default: all Proxmox nodes), cephx user `client.rgw.<node>` |
 | Listens on | `127.0.0.1:7480` (plain HTTP, local only) |
-| S3 endpoint | `https://<node>.<domain>:7443`, nginx with the node's Proxmox certificate. Use path-style addressing |
+| S3 endpoint | `https://ceph.<domain>:7443` (the Proxmox VIP), or `https://ceph-N.<domain>:7443` for one node. nginx with the node's Proxmox certificate, which carries both names. Use path-style addressing |
 | Settings | Monitors' config database (`ceph config get client.rgw.<node>`), from `pve_ceph_rgw_config` |
 | Keyring | `/etc/ceph/ceph.client.rgw.<node>.keyring`, read from the cluster on every run; its path is passed by a systemd drop-in |
 | Users, buckets | `pve_ceph_rgw_users`, `pve_ceph_rgw_buckets` |
 | Pools | Created by RGW on first start: `.rgw.root` and `default.rgw.*`, on the default replicated rule |
 
-Every node's RGW serves the same data (one zone, `default`), so a client can use any node, and another one if its node is
-down. There is no shared address yet; a VIP (keepalived) or DNS round robin would be the next step if something needs one.
+Every node's RGW serves the same data (one zone, `default`), so a client can use any node. `ceph.<domain>` follows the
+keepalived VIP of the `pve` role, so it moves to another node when the holder fails. keepalived checks nginx, not radosgw:
+if only radosgw dies on the VIP holder, S3 there fails until it restarts.
 
 Why it looks like this:
 
@@ -67,5 +68,5 @@ systemctl status 'ceph-radosgw@*'
 ceph -s                                # services: rgw: N daemons active
 ceph config dump | grep rgw
 radosgw-admin zone get | jq '.name, .domain_root'
-curl -s https://$(hostname -f):7443/   # anonymous ListAllMyBuckets XML
+curl -s https://ceph.<domain>:7443/   # anonymous ListAllMyBuckets XML
 ```

@@ -16,7 +16,7 @@ ansible-playbook ansible/playbooks/k3s/site.yml
 | `inventory/00-static.yml` | Bare-metal hosts and groups that playbooks name directly |
 | `inventory/10-pve.proxmox.yml` | Every running Proxmox VM, from the Proxmox API (`community.proxmox`) |
 | `inventory/host_vars/`, `inventory/group_vars/` | Variables. `*.sops.yaml` files here are decrypted by the `community.sops` vars plugin |
-| `proxmox.sops.yaml` | Read-only API token for the dynamic inventory (not committed yet; see below) |
+| `proxmox.sops.yaml` | The Proxmox API token for the dynamic inventory and the `pve` role (not committed yet; see below) |
 | `playbooks/`, `roles/` | Playbooks and local roles |
 
 ## Playbooks
@@ -49,17 +49,23 @@ carries on with the static hosts. Lookups use paths relative to the repo root, s
 
 ## Proxmox API token
 
-The dynamic inventory needs a read-only token, separate from the Terraform one. On a Proxmox host:
+Ansible uses one Proxmox API token for everything, separate from the Terraform one, in `ansible/proxmox.sops.yaml`.
+Ansible is trusted like root on the Proxmox hosts (it already logs in as root over SSH), so the token gets the
+built-in `Administrator` role on `/` rather than per-task privileges. What uses it:
+
+| Used by | Needs at least |
+|---------|----------------|
+| Dynamic inventory (`inventory/10-pve.proxmox.yml`) | `PVEAuditor`, including `VM.GuestAgent.Audit` for guest-agent IPs |
+| Node ACME domains and certificates (`roles/pve/tasks/acme.yml`) | `Sys.Modify` on `/` and `/nodes/<node>/certificates` |
+
+On a Proxmox host:
 
 ```bash
-pveum user add ansible-inventory@pve --comment "Ansible dynamic inventory (read-only)"
-pveum acl modify / --users ansible-inventory@pve --roles PVEAuditor
-pveum user token add ansible-inventory@pve inventory --privsep 1
-pveum acl modify / --tokens 'ansible-inventory@pve!inventory' --roles PVEAuditor
+pveum user add ansible@pve --comment "Ansible"
+pveum acl modify / --users ansible@pve --roles Administrator
+pveum user token add ansible@pve ansible --privsep 1
+pveum acl modify / --tokens 'ansible@pve!ansible' --roles Administrator
 ```
-
-Reading guest-agent IPs needs `VM.GuestAgent.Audit` on Proxmox VE 9 (`VM.Monitor` on 8). If `ansible-inventory --host <vm>`
-shows no `ansible_host`, check that `PVEAuditor` includes it with `pveum role list`.
 
 Then create the credentials file from the template. `.sops.yaml` encrypts it to the infra age key:
 
@@ -90,3 +96,4 @@ The kernel mount needs Linux 7.0+ on the client for an `aes256k` key. A host on 
 
 The keyring is read by `mount.ceph` in userspace too, so `ceph-common` must be 19.2.6+ or 20.2.4+. Debian trixie's own is Reef (18.2),
 so on trixie the role installs it from Proxmox's `ceph-tentacle` repository, and it fails early if the installed version is too old.
+

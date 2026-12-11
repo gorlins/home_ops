@@ -1,0 +1,4 @@
+# Proxmox VE nodes (pve-1..3).
+
+# The VIP for pve.<domain> (A record) and ceph.<domain> (CNAME to pve), held by keepalived (pve role, tasks/vip.yml).
+pve_vip_address: 192.168.1.42
