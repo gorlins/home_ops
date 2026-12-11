@@ -1,5 +1,8 @@
 # Directory Update Log
 
+## 2026-12-11
+* **Fix**: The `pve` role orders node certificates with `force` when the ACME domains or the certificate's names differ from `pve_acme_domains`; Proxmox refuses to replace an existing certificate otherwise (`hardware/proxmox`).
+
 ## 2026-12-10
 * **Decision**: `pve.<domain>` and `ceph.<domain>` move to a keepalived VIP on the Proxmox nodes, and every node's ACME certificate now carries both names (set by the `pve` role with `community.proxmox`), so the UIs survive a node going down. Before, `pve.<domain>` was a CNAME to `pve-3` (`hardware/proxmox`).
 * **Update**: The Ceph dashboard is served over HTTPS as `ceph.<domain>` by each Proxmox node's nginx with the Proxmox certificate, instead of plain HTTP on the active mgr's IP. Standby mgrs answer 503 so nginx finds the active one; the Proxmox UI is now nginx's explicit default server (`hardware/proxmox`).
