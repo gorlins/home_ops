@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-12-11
+* **Update**: The Ceph dashboard points at the Talos cluster's Prometheus, Alertmanager and Grafana (`prometheus`/`alertmanager`/`grafana.<domain>`), set by the `pve_ceph` role (`hardware/proxmox`, `observability/monitoring`).
 * **Fix**: The `pve` role orders node certificates with `force` when the ACME domains or the certificate's names differ from `pve_acme_domains`; Proxmox refuses to replace an existing certificate otherwise (`hardware/proxmox`).
 
 ## 2026-12-10
