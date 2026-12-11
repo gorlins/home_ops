@@ -3,7 +3,7 @@ type: Platform Component
 title: Proxmox
 description: The Proxmox VE cluster, its Ceph storage, and the Terraform-built VM templates.
 tags: [proxmox, ceph, terraform, iac]
-generated: { by: "process:claude-code", at: "2026-12-11T02:40:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-11T02:55:00Z" }
 verified: { by: "human:gorlins", at: "2026-11-30T03:42:24Z" }
 sources:
   - id: proxmox-tf
@@ -112,7 +112,9 @@ depend on the Talos cluster, which shouldn't be under the things that hold its o
 maintain for one daemon. MinIO or Garage on their own disks: a second storage system, without Ceph's replication and scrubbing.
 
 **Trade-offs:** Unsupported by Proxmox, so a Proxmox or Ceph upgrade may need the role adjusted (the systemd drop-in copies
-the packaged `ExecStart`). The VIP follows nginx, not radosgw, so a radosgw down on the VIP holder isn't failed over. Proxmox staff advise against RGW on
+the packaged `ExecStart`). The VIP follows nginx, not radosgw, so a radosgw down on the VIP holder isn't failed over. The dashboard's RGW pages run
+`radosgw-admin` as the `ceph` user, so `ceph-mgr` gets the `www-data` group to read Proxmox's `ceph.conf`, and with it the
+rest of `/etc/pve` outside `priv/`. Proxmox staff advise against RGW on
 MON/OSD nodes; in a three-node lab there are no other nodes.
 
 ## Run the stateful Docker hosts on Ubuntu

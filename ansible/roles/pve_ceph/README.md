@@ -43,6 +43,9 @@ When the dashboard mgr module is on, the role runs `ceph dashboard set-rgw-crede
 `dashboard`) whenever the key the dashboard holds isn't that user's, and turns on its Object Gateway pages. Set
 `pve_ceph_rgw_dashboard: false` to leave the dashboard alone.
 
+The dashboard's zonegroup and multisite pages run `radosgw-admin` as the `ceph` user, which can't read Proxmox's
+`/etc/pve/ceph.conf`; the role gives `ceph-mgr` the `www-data` group with a systemd drop-in so it can.
+
 ### Checking it
 
 Read-only:
