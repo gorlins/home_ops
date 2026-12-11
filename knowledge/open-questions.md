@@ -3,7 +3,7 @@ type: Backlog
 title: Open questions and loose ends
 description: Migrations in progress, decisions still to make, and the few facts worth recording.
 tags: [backlog]
-generated: { by: "process:claude-code", at: "2026-12-11T14:30:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-08T05:30:00Z" }
 ---
 
 # Open questions and loose ends
@@ -27,9 +27,6 @@ This bundle doesn't try to document everything: only what is worth knowing later
 
 ## Decisions to make
 
-- [ ] **How knowledge gets verified.** Adopt, change or drop the three drafts in [OKF practice](okf/index.md): merge to `main`
-      counts as owner acceptance, human verification per decision rather than per file, and immutable decision records
-      superseded by later ones. Once decided, fold the result into [Conventions](conventions.md) and `AGENTS.md`.
 - [ ] **One Gateway API implementation for both clusters that does forward auth.** Forward auth is the only reason Traefik
       still runs on Talos. The candidates are Envoy Gateway (`SecurityPolicy` ext auth), Traefik (k3s default, ForwardAuth
       middleware) and Cilium Gateway (no ext auth). Simplest wins. ([Ingress and DNS](networking/ingress-and-dns.md))

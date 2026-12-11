@@ -21,3 +21,13 @@ That runs `validate.py knowledge/ --strict`, where `--strict` fails on warnings 
 you pass replace the defaults, for example `scripts/okf/validate.sh knowledge/ --json`.
 
 CI runs the same script on every PR that touches `knowledge/` (`.github/workflows/okf-validate.yaml`).
+
+## Merge stamps
+
+`stamp_merge.py` writes a `verified` event with `x-home-ops-via: merge` into each concept a person merged or pushed
+to `main`, run by `.github/workflows/okf-stamp-merge.yaml`. Why: `knowledge/decisions/2026-12-11-merge-to-main-counts-as-verification.md`.
+To backfill every concept already on `main`, run the workflow by hand with `all` checked, or locally:
+
+```bash
+python3 scripts/okf/stamp_merge.py --actor <github-login> --all
+```

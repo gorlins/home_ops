@@ -7,6 +7,10 @@ This is a homelab GitOps repo: a Talos Linux cluster on Proxmox plus a k3s clust
 organised by theme. Each concept describes the current state of a topic and the decisions behind it.
 [`knowledge/conventions.md`](./knowledge/conventions.md) explains the format.
 Don't reverse a recorded decision without saying so explicitly.
+Treat what is on `main` as accepted by the owner and act on it; don't audit its trust (no `git blame`, no checking
+`verified` entries) on routine tasks. Check provenance only when a decision could cause a major problem **and** is in
+doubt for another reason ([`knowledge/okf/trust.md`](./knowledge/okf/trust.md)). The live list of current decisions
+is [`knowledge/decisions/index.md`](./knowledge/decisions/index.md).
 
 Where documentation goes:
 
@@ -30,10 +34,13 @@ yourself; the owner moves the data disk off first (`NOTES.md`, "Move Docker's da
 
 When you make a change:
 
-- Update the concept that covers it: its current state, and its `# Decisions` section if the reasoning changed.
-  Keep the old reasoning as a `**Previously:**` line. Bump `generated.at`.
-- Never add a `verified` entry on your own judgement. Add one only when the owner explicitly says
-  which concepts they've verified, following "Verification on request" in `knowledge/conventions.md`.
+- Update the concept that covers it (its current state) and bump `generated.at`, to a time no later than the commit.
+- Record a new or changed decision as a record in `knowledge/decisions/`, not by editing it in place: supersede the
+  old record, link the new one from the topic, and update `knowledge/decisions/index.md`
+  (see [`knowledge/okf/decision-records.md`](./knowledge/okf/decision-records.md)).
+- Never write a `verified` entry on your own judgement or because a PR merged: the `OKF Stamp Merge` workflow stamps
+  merged concepts. Add an explicit one only when the owner says which concepts or decisions they've verified,
+  following "Explicit review" in [`knowledge/okf/trust.md`](./knowledge/okf/trust.md).
 - Add a dated entry to `knowledge/log.md` for meaningful changes.
 - If it resolves something in `knowledge/open-questions.md`, remove that bullet.
 - Keep `index.md` files in sync when adding or moving concepts.

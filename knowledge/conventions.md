@@ -1,9 +1,9 @@
 ---
 type: Guide
 title: Conventions for this knowledge bundle
-description: How the bundle is organised, how to record a decision, and how to mark content as reviewed.
+description: How the bundle is organised, concept frontmatter, and the rules every concept follows; trust and decisions are in okf/.
 tags: [meta, docs]
-generated: { by: "process:claude-code", at: "2026-12-11T14:30:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-11T14:50:00Z" }
 sources:
   - id: okf-spec
     resource: https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md
@@ -16,13 +16,15 @@ This directory is an [Open Knowledge Format](https://github.com/open-knowledge-f
 (OKF) v0.3 bundle. The YAML in the rest of the repo says *what* is deployed.
 This bundle says *why*.
 
-The rules below are in force. Proposed changes to them (merge as verification, per-decision verification,
-immutable decision records) are drafts in [OKF practice](okf/index.md) until adopted.
+Two topics have their own pages in [OKF practice](okf/index.md): [Trust and verification](okf/trust.md)
+(what counts as verified, including merge to `main`, and how agents read trust) and [Recording decisions](okf/decision-records.md)
+(immutable decision records and the [live index of current decisions](decisions/index.md)).
 
 ## Layout
 
 - One directory per theme (`hardware/`, `clusters/`, `networking/`, ...). Each has an `index.md` listing its concepts.
-- One concept file per topic. A topic holds its current state **and** the decisions behind it.
+- One concept file per topic. A topic holds its current state and links the decisions behind it.
+- `decisions/` holds one record per decision, and `decisions/index.md` lists the current ones.
 - `log.md` at the root records meaningful changes, newest first.
 - `index.md` at the root carries `okf_version` and lists every concept.
 
@@ -36,69 +38,18 @@ description: One line, used in indexes and search.
 tags: [network, cni]
 status: stable                # draft | stable | deprecated (omit = stable)
 generated: { by: "human:gorlins", at: "2026-11-30T10:00:00Z" }   # last meaningful content change
-verified:  { by: "human:gorlins", at: "2026-11-30T10:05:00Z" }   # owner reviewed it
+verified:                     # see okf/trust.md; added on merge by a workflow, or on the owner's explicit review
+  - { by: "human:gorlins", at: "2026-11-30T10:05:00Z", x-home-ops-via: merge }
 sources:                      # config this knowledge is derived from
   - id: cilium-values
     resource: ../kubernetes/apps/kube-system/cilium/app/helmrelease.yaml
 ---
 ```
 
-**Trust.** Content written by an agent gets `generated.by: "process:claude-code"`
-and no `verified` entry, so OKF tools show it as *unverified*. It's fine to merge
-unverified content: the metadata says how far to trust it.
-
-To mark a concept *human-reviewed*, either add `verified: { by: "human:gorlins", at: <now> }`
-yourself, or tell an agent which concepts you've verified. Either works:
-
-- in chat or a PR comment, naming them: "verified: storage/storage-classes, networking/cilium"
-- as a PR review comment on the whole file (GitHub's file-level comment) whose text is just `verified` or `confirmed`,
-  or a comment saying just `verified` on any line of the file
-
-The agent then adds that entry with `at` set to the time you said it.
-
-Change `generated.at` whenever the content meaningfully changes. A review older than
-the content no longer counts, so a changed concept needs verifying again.
-
-### Verification on request (for agents)
-
-- Add `verified` only for concepts the owner explicitly marks as verified. That means one of:
-  - naming them ("verified: <concept>, ...")
-  - a file-level PR review comment from the owner's account whose entire text is `verified` or `confirmed`
-  - a line comment whose entire text is `verified`
-
-  Any case, with optional trailing punctuation. Each verifies the whole file. A line comment saying just `confirmed`
-  confirms that one decision (set its `Confidence` to confirmed), not the file. Never infer verification from
-  PR approval, "looks good", or a comment with any other text.
-- Use `by: "human:gorlins"` and `at` = the time of the owner's statement (for a PR comment, its
-  `created_at`), as an RFC 3339 UTC date-time.
-- Only verify a concept if its `generated.at` is no later than that time. If it changed after the
-  owner's statement, don't add the entry. Say which concepts need re-checking instead.
-- If the concept already has a `verified` entry, replace it with the new one. Don't change `generated`.
-- If the owner asks for an edit and verification together (e.g. "relabel them and treat them as verified"),
-  make the edit, bump `generated.at`, and set `verified.at` to the same time.
-- Make it its own commit and add a `**Verification**` entry to `log.md` listing the concepts.
-
-## Recording decisions
-
-Decisions live in the concept they affect, under a `# Decisions` heading. Each one
-is a `##` subsection:
-
-```markdown
-## Use Cilium instead of MetalLB for LoadBalancer IPs
-
-- **Decided:** 2025-xx (approx) · **Confidence:** confirmed | inferred
-
-**Why:** ...
-**Alternatives:** ...
-**Trade-offs:** ...
-```
-
-When a decision changes, edit it in place and keep the old reasoning in a
-`**Previously:**` line (what was chosen before and why it was dropped). Add a
-`log.md` entry. When a decision is big enough to need its own page, create a
-concept for it and link to it from the topic.
-
-`Confidence: inferred` means it was reconstructed from the repo, not stated by the owner.
+**Trust** and **decisions** are covered in [Trust and verification](okf/trust.md) and
+[Recording decisions](okf/decision-records.md). In short: agent-written content gets `generated.by: "process:claude-code"`;
+anything on `main` is accepted, and stamped as such; bump `generated.at` on every meaningful change; new decisions are records
+in `decisions/`.
 
 ## Rules
 
@@ -137,6 +88,7 @@ coding agents. OKF is plain Markdown with a small, open spec, so any tool can re
 **Alternatives:** A wiki or Notion page drifts from the config and isn't reviewed.
 YAML comments can't hold cross-cutting decisions. Numbered ADRs (the first draft of
 this bundle) order decisions by time rather than by topic, and scatter one topic
-across many files.
+across many files. **Later:** dated decision records were adopted after all, with topics and a live index as the
+entry point, which answers that objection ([Record decisions as immutable records](decisions/2026-12-11-immutable-decision-records.md)).
 
 **Trade-offs:** It takes discipline to keep up to date.
