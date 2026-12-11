@@ -1,5 +1,5 @@
-# Configure the bare-metal hosts.
-#   ansible-playbook ansible/playbooks/bare_metal.yml [--limit pve-1]
+# Configure the proxmox hosts.
+#   ansible-playbook ansible/playbooks/proxmox.yml [--limit pve-1]
 
 - name: Proxmox VE nodes
   hosts: proxmox
