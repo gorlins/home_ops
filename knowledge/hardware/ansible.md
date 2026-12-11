@@ -3,7 +3,7 @@ type: Platform Component
 title: Ansible
 description: How non-Talos hosts are configured with Ansible, and how the inventory combines static bare metal with Proxmox VMs discovered by tag.
 tags: [ansible, inventory, proxmox, iac]
-generated: { by: "process:claude-code", at: "2026-12-11T04:35:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-11T05:00:00Z" }
 sources:
   - id: ansible-dir
     resource: ../../ansible
@@ -133,20 +133,24 @@ same `ci.keys` list, rather than `.pub` files in the repo.
 
 **Previously:** The private repo's `common` role added two `.pub` files to every host.
 
-## Komodo's secrets stay on its host
+## Komodo's secrets in SOPS
 
-- **Decided:** 2026-12-08 (agent) · **Confidence:** proposed
+- **Decided:** 2026-12-11 (owner) · **Confidence:** confirmed
 
-**Why:** Komodo Core's JWT and webhook secrets would let anyone who reaches Komodo log in or trigger deploys. Komodo itself is
-LAN-only and won't be exposed to the internet (some services it deploys, such as Nextcloud, will be). No one needs these
-secrets outside the host, so generating them there keeps them out of git entirely. The role
-writes `/etc/komodo/secrets.env` once and never touches it again, because Mongo keeps the password it was created with.
+**Why:** Komodo's database lives on Docker's data disk, which moves to a rebuilt VM, and the owner wants no other state on
+the VM's own disk to copy by hand. So everything in `/etc/komodo` comes from Ansible: Core's secrets are in
+`host_vars/komodo.sops.yaml`, encrypted with the infra key. That follows the rule for LAN secrets, since Komodo is
+LAN-only and won't be exposed to the internet (some services it deploys, such as Nextcloud, will be). Core's database
+backups moved from `/etc/komodo/backups` to a named volume, onto the data disk. Agents use a privileged onboarding key, also in SOPS,
+so a rebuilt agent re-registers its new key pair on its own.
 
-**Trade-offs:** The secrets are on the VM's root disk, while Mongo is on Docker's data disk, which moves to a rebuilt VM
-(see [Compose stacks](../apps/compose-stacks.md)). So `secrets.env` has to be copied across by hand (`NOTES.md`); the role
-stops rather than generate new secrets next to an existing database.
+**Trade-offs:** Mongo keeps the password it was created with, so `komodo_database_password` must never change on its
+own. The JWT and webhook secrets would let anyone who reaches Komodo log in or trigger deploys; they are as safe as the
+infra key. A privileged onboarding key can replace any Server's key in Core.
 
-**Previously:** All of Komodo's secrets were in plaintext in the private repo's `compose.env`.
+**Previously:** Generated once on the host into `/etc/komodo/secrets.env` and never committed (2026-12-08), which meant
+copying that file by hand whenever the VM was rebuilt. Before that, all of Komodo's secrets were in plaintext in the
+private repo's `compose.env`.
 
 ## Komodo Periphery as a systemd service, from our own role
 

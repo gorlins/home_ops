@@ -98,3 +98,25 @@ The kernel mount needs Linux 7.0+ on the client for an `aes256k` key. A host on 
 The keyring is read by `mount.ceph` in userspace too, so `ceph-common` must be 19.2.6+ or 20.2.4+. Debian trixie's own is Reef (18.2),
 so on trixie the role installs it from Proxmox's `ceph-tentacle` repository, and it fails early if the installed version is too old.
 
+
+## Komodo secrets
+
+Core's secrets live in `inventory/host_vars/komodo.sops.yaml`. The agents' privileged onboarding key lives in
+`inventory/group_vars/tag_komodo_agent.sops.yaml`. Both use the infra key. The variables are listed in each role's
+`defaults/main.yml`. Nothing under `/etc/komodo` is generated on the host, so a rebuilt VM gets the same files.
+
+To carry over an existing Core's secrets, which Mongo needs (they're in `/etc/komodo/compose.env` before this role
+first runs, and in `secrets.env` after):
+
+```bash
+ssh komodo "sudo grep -hE '^KOMODO_(DATABASE_PASSWORD|INIT_ADMIN_PASSWORD|JWT_SECRET|WEBHOOK_SECRET|AWS_[A-Z_]+)=.' \
+    /etc/komodo/compose.env /etc/komodo/secrets.env 2>/dev/null" \
+  | awk '{ i = index($0, "="); printf "%s: '\''%s'\''\n", tolower(substr($0, 1, i - 1)), substr($0, i + 1) }' \
+  | sops encrypt --filename-override ansible/inventory/host_vars/komodo.sops.yaml --input-type yaml --output-type yaml \
+  > ansible/inventory/host_vars/komodo.sops.yaml
+sops ansible/inventory/host_vars/komodo.sops.yaml   # check it, then commit
+```
+
+For a new Core, write the file with `sops` and fill in random values. For the agents, create a privileged onboarding
+key in the Komodo UI (Settings > Onboarding) and save it as `komodo_periphery_onboarding_key` in
+`group_vars/tag_komodo_agent.sops.yaml`.

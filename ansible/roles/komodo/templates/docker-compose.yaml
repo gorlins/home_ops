@@ -102,3 +102,5 @@ volumes:
   mongo-config:
   # Core / Periphery
   keys:
+  # Core's database backups (COMPOSE_KOMODO_BACKUPS_PATH)
+  backups:

@@ -4,7 +4,7 @@ title: Secret inventory
 description: Every credential committed to this public repo, whether it works from the internet, how to revoke it, and the scope it should have.
 tags: [security, secrets, sops, inventory]
 status: draft
-generated: { by: "process:claude-code", at: "2026-12-10T14:00:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-11T05:00:00Z" }
 sources:
   - id: sops-config
     resource: ../../.sops.yaml
@@ -44,6 +44,7 @@ Key names are readable in the repo because SOPS only encrypts `data` / `stringDa
 | [`talos/talsecret.sops.yaml`](../../talos/talsecret.sops.yaml) | Talos machine secrets (cluster CAs, signing keys, bootstrap tokens) | No. The Talos and Kubernetes APIs are LAN-only | Can't be revoked. Needs CA rotation (`talosctl rotate-ca`); the etcd CA can't be rotated in place | Usable only from the management network |
 | [`secrets.enc.yaml`](../../secrets.enc.yaml) | Proxmox API token for Terraform. Infra key since 2026-12-04; older history is under the Flux key | No. Proxmox is LAN-only | Delete the token in Proxmox | A dedicated user, a privilege-separated token, only the roles Terraform needs |
 | [`terraform_data_secrets.enc.yaml`](../../terraform_data_secrets.enc.yaml) | Cloud-init user for templated VMs. Infra key since 2026-12-04; older history is under the Flux key | No | Change it on every VM built since | SSH public keys only. No password login over SSH |
+| `ansible/inventory/host_vars/komodo.sops.yaml`, `group_vars/tag_komodo_agent.sops.yaml` (owner creates them) | Komodo Core's database password, JWT and webhook secrets; the agents' privileged onboarding key | No. Komodo is LAN-only | Change the JWT/webhook secrets and restart Core; delete the onboarding key in Komodo. The database password must be changed in Mongo first | Infra key only |
 | [`gitea-runner`](../../kubernetes/apps/gitea-runner/runner/app/secret.sops.yaml) | Runner registration token (instance-level) | No. Gitea is LAN-only | Reset it in Gitea admin | Org or repo level rather than instance |
 | [`grafana`](../../kubernetes/apps/observability/grafana/app/secret.sops.yaml) | Grafana admin user | No | Change the password | Break-glass only; daily use through SSO |
 | [`components/common/sops/sops-age.sops.yaml`](../../kubernetes/components/common/sops/sops-age.sops.yaml) | The age private key for Flux | Decrypts the Kubernetes rows above and, until it moves, the Talos PKI. Not the Terraform files since 2026-12-04 | Can't be revoked, only replaced. History stays readable with the old key | Only the files Flux needs (see [Secrets](../gitops/secrets.md)) |

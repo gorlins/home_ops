@@ -1,0 +1,9 @@
+# Secrets, set in SOPS (inventory/host_vars/komodo.sops.yaml). Komodo is LAN-only, so they follow the rule for
+# LAN secrets: encrypted in the repo with the infra key. Required:
+komodo_database_password: ""  # Mongo keeps the password it was created with: never change it on its own
+komodo_jwt_secret: ""
+komodo_webhook_secret: ""
+# Optional:
+komodo_init_admin_password: ""  # only used when Core creates its first admin user
+komodo_aws_access_key_id: ""  # AWS builders
+komodo_aws_secret_access_key: ""
