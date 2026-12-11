@@ -3,7 +3,7 @@ type: Platform Component
 title: Ansible
 description: How non-Talos hosts are configured with Ansible, and how the inventory combines static bare metal with Proxmox VMs discovered by tag.
 tags: [ansible, inventory, proxmox, iac]
-generated: { by: "process:claude-code", at: "2026-12-11T04:30:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-11T04:35:00Z" }
 sources:
   - id: ansible-dir
     resource: ../../ansible
@@ -137,8 +137,9 @@ same `ci.keys` list, rather than `.pub` files in the repo.
 
 - **Decided:** 2026-12-08 (agent) · **Confidence:** proposed
 
-**Why:** Komodo Core's JWT and webhook secrets would let anyone who reaches Komodo log in or trigger deploys, and it isn't settled
-whether Komodo is reachable from the internet. Generating them on the host keeps them out of git whatever the answer. The role
+**Why:** Komodo Core's JWT and webhook secrets would let anyone who reaches Komodo log in or trigger deploys. Komodo itself is
+LAN-only and won't be exposed to the internet (some services it deploys, such as Nextcloud, will be). No one needs these
+secrets outside the host, so generating them there keeps them out of git entirely. The role
 writes `/etc/komodo/secrets.env` once and never touches it again, because Mongo keeps the password it was created with.
 
 **Trade-offs:** The secrets are on the VM's root disk, while Mongo is on Docker's data disk, which moves to a rebuilt VM
