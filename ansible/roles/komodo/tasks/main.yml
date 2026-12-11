@@ -19,6 +19,7 @@
   become: true
   ansible.builtin.command: grep -q '^KOMODO_DATABASE_PASSWORD=.' /etc/komodo/compose.env
   register: komodo_old_secrets
+  check_mode: false  # read-only, and --check needs its result
   changed_when: false
   failed_when: false
   when: not komodo_secrets_file.stat.exists
@@ -43,6 +44,7 @@
   become: true
   ansible.builtin.command: docker volume inspect komodo_mongo-data
   register: komodo_existing_db
+  check_mode: false  # read-only, and --check needs its result
   changed_when: false
   failed_when: false
   when:

@@ -14,6 +14,7 @@
     - name: Find the old keys volume
       ansible.builtin.command: docker volume inspect --format '{{ "{{" }} .Mountpoint {{ "}}" }}' komodo_keys
       register: komodo_periphery_old_keys
+      check_mode: false  # read-only, and --check needs its result
       changed_when: false
       failed_when: false
 
