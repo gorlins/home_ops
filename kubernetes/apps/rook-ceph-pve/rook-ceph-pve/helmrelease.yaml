@@ -44,21 +44,13 @@ spec:
     cephObjectStores: {}
 
     monitoring:
-      enabled: true
-      externalMgrPrometheusPort: 9283
-      externalMgrEndpoints:  # Apparently it can't use it's own config to find these
-        - ip: "10.10.10.63"
-        - ip: "10.10.10.64"
-        - ip: "10.10.10.72"
-      # Create Prometheus rules for alerting
+      # Off so that Rook doesn't write its own ServiceMonitor, which labels every Ceph metric cluster="rook-ceph-pve".
+      # monitoring.yaml scrapes the Proxmox mgrs instead, with the cluster label set.
+      # TODO: turn back on (with externalMgrPrometheusPort 9283 and externalMgrEndpoints 10.10.10.63/64/72) once the
+      # Rook release in use has monitoring.relabelings; see monitoring.yaml.
+      enabled: false
+      # The chart renders the PrometheusRules whenever this is set, independent of enabled.
       createPrometheusRules: true
-      # Rook's ServiceMonitor labels every Ceph metric cluster="rook-ceph-pve" (the namespace), which is the name the
-      # Grafana Ceph dashboards show.
-      # TODO: once the Rook release in use has monitoring.relabelings (on Rook's master, not in v1.21.3), relabel
-      # cluster to the Proxmox cluster's name:
-      #   relabelings:
-      #     - targetLabel: cluster
-      #       replacement: <name>
 
 #    route:
 #      dashboard:

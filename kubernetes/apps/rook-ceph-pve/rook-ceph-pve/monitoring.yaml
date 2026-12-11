@@ -1,0 +1,67 @@
+# Scrape config for the Proxmox Ceph mgrs' prometheus module (port 9283 on each node's Ceph public address).
+#
+# Rook would write these itself with monitoring.enabled (helmrelease.yaml), but its ServiceMonitor hard-codes
+# cluster="<namespace>" (rook-ceph-pve), which is the name the Grafana Ceph dashboards then show. Rook v1.21.3 can't
+# change that, so monitoring.enabled is off and Flux owns all three objects under Rook's names: the objects Rook made
+# before are taken over in place rather than duplicated. Keep exactly one ServiceMonitor on these targets: two used to
+# scrape them, so every Ceph series existed twice and Grafana's joins failed with "found duplicate series for the
+# match group".
+#
+# TODO: go back to Rook's own objects once the Rook release in use has monitoring.relabelings (on Rook's master, not
+# in v1.21.3); set the cluster relabel below there instead and delete this file.
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: rook-ceph-mgr-external
+  labels:
+    app: rook-ceph-mgr
+    rook_cluster: rook-ceph-pve
+spec:
+  type: ClusterIP
+  # No selector: the targets are outside Kubernetes, listed in the Endpoints below.
+  ports:
+    - name: http-external-metrics
+      port: 9283
+      protocol: TCP
+---
+apiVersion: v1
+kind: Endpoints
+metadata:
+  name: rook-ceph-mgr-external
+  labels:
+    app: rook-ceph-mgr
+    rook_cluster: rook-ceph-pve
+subsets:
+  - addresses:
+      - ip: "10.10.10.63"
+      - ip: "10.10.10.64"
+      - ip: "10.10.10.72"
+    ports:
+      - name: http-external-metrics
+        port: 9283
+        protocol: TCP
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: rook-ceph-mgr
+  labels:
+    team: rook
+spec:
+  namespaceSelector:
+    matchNames:
+      - rook-ceph-pve
+  selector:
+    matchLabels:
+      app: rook-ceph-mgr
+      rook_cluster: rook-ceph-pve
+  endpoints:
+    - port: http-external-metrics
+      path: /metrics
+      interval: 10s
+      honorLabels: true
+      relabelings:
+        # The name the Grafana Ceph dashboards show in their cluster picker.
+        - targetLabel: cluster
+          replacement: ceph
