@@ -23,12 +23,16 @@
   failed_when: false
   when: not komodo_secrets_file.stat.exists
 
-- name: Stop if the secrets are still in compose.env
-  ansible.builtin.fail:
-    msg: >-
-      /etc/komodo/compose.env on {{ inventory_hostname }} still holds the secrets, and this role would overwrite it.
-      Move the KOMODO_DATABASE_PASSWORD, KOMODO_INIT_ADMIN_PASSWORD, KOMODO_JWT_SECRET, KOMODO_WEBHOOK_SECRET and
-      KOMODO_AWS_* lines into /etc/komodo/secrets.env (mode 0600), then run again.
+# TODO: remove once the komodo host has run this role once (it then has secrets.env).
+- name: Move the secrets out of an old compose.env
+  become: true
+  ansible.builtin.shell: >-
+    set -o pipefail && umask 077 &&
+    grep -E '^KOMODO_(DATABASE_PASSWORD|INIT_ADMIN_PASSWORD|JWT_SECRET|WEBHOOK_SECRET|AWS_[A-Z_]+)=' /etc/komodo/compose.env
+    > /etc/komodo/secrets.env.tmp && mv /etc/komodo/secrets.env.tmp /etc/komodo/secrets.env
+  args:
+    executable: /bin/bash
+  changed_when: true
   when:
     - not komodo_secrets_file.stat.exists
     - komodo_old_secrets.rc == 0
@@ -41,7 +45,9 @@
   register: komodo_existing_db
   changed_when: false
   failed_when: false
-  when: not komodo_secrets_file.stat.exists
+  when:
+    - not komodo_secrets_file.stat.exists
+    - komodo_old_secrets.rc != 0
 
 - name: Stop if the database exists without its secrets
   ansible.builtin.fail:
@@ -50,6 +56,7 @@
       Copy secrets.env from the VM this data disk came from (mode 0600), then run again.
   when:
     - not komodo_secrets_file.stat.exists
+    - komodo_old_secrets.rc != 0
     - komodo_existing_db.rc == 0
 
 - name: Generate the secrets on a new host
@@ -66,7 +73,9 @@
       KOMODO_JWT_SECRET={{ lookup('ansible.builtin.password', '/dev/null', length=48, chars=['ascii_letters', 'digits']) }}
       KOMODO_WEBHOOK_SECRET={{ lookup('ansible.builtin.password', '/dev/null', length=48, chars=['ascii_letters', 'digits']) }}
   no_log: true
-  when: not komodo_secrets_file.stat.exists
+  when:
+    - not komodo_secrets_file.stat.exists
+    - komodo_old_secrets.rc != 0
 
 - name: Render the compose files
   become: true
