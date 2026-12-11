@@ -76,6 +76,8 @@
       changed_when: false
       check_mode: false  # read-only; later tasks need its output under --check
 
+    # beast is radosgw's built-in HTTP server (Boost.Beast), its default frontend since Nautilus; each endpoint= is
+    # an address it listens on.
     - name: Listen on localhost and the Ceph public address
       ansible.builtin.set_fact:
         pve_ceph_rgw_frontends: >-
