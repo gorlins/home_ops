@@ -14,12 +14,8 @@
         mode: "0755"
 
     - name: Give ceph-mgr the www-data group
-      ansible.builtin.copy:
-        content: |
-          # {{ ansible_managed }}
-          # Lets radosgw-admin, run by the dashboard as ceph, read /etc/pve/ceph.conf. See tasks/rgw_dashboard.yml.
-          [Service]
-          SupplementaryGroups=www-data
+      ansible.builtin.template:  # ansible_managed is only defined in templates, not copy content
+        src: ceph-mgr-pve-ceph-conf.conf
         dest: /etc/systemd/system/ceph-mgr@.service.d/pve-ceph-conf.conf
         mode: "0644"
       notify: Restart ceph-mgr
