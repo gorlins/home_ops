@@ -1,0 +1,28 @@
+# Virtual IP for the Proxmox UI and the Ceph dashboard (pve.<domain> and ceph.<domain> point at it).
+# keepalived (templates/keepalived.conf) holds it on one node with a working nginx and moves it on failure.
+# Empty turns keepalived off. Must be a free LAN address outside the DHCP range.
+# Every node's certificate must also carry pve.<domain> and ceph.<domain> (pve_acme_domains below).
+pve_vip_address: ""
+pve_vip_prefix: 24
+# The bridge on the LAN the address belongs to.
+pve_vip_interface: vmbr0
+# VRRP priority (1-254): the healthy node with the highest one holds the VIP. Raise it in host_vars for the node
+# that should normally serve the UIs.
+pve_vip_priority: 100
+# VRRP router id, unique on the LAN (1-255).
+pve_vip_router_id: 52
+
+
+# Names in each node's Proxmox certificate (pveproxy-ssl.pem), ordered through the ACME DNS plugin so any node can
+# hold the VIP and still present a valid certificate for pve.<domain> and ceph.<domain>. nginx serves the same
+# certificate for the Proxmox UI, the Ceph dashboard and S3. Set through the API (tasks/acme.yml).
+pve_acme_domains:
+  - "{{ inventory_hostname }}.{{ home_domain }}"
+  - "{{ inventory_hostname | replace('pve-', 'ceph-') }}.{{ home_domain }}"
+  - "pve.{{ home_domain }}"
+  - "ceph.{{ home_domain }}"
+# The ACME account and DNS plugin, configured cluster-wide in Datacenter > ACME (plugin credentials stay there).
+pve_acme_account: soybagel
+pve_acme_plugin: soybagel-com
+# Ansible's Proxmox API token, shared with the dynamic inventory (privileges in ansible/README.md, "Proxmox API token").
+pve_acme_credentials_file: "{{ playbook_dir }}/../proxmox.sops.yaml"

@@ -3,7 +3,7 @@ type: Platform Component
 title: Proxmox
 description: The Proxmox VE cluster, its Ceph storage, and the Terraform-built VM templates.
 tags: [proxmox, ceph, terraform, iac]
-generated: { by: "process:claude-code", at: "2026-12-10T13:50:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-10T14:30:00Z" }
 verified: { by: "human:gorlins", at: "2026-11-30T03:42:24Z" }
 sources:
   - id: proxmox-tf
@@ -26,6 +26,18 @@ sources:
 - The Ceph mgr dashboard is enabled by the `pve_ceph` Ansible role ([`dashboard.yml`](../../ansible/roles/pve_ceph/tasks/dashboard.yml)),
   which also installs its optional Python dependencies. It was off from May to December 2026 after Proxmox's early
   Ceph 20.2 packages crashed it (missing `smb` mgr module); 20.2.5 fixed that.
+  It is served at `https://ceph.<domain>` by nginx on each node, beside the Proxmox UI, with the node's Proxmox
+  (ACME) certificate. nginx tries every mgr and skips the standbys, which answer 503
+  ([`ceph-dashboard.conf`](../../ansible/roles/pve_ceph/templates/ceph-dashboard.conf)).
+- `pve.<domain>` (A record) and `ceph.<domain>` (CNAME to it) point at a virtual IP on the LAN bridge `vmbr0` that
+  keepalived floats across the nodes ([`vip.yml`](../../ansible/roles/pve/tasks/vip.yml), address in
+  [`group_vars/proxmox.yml`](../../ansible/inventory/group_vars/proxmox.yml)). `pve-3`, the newest and largest node,
+  has the highest priority, then `pve-2`; the preferred node takes the VIP back a minute after it is healthy again. Every node's ACME
+  certificate carries both shared names besides its own `pve-N`/`ceph-N`, ordered through the Cloudflare DNS plugin,
+  so whichever node holds the VIP presents a valid certificate. The `pve` role sets the domains through the API with
+  `community.proxmox.proxmox_acme_certificate` ([`acme.yml`](../../ansible/roles/pve/tasks/acme.yml)), using a
+  Ansible's one Proxmox API token (`ansible/README.md`). The owner wants Proxmox configured with `community.proxmox`
+  modules, not raw `pvenode` commands; where no module exists, the steps are documented instead.
 - The cluster VMs use the `cluster` bridge.
 - Templates are defined in [`proxmox.tf`](../../proxmox.tf): Ubuntu 20/22/24/26 LTS, Debian 12/13, openSUSE MicroOS.
   A cloud-init vendor snippet installs `qemu-guest-agent`.
@@ -35,6 +47,24 @@ sources:
 - Terraform state lives in HCP Terraform (org `soybagel`, workspace `local`). Secrets come from SOPS (see [Secrets](../gitops/secrets.md)).
 
 # Decisions
+
+## Float a keepalived VIP across the Proxmox nodes for the web UIs
+
+- **Decided:** 2026-12-10 · **Confidence:** confirmed
+
+**Why:** Every node already runs nginx in front of the Proxmox UI, the Ceph dashboard and S3, so any node can answer
+`pve.<domain>` and `ceph.<domain>`. keepalived (VRRP) puts one address on a node whose nginx answers and moves it when
+that node or its nginx fails, with no extra machines. It doesn't depend on Kubernetes, which matters because the
+Proxmox UI is most needed when the clusters on top of it are broken.
+
+**Alternatives:** A pair of HAProxy + keepalived load-balancer VMs (the unfinished `haproxy` role in the old private
+Ansible repo): more machines to run, and they live on the cluster they front. A Kubernetes ingress: circular, since
+the cluster runs on Proxmox. DNS pointing at one node (what it did before): no failover. A second VIP on the `cluster` network for
+`ceph.<domain>`: the dashboard is a browser UI used from the LAN, so one address is simpler.
+
+**Trade-offs:** nginx on the VIP holder proxies the Ceph dashboard to the active mgr on another node in plain HTTP
+over the Ceph network. Each node orders a certificate with the shared names, so the DNS plugin must keep working, and the role needs the ACME
+API token (`ansible/proxmox.sops.yaml`) to manage the certificates.
 
 ## Run cluster nodes as Proxmox VMs on local storage
 

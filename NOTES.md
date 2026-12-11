@@ -146,3 +146,4 @@ To hand the disk to a replacement VM, shut both down and reassign it: in the Pro
 VM's Hardware, then Disk Action > Reassign Owner; or `qm disk move $OLD scsi1 --target-vmid $NEW --target-disk scsi1`.
 Never attach it to two running VMs. Deleting or replacing a VM deletes the disks it owns, including a Terraform-driven
 replacement: move the disk off first.
+

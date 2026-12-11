@@ -1,0 +1,18 @@
+# Names nginx answers with the Ceph dashboard (templates/ceph-dashboard.conf). Each must be in the node's Proxmox
+# certificate (pveproxy-ssl.pem, ordered by ACME in the Proxmox UI); a name missing from it gets a certificate warning.
+# ceph.<domain> points at the Proxmox VIP (pve role, keepalived), like pve.<domain>; ceph-N.<domain> name each node.
+pve_ceph_dashboard_server_names:
+  - "ceph.{{ home_domain }}"
+  - "~^ceph-\\d+\\.{{ home_domain | regex_escape }}$"
+
+# The dashboard's plain-HTTP port on every mgr. TLS ends at nginx.
+pve_ceph_dashboard_port: 8080
+
+# Dashboard options in the monitors' config database (ceph config set mgr mgr/dashboard/<key>), set when they differ.
+# Values are strings, compared with what `ceph config get` prints.
+pve_ceph_dashboard_settings:
+  ssl: "false"                                       # plain HTTP to nginx, which holds the certificate
+  server_port: "{{ pve_ceph_dashboard_port }}"
+  # Standby mgrs answer with this error instead of redirecting to the active mgr's IP; nginx skips a 503.
+  standby_behaviour: error
+  standby_error_status_code: "503"

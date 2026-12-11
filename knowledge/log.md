@@ -1,6 +1,8 @@
 # Directory Update Log
 
 ## 2026-12-10
+* **Decision**: `pve.<domain>` and `ceph.<domain>` move to a keepalived VIP on the Proxmox nodes, and every node's ACME certificate now carries both names (set by the `pve` role with `community.proxmox`), so the UIs survive a node going down. Before, `pve.<domain>` was a CNAME to `pve-3` (`hardware/proxmox`).
+* **Update**: The Ceph dashboard is served over HTTPS as `ceph.<domain>` by each Proxmox node's nginx with the Proxmox certificate, instead of plain HTTP on the active mgr's IP. Standby mgrs answer 503 so nginx finds the active one; the Proxmox UI is now nginx's explicit default server (`hardware/proxmox`).
 * **Fix**: The `pve_ceph` role turns the Ceph mgr dashboard back on and installs `python3-jmespath` and `python3-xmltodict`. It had been off since Proxmox's Ceph 20.2.1 crashed it on a missing `smb` mgr module, which 20.2.5 ships again (`hardware/proxmox`).
 * **Decision**: komodo and nextcloud-aio move to Ubuntu 26.04 with the existing Ansible roles, reversing the Fedora CoreOS choice of 2026-12-09: CoreOS applies its config only on first boot, so changing these stateful hosts would mean rebuilding them. `coreos.tf` is switched off and kept for a possible k3s move; `butane/README.md` records what the test VM taught (`hardware/proxmox`).
 

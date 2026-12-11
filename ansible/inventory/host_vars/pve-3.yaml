@@ -1,0 +1,2 @@
+# The newest and largest Proxmox node: it normally holds the VIP for pve.<domain> and ceph.<domain>.
+pve_vip_priority: 150
