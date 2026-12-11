@@ -10,6 +10,13 @@ description: How this homelab is built and why. Covers hardware, clusters, GitOp
 * [Conventions](conventions.md) - How to write and update this bundle, including how decisions are recorded
 * [Open questions](open-questions.md) - Loose ends, migrations in progress, decisions still to make
 
+# OKF practice
+
+* [Current practice](okf/current-practice.md) - Where the existing OKF guidance lives, what it says, and where it falls short
+* [Merge as verification](okf/merge-as-verification.md) - Treat content merged to `main` by the owner as human-accepted (draft)
+* [Verification granularity](okf/verification-granularity.md) - Verify decisions, not files; machines check facts (draft)
+* [Decision records](okf/decision-records.md) - Immutable, dated decision records in MADR shape, superseded rather than edited (draft)
+
 # Hardware
 
 * [Nodes](hardware/nodes.md) - Every machine in both clusters, with IPs, roles and disks

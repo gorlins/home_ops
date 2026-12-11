@@ -3,7 +3,7 @@ type: Guide
 title: Conventions for this knowledge bundle
 description: How the bundle is organised, how to record a decision, and how to mark content as reviewed.
 tags: [meta, docs]
-generated: { by: "process:claude-code", at: "2026-12-04T05:00:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-11T14:30:00Z" }
 sources:
   - id: okf-spec
     resource: https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md
@@ -15,6 +15,9 @@ sources:
 This directory is an [Open Knowledge Format](https://github.com/open-knowledge-format/open-knowledge-format)
 (OKF) v0.3 bundle. The YAML in the rest of the repo says *what* is deployed.
 This bundle says *why*.
+
+The rules below are in force. Proposed changes to them (merge as verification, per-decision verification,
+immutable decision records) are drafts in [OKF practice](okf/index.md) until adopted.
 
 ## Layout
 
