@@ -23,7 +23,8 @@ ansible-playbook ansible/playbooks/k3s/site.yml
 
 | Playbook | What |
 |----------|------|
-| `playbooks/proxmox.yml` | Proxmox nodes (`pve`, `pve_ceph`) and the backup server (`pbs`) |
+| `playbooks/proxmox.yml` | Proxmox nodes (`pve`) and the backup server (`pbs`) |
+| `playbooks/ceph.yml` | Ceph extras on the Proxmox nodes (`pve_ceph`): the dashboard and RGW. Run after `proxmox.yml`, which sets up nginx |
 | `playbooks/update_all.yml` | `apt full-upgrade` one host at a time, rebooting where needed. Proxmox nodes go first (`pve_upgrade`) and wait for Ceph |
 | `playbooks/vms.yml` | Debian/Ubuntu VMs (`qemu_vm`, `common`), Nextcloud AIO's Caddy, CephFS mounts, and Docker data disks (`docker_data_disk`, hosts tagged `docker-data`) |
 | `playbooks/k3s/` | The k3s cluster |
@@ -73,6 +74,10 @@ Then create the credentials file from the template. `.sops.yaml` encrypts it to 
 cp ansible/proxmox.sops.yaml.example /tmp/p.yaml   # fill in the values
 sops encrypt --filename-override ansible/proxmox.sops.yaml /tmp/p.yaml > ansible/proxmox.sops.yaml && rm /tmp/p.yaml
 ```
+
+## Ceph RGW (S3)
+
+`roles/pve_ceph` runs Ceph RGW on the Proxmox nodes (`ceph.yml`). S3 users and buckets aren't managed by it. See [`roles/pve_ceph/README.md`](roles/pve_ceph/README.md).
 
 ## CephFS mounts
 

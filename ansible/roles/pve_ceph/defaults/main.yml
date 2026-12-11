@@ -28,3 +28,30 @@ pve_ceph_dashboard_settings:
   GRAFANA_API_URL: "https://grafana.{{ home_domain }}"
   GRAFANA_FRONTEND_API_URL: "https://grafana.{{ home_domain }}"
   GRAFANA_API_SSL_VERIFY: "true"
+
+# Ceph RGW (S3) on the Proxmox nodes. See README.md in this role for what it does and how to use it.
+
+# Run an RGW daemon on these Proxmox nodes. Proxmox nodes not listed have the daemon stopped and disabled.
+# One per node, so S3 survives a node going down. Clients use ceph.<domain>, which follows the Proxmox VIP
+# (pve role, keepalived), or a node's own ceph-N.<domain>.
+pve_ceph_rgw_hosts: "{{ groups['proxmox'] }}"
+
+# The RGW daemon listens on localhost only, in plain HTTP; nginx serves it over TLS on the port below.
+pve_ceph_rgw_port: 7480
+# HTTPS port for S3 on each node, terminated by nginx with the node's Proxmox certificate (the one the
+# web UI on 443 uses), so clients connect to https://ceph.<domain>:<port>.
+pve_ceph_rgw_https_port: 7443
+
+# Cipher of new RGW cephx keys. radosgw is userspace and on the Proxmox Ceph release, which reads aes256k.
+pve_ceph_rgw_key_type: aes256k
+
+# Ceph options for every RGW daemon, stored in the monitors' config database (ceph config set client.rgw.<node>),
+# not in ceph.conf. rgw_frontends is added by the role from pve_ceph_rgw_port.
+pve_ceph_rgw_config: {}
+
+# Connect the Ceph dashboard's Object Gateway pages to RGW (when the dashboard module is on). They also need
+# python3-xmltodict on the mgr nodes (dashboard.yml installs it).
+pve_ceph_rgw_dashboard: true
+
+# Internal: every option the role sets in the config database.
+pve_ceph_rgw_settings: "{{ {'rgw_frontends': 'beast endpoint=127.0.0.1:' ~ pve_ceph_rgw_port} | combine(pve_ceph_rgw_config) }}"

@@ -11,3 +11,5 @@ collections:
     version: 1.2.2
   - name: ansible.posix  # mount in the cephfs_client and partition roles
     version: 2.2.2
+  - name: community.general  # ini_file in the pve_ceph role
+    version: 14.1.0

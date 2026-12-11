@@ -1,0 +1,53 @@
+# The dashboard's Object Gateway pages talk to RGW as an S3 user of their own, "dashboard", whose keys the mgr
+# keeps in its config database. set-rgw-credentials creates that user and stores its keys. It runs when the
+# stored access key isn't the user's (e.g. stale keys from an earlier hand-made RGW), and only while the
+# dashboard module is on.
+- name: Connect the Ceph dashboard to RGW
+  when: pve_ceph_rgw_hosts | length > 0 and pve_ceph_rgw_dashboard | bool
+  run_once: true
+  delegate_to: "{{ pve_ceph_rgw_hosts | first }}"
+  block:
+    - name: Read the enabled mgr modules
+      ansible.builtin.command: ceph mgr module ls --format json
+      register: pve_ceph_rgw_mgr_modules
+      changed_when: false
+      check_mode: false  # read-only; later tasks need its output under --check
+
+    - name: Connect the dashboard
+      when: "'dashboard' in (pve_ceph_rgw_mgr_modules.stdout | from_json).enabled_modules"
+      block:
+        - name: Read the dashboard's RGW user
+          ansible.builtin.command: radosgw-admin user info --uid dashboard
+          register: pve_ceph_rgw_dashboard_user
+          changed_when: false
+          check_mode: false  # read-only; later tasks need its output under --check
+          failed_when: false
+          no_log: true
+
+        - name: Read the RGW key the dashboard holds
+          ansible.builtin.command: ceph dashboard get-rgw-api-access-key
+          register: pve_ceph_rgw_dashboard_key
+          changed_when: false
+          check_mode: false  # read-only; later tasks need its output under --check
+          failed_when: false
+          no_log: true
+
+        - name: Give the dashboard its RGW credentials
+          ansible.builtin.command: ceph dashboard set-rgw-credentials
+          when: >-
+            pve_ceph_rgw_dashboard_user.rc != 0
+            or (pve_ceph_rgw_dashboard_user.stdout | from_json)['keys'] | map(attribute='access_key')
+               | select('equalto', pve_ceph_rgw_dashboard_key.stdout | trim) | list | length == 0
+          changed_when: true
+          no_log: true
+
+        - name: Read the dashboard's RGW feature toggle
+          ansible.builtin.command: ceph config get mgr mgr/dashboard/FEATURE_TOGGLE_RGW
+          register: pve_ceph_rgw_dashboard_toggle
+          changed_when: false
+          check_mode: false  # read-only; later tasks need its output under --check
+
+        - name: Turn on the dashboard's Object Gateway pages
+          ansible.builtin.command: ceph dashboard feature enable rgw
+          when: pve_ceph_rgw_dashboard_toggle.stdout | trim | lower != 'true'
+          changed_when: true

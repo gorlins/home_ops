@@ -3,7 +3,7 @@ type: Platform Component
 title: Storage classes
 description: The storage classes on the Talos cluster (ceph-rbd from Proxmox Ceph, Longhorn, local-path), the principles for choosing between them, and the known gaps.
 tags: [storage, ceph, rook, longhorn]
-generated: { by: "process:claude-code", at: "2026-12-02T05:00:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-10T14:00:00Z" }
 verified: { by: "human:gorlins", at: "2026-11-30T03:37:32Z" }
 sources:
   - id: rook-ceph-pve
@@ -49,7 +49,8 @@ To move a PVC between classes, use `korb` (see [`NOTES.md`](../../NOTES.md)).
 
 - **Longhorn has no bitrot protection** of the kind Ceph's scrubbing gives. That makes me less comfortable trusting it with important data.
 - **A Longhorn volume can't be bigger than one disk.** Ceph can spread a volume across disks.
-- **Proxmox-managed Ceph is awkward**: it doesn't work well with the Ceph dashboard, and S3 (RGW) isn't easy to set up.
+- **Proxmox-managed Ceph is awkward**: it doesn't work well with the Ceph dashboard, and Proxmox has no tooling for S3 (RGW).
+  The `pve_ceph` Ansible role sets RGW up itself (see [Proxmox](../hardware/proxmox.md)).
 - There is **no cohesive storage plan** yet. See [open questions](../open-questions.md).
 
 # Decisions

@@ -1,11 +1,13 @@
 # Directory Update Log
 
 ## 2026-12-11
+* **Fix**: The `pve_ceph` role's read-only `ceph` commands also run under `--check`, so a dry run of `ceph.yml` no longer fails on their missing output. `ceph.yml` (after `proxmox.yml`) is the playbook for the dashboard and RGW (`hardware/ansible`).
 * **Fix**: The `pve_ceph` role installs `ceph-mgr-cephadm` without enabling it, so the Ceph 20.2 dashboard's home page stops showing a 500 toast for the missing cephadm module on every refresh (`hardware/proxmox`).
 * **Update**: The Ceph dashboard points at the Talos cluster's Prometheus, Alertmanager and Grafana (`prometheus`/`alertmanager`/`grafana.<domain>`), set by the `pve_ceph` role (`hardware/proxmox`, `observability/monitoring`).
 * **Fix**: The `pve` role orders node certificates with `force` when the ACME domains or the certificate's names differ from `pve_acme_domains`; Proxmox refuses to replace an existing certificate otherwise (`hardware/proxmox`).
 
 ## 2026-12-10
+* **Decision**: Ceph RGW (S3) is set up by the `pve_ceph` Ansible role instead of by hand: a gateway on every Proxmox node, settings in the config database, TLS through each node's nginx on port 7443. Users and buckets aren't managed by the role. Motivated by a possible S3 backend for Terraform state, which isn't decided (`hardware/proxmox`, `storage/storage-classes`).
 * **Decision**: `pve.<domain>` and `ceph.<domain>` move to a keepalived VIP on the Proxmox nodes, and every node's ACME certificate now carries both names (set by the `pve` role with `community.proxmox`), so the UIs survive a node going down. Before, `pve.<domain>` was a CNAME to `pve-3` (`hardware/proxmox`).
 * **Update**: The Ceph dashboard is served over HTTPS as `ceph.<domain>` by each Proxmox node's nginx with the Proxmox certificate, instead of plain HTTP on the active mgr's IP. Standby mgrs answer 503 so nginx finds the active one; the Proxmox UI is now nginx's explicit default server (`hardware/proxmox`).
 * **Fix**: The `pve_ceph` role turns the Ceph mgr dashboard back on and installs `python3-jmespath` and `python3-xmltodict`. It had been off since Proxmox's Ceph 20.2.1 crashed it on a missing `smb` mgr module, which 20.2.5 ships again (`hardware/proxmox`).

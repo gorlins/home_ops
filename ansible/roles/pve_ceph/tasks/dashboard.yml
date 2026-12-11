@@ -39,6 +39,7 @@
   ansible.builtin.command: ceph mgr module ls --format json
   register: pve_ceph_mgr_modules
   changed_when: false
+  check_mode: false  # read-only; later tasks need its output under --check
   run_once: true
 
 - name: Check that cephadm stays off (Proxmox, not cephadm, manages this cluster)
@@ -60,6 +61,7 @@
   loop: "{{ pve_ceph_dashboard_settings.keys() }}"
   register: pve_ceph_dashboard_current
   changed_when: false
+  check_mode: false  # read-only; later tasks need its output under --check
   run_once: true
 
 - name: Set the dashboard settings (ports, standby behaviour, Prometheus, Alertmanager, Grafana)
@@ -75,6 +77,7 @@
   ansible.builtin.command: ceph mgr metadata --format json
   register: pve_ceph_mgr_metadata
   changed_when: false
+  check_mode: false  # read-only; later tasks need its output under --check
   run_once: true
 
 - name: Serve the dashboard over HTTPS through nginx

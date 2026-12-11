@@ -7,3 +7,11 @@
 
 - name: Enable the Ceph dashboard
   ansible.builtin.import_tasks: dashboard.yml
+
+# Ceph RGW (S3). Proxmox has no tooling for it, so this role does what cephadm would: see README.md.
+# Keep these after dashboard.yml: rgw_dashboard.yml connects the dashboard only if its module is on.
+- name: Configure the RGW daemon
+  ansible.builtin.import_tasks: rgw.yml
+
+- name: Connect the Ceph dashboard to RGW
+  ansible.builtin.import_tasks: rgw_dashboard.yml
