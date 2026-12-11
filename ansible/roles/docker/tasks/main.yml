@@ -1,9 +1,15 @@
+# Ubuntu's minimal images have no snapd, and the snap module fails without it.
+- name: Check for snapd
+  ansible.builtin.stat:
+    path: /usr/bin/snap
+  register: docker_snap_binary
+
 - name: Ensure there is no snap docker
   become: true
   community.general.snap:
     name: docker
     state: absent
-  when: ansible_facts['distribution'] == 'Ubuntu'
+  when: docker_snap_binary.stat.exists
 
 - name: Install required system packages
   become: true

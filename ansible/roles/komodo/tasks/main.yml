@@ -33,6 +33,25 @@
     - not komodo_secrets_file.stat.exists
     - komodo_old_secrets.rc == 0
 
+# Docker's data disk can move to a rebuilt VM (NOTES.md) while secrets.env stays on the old root disk. New secrets
+# would lock Core out of the existing database, so stop instead.
+- name: Check for an existing Komodo database
+  become: true
+  ansible.builtin.command: docker volume inspect komodo_mongo-data
+  register: komodo_existing_db
+  changed_when: false
+  failed_when: false
+  when: not komodo_secrets_file.stat.exists
+
+- name: Stop if the database exists without its secrets
+  ansible.builtin.fail:
+    msg: >-
+      {{ inventory_hostname }} has a Komodo database (Docker volume komodo_mongo-data) but no /etc/komodo/secrets.env.
+      Copy secrets.env from the VM this data disk came from (mode 0600), then run again.
+  when:
+    - not komodo_secrets_file.stat.exists
+    - komodo_existing_db.rc == 0
+
 - name: Generate the secrets on a new host
   become: true
   ansible.builtin.copy:

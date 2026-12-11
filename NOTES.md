@@ -147,3 +147,8 @@ VM's Hardware, then Disk Action > Reassign Owner; or `qm disk move $OLD scsi1 --
 Never attach it to two running VMs. Deleting or replacing a VM deletes the disks it owns, including a Terraform-driven
 replacement: move the disk off first.
 
+Host state that isn't in Docker stays on the old VM's root disk, so copy it across too. On komodo that is
+`/etc/komodo/secrets.env`: Mongo on the data disk keeps the password it was created with, and the `komodo` role stops
+rather than generate new secrets next to an existing database. On a Periphery agent, copy `/etc/komodo/keys/periphery.key`, or
+Core rejects the new key unless it connects with a privileged onboarding key.
+
