@@ -1,3 +1,32 @@
+# The dashboard's multisite and zonegroup pages run `radosgw-admin -c /etc/ceph/ceph.conf -n mgr.<id>` as a child of the
+# mgr (send_rgwadmin_command in mgr_module.py). On Proxmox that file is a link to /etc/pve/ceph.conf, which is
+# root:www-data 0640 (pmxcfs sets it). The mgr reads it as root before switching to the ceph user, but the child runs as
+# ceph and failed with "global_init: unable to open config file" ("Unable to fetch zonegroup list"). Ceph's setuid
+# keeps the supplementary groups systemd gave the process (global_init.cc calls no setgroups), so the mgr unit gets
+# www-data. That lets the mgr read the rest of /etc/pve too, but not /etc/pve/priv, which is root-only.
+- name: Let the mgr's radosgw-admin read Proxmox's ceph.conf
+  when: pve_ceph_rgw_dashboard | bool
+  block:
+    - name: Create the ceph-mgr unit drop-in directory
+      ansible.builtin.file:
+        path: /etc/systemd/system/ceph-mgr@.service.d
+        state: directory
+        mode: "0755"
+
+    - name: Give ceph-mgr the www-data group
+      ansible.builtin.copy:
+        content: |
+          # {{ ansible_managed }}
+          # Lets radosgw-admin, run by the dashboard as ceph, read /etc/pve/ceph.conf. See tasks/rgw_dashboard.yml.
+          [Service]
+          SupplementaryGroups=www-data
+        dest: /etc/systemd/system/ceph-mgr@.service.d/pve-ceph-conf.conf
+        mode: "0644"
+      notify: Restart ceph-mgr
+
+- name: Apply the mgr restarts now
+  ansible.builtin.meta: flush_handlers
+
 # The dashboard's Object Gateway pages talk to RGW as an S3 user of their own, "dashboard", whose keys the mgr
 # keeps in its config database. set-rgw-credentials creates that user and stores its keys. It runs when the
 # stored access key isn't the user's (e.g. stale keys from an earlier hand-made RGW). dashboard.yml, imported
