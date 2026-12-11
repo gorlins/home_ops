@@ -8,8 +8,12 @@
   run_once: true
   register: pve_acme_credentials
 
-- name: Order the node's certificate with the shared names
-  community.proxmox.proxmox_acme_certificate:
+# Proxmox refuses to replace an existing certificate (ACME or not) unless the order is forced, and the module only
+# orders when the node's ACME config differs, so check first: order with force when the config differs or the current
+# certificate doesn't carry exactly pve_acme_domains. Forcing every run would re-order on each run and hit Let's
+# Encrypt's rate limits.
+- name: Check the node's ACME config and certificate
+  community.proxmox.proxmox_acme_certificate: &pve_acme_args
     api_host: "{{ inventory_hostname }}.{{ home_domain }}"
     api_user: "{{ lookup('community.sops.sops', pve_acme_credentials_file, extract='[\"user\"]') }}"
     api_token_id: "{{ lookup('community.sops.sops', pve_acme_credentials_file, extract='[\"token_id\"]') }}"
@@ -21,9 +25,23 @@
       {% set out = [] -%}
       {% for d in pve_acme_domains %}{% set _ = out.append({'domain': d, 'plugin': pve_acme_plugin}) %}{% endfor -%}
       {{ out }}
+  check_mode: true
   delegate_to: localhost
   become: false
   when: pve_acme_credentials.stat.exists
+  register: pve_acme_check
+
+- name: Order the node's certificate with the shared names
+  community.proxmox.proxmox_acme_certificate:
+    <<: *pve_acme_args
+    force: true
+  delegate_to: localhost
+  become: false
+  when:
+    - pve_acme_credentials.stat.exists
+    - pve_acme_check is changed or
+      (pve_acme_check.subject_alternative_names | default([]) | map('regex_replace', '^DNS:', '') | map('lower') | sort)
+      != (pve_acme_domains | map('lower') | sort)
   # pveproxy picks up the new certificate by itself; nginx reads it only at start.
   notify: Restart nginx
 

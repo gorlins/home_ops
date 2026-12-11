@@ -3,7 +3,7 @@ type: Platform Component
 title: Proxmox
 description: The Proxmox VE cluster, its Ceph storage, and the Terraform-built VM templates.
 tags: [proxmox, ceph, terraform, iac]
-generated: { by: "process:claude-code", at: "2026-12-11T01:45:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-11T02:30:00Z" }
 verified: { by: "human:gorlins", at: "2026-11-30T03:42:24Z" }
 sources:
   - id: proxmox-tf
@@ -30,7 +30,8 @@ sources:
   Ceph 20.2 packages crashed it (missing `smb` mgr module); 20.2.5 fixed that.
   It is served at `https://ceph.<domain>` by nginx on each node, beside the Proxmox UI, with the node's Proxmox
   (ACME) certificate. nginx tries every mgr and skips the standbys, which answer 503
-  ([`ceph-dashboard.conf`](../../ansible/roles/pve_ceph/templates/ceph-dashboard.conf)).
+  ([`ceph-dashboard.conf`](../../ansible/roles/pve_ceph/templates/ceph-dashboard.conf)). It reads metrics and alerts from
+  the Talos cluster's Prometheus and Alertmanager and embeds its Grafana ([Monitoring](../observability/monitoring.md)).
 - `pve.<domain>` (A record) and `ceph.<domain>` (CNAME to it) point at a virtual IP on the LAN bridge `vmbr0` that
   keepalived floats across the nodes ([`vip.yml`](../../ansible/roles/pve/tasks/vip.yml), address in
   [`group_vars/proxmox.yml`](../../ansible/inventory/group_vars/proxmox.yml)). `pve-3`, the newest and largest node,

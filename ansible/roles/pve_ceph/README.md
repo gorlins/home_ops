@@ -2,7 +2,8 @@
 
 Ceph extras on the Proxmox nodes: the dashboard module, and Ceph RGW (S3). The Ceph cluster itself is created and
 managed by Proxmox (`pveceph`). Proxmox has no tooling for RGW and doesn't support it, so this role does what
-cephadm would do on a plain Ceph cluster. Run it with `ansible-playbook ansible/playbooks/bare_metal.yml`.
+cephadm would do on a plain Ceph cluster. Run it with `ansible-playbook ansible/playbooks/ceph.yml`,
+after `proxmox.yml`: the `pve` role installs the nginx and the certificates this role's sites use.
 
 ## RGW
 

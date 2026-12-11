@@ -66,6 +66,7 @@
       ansible.builtin.command: ceph auth get {{ pve_ceph_rgw_entity }} --format json
       register: pve_ceph_rgw_auth
       changed_when: false
+      check_mode: false  # read-only; later tasks need its output under --check
       failed_when: pve_ceph_rgw_auth.rc not in [0, 2]  # 2 = ENOENT, no such user yet
       no_log: true
 
@@ -95,6 +96,8 @@
       ansible.builtin.command: ceph auth get {{ pve_ceph_rgw_entity }}
       register: pve_ceph_rgw_keyring
       changed_when: false
+      check_mode: false  # read-only; later tasks need its output under --check
+      failed_when: pve_ceph_rgw_keyring.rc != 0 and not ansible_check_mode  # a new user only exists after a real run
       no_log: true
 
     # Proxmox's ceph.conf points [client] keyrings at /etc/pve/priv, which the ceph user that radosgw runs as
@@ -106,6 +109,7 @@
         owner: ceph
         group: ceph
         mode: "0600"
+      when: pve_ceph_rgw_keyring.rc == 0
       no_log: true
       notify: Restart radosgw
 
@@ -135,6 +139,7 @@
       loop: "{{ pve_ceph_rgw_settings | dict2items }}"
       register: pve_ceph_rgw_current
       changed_when: false
+      check_mode: false  # read-only; later tasks need its output under --check
 
     - name: Set the RGW options in the config database
       ansible.builtin.command:
@@ -177,4 +182,4 @@
   until: pve_ceph_rgw_up.status == 200
   retries: 12
   delay: 5
-  when: pve_ceph_rgw_enabled
+  when: pve_ceph_rgw_enabled and not ansible_check_mode
