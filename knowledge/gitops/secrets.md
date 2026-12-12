@@ -1,15 +1,21 @@
 ---
 type: Platform Component
 title: Secrets
-description: How secrets are kept in git, encrypted with SOPS and two age keys (Flux and infra), and decrypted by Flux, Terraform and Ansible.
+description: How secrets are kept in git (SOPS, two age keys) and, for credentials that work from the internet, in AWS SSM Parameter Store via External Secrets.
 tags: [security, secrets, sops]
-generated: { by: "process:claude-code", at: "2026-12-04T06:00:00Z" }
-verified: { by: "human:gorlins", at: "2026-11-30T03:28:29Z" }
+generated: { by: "process:claude-code", at: "2026-12-12T04:32:35Z" }
+verified:
+  - { by: "human:gorlins", at: "2026-11-30T03:28:29Z" }
+  - { by: "human:gorlins", at: "2026-12-12T04:36:06Z" }
 sources:
   - id: sops-config
     resource: ../../.sops.yaml
   - id: proxmox-tf
     resource: ../../proxmox.tf
+  - id: aws-tf
+    resource: ../../aws.tf
+  - id: external-secrets
+    resource: ../../kubernetes/apps/external-secrets/external-secrets
 ---
 
 # Current state
@@ -29,6 +35,22 @@ Locally, the Flux key alone is in the gitignored `age.flux.key`, and `age.key` (
 private keys. Both are backed up offline. Only `age.flux.key` may be loaded into a cluster (see [`NOTES.md`](../../NOTES.md)).
 
 What each secret grants and how to revoke it is in [Secret inventory](../security/secret-inventory.md).
+
+## Credentials that work from the internet: AWS SSM Parameter Store
+
+These don't go in git at all ([decision](../decisions/2026-12-12-internet-credentials-in-aws-parameter-store.md)).
+[External Secrets](../../kubernetes/apps/external-secrets/external-secrets) runs in the Talos cluster with one
+`ClusterSecretStore`, `aws-ssm`, that reads `/home-ops/kubernetes/*` in Parameter Store. An app adds an `ExternalSecret`
+with `key: <name>` and a Flux `dependsOn: external-secrets-stores`.
+
+- **Values** are `SecureString` parameters (default `aws/ssm` key), entered in the AWS console. Never in git or Terraform state.
+- **Access:** [`aws.tf`](../../aws.tf) makes one read-only IAM user per cluster, limited to that cluster's path. Its access key
+  is created and loaded into the cluster by hand when the cluster is built, and replaced rather than backed up
+  ([External Secrets with AWS Parameter Store](external-secrets.md)). Terraform itself uses the admin's own AWS session.
+- **If AWS or the internet is unreachable,** existing Kubernetes Secrets stay as they are; only new or changed ones wait.
+- **Needed on the LAN is fine:** the Secret External Secrets writes stays in the cluster, so an outage only delays a cluster built from scratch.
+- Not yet used: no secret has moved yet, and the k3s cluster and Ansible don't read the store yet. The commented-out
+  `externalsecret.yaml` files under `observability/` are template leftovers pointing at a `onepassword` store that never existed.
 
 # Decisions
 
@@ -70,15 +92,7 @@ the Terraform provider, talhelper). Optional later: a separate Flux key per clus
 
 ## Where credentials that work from the internet live
 
-- **Proposed:** 2026-12-03 (security review) · **Confidence:** inferred · **Status:** not decided
+- [AWS SSM Parameter Store, via External Secrets](../decisions/2026-12-12-internet-credentials-in-aws-parameter-store.md) (2026-12-12)
 
-**Why:** Nothing committed may grant access from outside the home network (see [Secret inventory](../security/secret-inventory.md)).
-The Cloudflare tunnel token, the B2 key, and possibly the Cloudflare API tokens and Authentik's signing key need a home outside git.
-
-| Option | Fit |
-|--------|-----|
-| Restrict instead of moving | Cloudflare API tokens can be limited to the home IP, so they can stay in SOPS. Doesn't work for the tunnel token or B2 |
-| External Secrets + a password manager (1Password, Bitwarden) | GitOps-friendly. Brings back the runtime dependency at bootstrap that SOPS avoided, but only for these few secrets |
-| Secrets created by hand, with a `NOTES.md` runbook | No new service. Not reproducible from git, so a rebuild needs the runbook |
-
-**Trade-offs:** Every option except restricting adds a step to rebuilding a cluster.
+**Previously:** an open proposal (2026-12-03 security review) listing IP restriction, External Secrets with a password
+manager, and runbook-created secrets. The record covers why each was or wasn't chosen.

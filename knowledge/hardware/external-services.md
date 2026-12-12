@@ -3,8 +3,10 @@ type: Inventory
 title: External services
 description: Third-party services the homelab depends on, and what each one is used for.
 tags: [inventory, cloud]
-generated: { by: "process:claude-code", at: "2026-12-04T05:00:00Z" }
-verified: { by: "human:gorlins", at: "2026-11-30T03:29:12Z" }
+generated: { by: "process:claude-code", at: "2026-12-12T04:24:11Z" }
+verified:
+  - { by: "human:gorlins", at: "2026-12-12T04:43:41Z", x-home-ops-via: pr }
+  - { by: "human:gorlins", at: "2026-11-30T03:29:12Z" }
 sources:
   - id: cnpg-objectstore
     resource: ../../kubernetes/components/cnpg-backup/backblaze/object_store.yaml
@@ -21,5 +23,6 @@ sources:
 | Cloudflare | DNS for `${SECRET_DOMAIN}`, the tunnel for public ingress, DNS-01 certificate challenges | Public access and certificate renewals stop. LAN access keeps working until certificates expire |
 | Backblaze B2 (`us-west-000`) | Off-site backups: CloudNativePG (`/cnpg`), Longhorn (`/longhorn`) | No off-site copy. The running system is unaffected |
 | HCP Terraform (org `soybagel`) | Terraform state for the Proxmox templates | Terraform can't plan or apply |
+| AWS (SSM Parameter Store, IAM) | Credentials that work from the internet, read by External Secrets ([Secrets](../gitops/secrets.md)); IAM in `aws.tf` | Existing Kubernetes Secrets keep working; new or changed ones, and a cluster rebuild, wait |
 | GitHub | This repo, the Flux source, Renovate, CI | Flux stops getting changes. The clusters keep running their last state |
 | GitHub (private Ansible repo) | Ansible roles, inventory and Ansible secrets, kept outside this repo. Due to be merged into this repo, with secrets moved to SOPS | Ansible runs can't be reproduced |

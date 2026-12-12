@@ -1,6 +1,12 @@
 # Directory Update Log
 
 ## 2026-12-12
+* **Verification**: The owner signed off on PR 350 (review, 2026-12-12T04:43:41Z): `gitops/external-secrets`, `hardware/external-services`, `open-questions`, `security/secret-inventory`.
+* **Verification**: The owner verified `gitops/secrets` with a file comment on PR 350 (2026-12-12T04:36:06Z).
+* **Verification**: The owner verified [Credentials that work from the internet live in AWS SSM Parameter Store](decisions/2026-12-12-internet-credentials-in-aws-parameter-store.md) with a file comment on PR 350 (2026-12-12T04:35:01Z).
+* **Decision**: Credentials that work from the internet move to AWS SSM Parameter Store, read by External Secrets; the read-only IAM key (Terraform, `aws.tf`) is loaded by hand at cluster build and never committed. Authentik's secret key moves too: it doubles as an API token, and LAN logins keep working offline because the Secret stays in the cluster ([Credentials that work from the internet live in AWS SSM Parameter Store](decisions/2026-12-12-internet-credentials-in-aws-parameter-store.md)).
+* **Creation**: `gitops/external-secrets`: how to load the AWS key into a cluster and add parameters.
+* **Update**: Installed External Secrets Operator in the Talos cluster with the `aws-ssm` ClusterSecretStore; no secret has moved yet (`gitops/secrets`, `security/secret-inventory`, `hardware/external-services`).
 * **Verification**: The owner signed off on PR 343 (review, 2026-12-12T03:47:43Z): `storage/cephfs`, `storage/storage-classes`, and `open-questions`.
 * **Verification**: The owner verified two decision records with line comments on PR 343: [One CephFS file system, and Proxmox keeps its defaults](decisions/2026-12-11-one-cephfs-proxmox-keeps-defaults.md) (2026-12-12T03:20:49Z) and [Every CephFS mount is a subvolume, grouped by data type](decisions/2026-12-11-cephfs-mounts-are-subvolumes-grouped-by-data-type.md) (2026-12-12T03:18:50Z).
 * **Creation**: `storage/cephfs`: who mounts what on CephFS today, the target layout, and a migration plan. Nothing on the cluster changes yet.

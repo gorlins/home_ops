@@ -18,6 +18,11 @@ terraform {
       source  = "siderolabs/talos"
       version = "~> 0.12"
     }
+    aws = {
+      # External Secrets IAM (aws.tf)
+      source  = "hashicorp/aws"
+      version = "~> 6.75"
+    }
   }
   cloud {
     organization = "soybagel"
