@@ -11,7 +11,7 @@ the same file. Renovate opens a PR when upstream `main` moves (custom `git-refs`
 
 ## Usage
 
-Needs Python 3.9+ with PyYAML.
+Needs Python 3.9+ with PyYAML. `uv sync` installs it into `.venv` from the root `pyproject.toml` and `uv.lock`.
 
 ```bash
 scripts/okf/validate.sh
@@ -29,5 +29,5 @@ to `main`, run by `.github/workflows/okf-stamp-merge.yaml`. Why: `knowledge/deci
 To backfill every concept already on `main`, run the workflow by hand with `all` checked, or locally:
 
 ```bash
-python3 scripts/okf/stamp_merge.py --actor <github-login> --all
+uv run scripts/okf/stamp_merge.py --actor <github-login> --all
 ```
