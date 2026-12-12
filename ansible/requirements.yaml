@@ -12,7 +12,7 @@ collections:
   # Renovate needs a workaround to look this up; see the ansible-galaxy packageRule in .renovaterc.jsonc.
   - name: https://github.com/k3s-io/k3s-ansible.git
     type: git
-    version: 1.2.2
+    version: 1.3.0
   - name: ansible.posix  # mount in the cephfs_client and partition roles
     version: 2.2.2
   - name: community.general  # ini_file in the pve_ceph role
