@@ -5,7 +5,7 @@ description: The unit of explicit human review is the decision (its own record),
 tags: [decision, okf, trust]
 x-home-ops-decided: 2026-12-11
 x-home-ops-confidence: confirmed
-generated: { by: "process:claude-code", at: "2026-12-11T14:50:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-12T02:11:00Z" }
 sources:
   - id: guide
     resource: ../okf/trust.md
@@ -33,7 +33,7 @@ Option 4. Only the owner can vouch for intent (decisions, priorities, preference
 review. Each decision is its own record with its own `verified` list
 ([Record decisions as immutable records](2026-12-11-immutable-decision-records.md)); older inline decisions keep their
 `Confidence` label. Facts the repo shows are linked through `sources` and checked against the config. Other facts are
-accepted with the merge, with any doubt written into the sentence.
+covered by the owner's sign-off on the PR, with any doubt written into the sentence.
 
 Rejected: option 1 (decays, see [Merge to main counts as verification](2026-12-11-merge-to-main-counts-as-verification.md)).
 Option 2 (not OKF, no tool reads it, noisy). Option 3 (exactly OKF's model, but the bundle would become unreadable).

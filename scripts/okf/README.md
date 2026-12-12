@@ -22,12 +22,12 @@ you pass replace the defaults, for example `scripts/okf/validate.sh knowledge/ -
 
 CI runs the same script on every PR that touches `knowledge/` (`.github/workflows/okf-validate.yaml`).
 
-## Merge stamps
+## Human verification before merge
 
-`stamp_merge.py` writes a `verified` event with `x-home-ops-via: merge` into each concept a person merged or pushed
-to `main`, run by `.github/workflows/okf-stamp-merge.yaml`. Why: `knowledge/decisions/2026-12-11-merge-to-main-counts-as-verification.md`.
-To backfill every concept already on `main`, run the workflow by hand with `all` checked, or locally:
+`verify.py` enforces and records the owner's sign-off on concepts a PR changes. Why:
+`knowledge/decisions/2026-12-11-merge-to-main-counts-as-verification.md`; how: `knowledge/okf/trust.md`.
 
 ```bash
-uv run scripts/okf/stamp_merge.py --actor <github-login> --all
+uv run scripts/okf/verify.py check                                   # what CI runs: fails on unverified changed concepts
+uv run scripts/okf/verify.py stamp --actor gorlins --at <sign-off>   # record the owner's sign-off on this branch
 ```

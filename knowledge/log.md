@@ -1,7 +1,7 @@
 # Directory Update Log
 
 ## 2026-12-11
-* **Decision**: Anything on `main` counts as accepted by whoever landed it. The `OKF Stamp Merge` workflow writes a `verified` event with `x-home-ops-via: merge` into each concept a person's push changes; git keeps it per line. Agents don't audit trust routinely ([Merge to main counts as verification](decisions/2026-12-11-merge-to-main-counts-as-verification.md)).
+* **Decision**: Nothing an agent writes merges unverified. When the owner signs off on a PR, the agent records it with `scripts/okf/verify.py stamp` as a `verified` event on each changed concept, and `OKF Validate` fails while any changed concept lacks one. So everything on `main` is verified, and agents don't audit it routinely ([Merge to main counts as verification](decisions/2026-12-11-merge-to-main-counts-as-verification.md)).
 * **Decision**: Explicit human review is per decision, not per file ([Verify decisions, not files](decisions/2026-12-11-verify-decisions-not-files.md)).
 * **Decision**: New decisions are immutable, dated, MADR-shaped records in `decisions/`, superseded by later records, with `decisions/index.md` as the live list of current decisions. Partly reverses the earlier rejection of ADRs ([Record decisions as immutable records](decisions/2026-12-11-immutable-decision-records.md)).
 * **Update**: Repo Python tooling is a uv environment: the root `pyproject.toml` and `uv.lock` (PyYAML for now), installed into `.venv` by `uv sync`, the same venv `.mise.toml` activates. The OKF workflows install from the lock instead of pinning packages inline.

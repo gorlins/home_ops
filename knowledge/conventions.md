@@ -3,7 +3,7 @@ type: Guide
 title: Conventions for this knowledge bundle
 description: How the bundle is organised, concept frontmatter, and the rules every concept follows; trust and decisions are in okf/.
 tags: [meta, docs]
-generated: { by: "process:claude-code", at: "2026-12-11T14:50:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-12T02:11:00Z" }
 sources:
   - id: okf-spec
     resource: https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md
@@ -17,7 +17,7 @@ This directory is an [Open Knowledge Format](https://github.com/open-knowledge-f
 This bundle says *why*.
 
 Two topics have their own pages in [OKF practice](okf/index.md): [Trust and verification](okf/trust.md)
-(what counts as verified, including merge to `main`, and how agents read trust) and [Recording decisions](okf/decision-records.md)
+(recording the owner's sign-off before merge, and how agents read trust) and [Recording decisions](okf/decision-records.md)
 (immutable decision records and the [live index of current decisions](decisions/index.md)).
 
 ## Layout
@@ -38,8 +38,8 @@ description: One line, used in indexes and search.
 tags: [network, cni]
 status: stable                # draft | stable | deprecated (omit = stable)
 generated: { by: "human:gorlins", at: "2026-11-30T10:00:00Z" }   # last meaningful content change
-verified:                     # see okf/trust.md; added on merge by a workflow, or on the owner's explicit review
-  - { by: "human:gorlins", at: "2026-11-30T10:05:00Z", x-home-ops-via: merge }
+verified:                     # the owner's sign-off, recorded before merge; see okf/trust.md
+  - { by: "human:gorlins", at: "2026-11-30T10:05:00Z", x-home-ops-via: pr }
 sources:                      # config this knowledge is derived from
   - id: cilium-values
     resource: ../kubernetes/apps/kube-system/cilium/app/helmrelease.yaml
@@ -48,7 +48,7 @@ sources:                      # config this knowledge is derived from
 
 **Trust** and **decisions** are covered in [Trust and verification](okf/trust.md) and
 [Recording decisions](okf/decision-records.md). In short: agent-written content gets `generated.by: "process:claude-code"`;
-anything on `main` is accepted, and stamped as such; bump `generated.at` on every meaningful change; new decisions are records
+nothing merges until the owner's sign-off is recorded as a `verified` event (CI checks it), so everything on `main` is verified; bump `generated.at` on every meaningful change; new decisions are records
 in `decisions/`.
 
 ## Rules
