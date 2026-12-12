@@ -4,6 +4,8 @@ title: Open questions and loose ends
 description: Migrations in progress, decisions still to make, and the few facts worth recording.
 tags: [backlog]
 generated: { by: "process:claude-code", at: "2026-12-12T03:16:00Z" }
+verified:
+  - { by: "human:gorlins", at: "2026-12-12T03:47:43Z", x-home-ops-via: pr }
 ---
 
 # Open questions and loose ends

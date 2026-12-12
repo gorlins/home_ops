@@ -4,6 +4,8 @@ title: CephFS layout
 description: How the Proxmox CephFS file system is shared between Proxmox, NAS gateways, Docker hosts and Kubernetes, and the plan to put every non-Proxmox mount in a subvolume grouped by data type.
 tags: [storage, ceph, cephfs, proxmox, migration]
 generated: { by: "process:claude-code", at: "2026-12-12T03:16:00Z" }
+verified:
+  - { by: "human:gorlins", at: "2026-12-12T03:47:43Z", x-home-ops-via: pr }
 sources:
   - id: cephfs-client-role
     resource: ../../ansible/roles/cephfs_client
