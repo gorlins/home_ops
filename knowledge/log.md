@@ -1,6 +1,8 @@
 # Directory Update Log
 
 ## 2026-12-12
+* **Decision**: SMB shares of CephFS come from the Samba project's samba-server container with sambacc, deployed by Flux on the Talos worker VMs and reaching CephFS through `vfs_ceph_new` as `client.smb`, the way Ceph's smb mgr module does under cephadm. Flatcar was ruled out because no channel's kernel reads aes256k keys ([Serve CephFS shares over SMB from a samba-container pod on Talos](decisions/2026-12-12-smb-gateway-samba-container-on-talos.md)).
+* **Update**: Added the `smb/samba` app, switched off until its one-time setup is done (`storage/cephfs`, `security/secret-inventory`).
 * **Verification**: The owner signed off on PR 352 (review, 2026-12-12T05:33:56Z): `gitops/flux`, `overview`, `conventions`, `networking/cilium`, `networking/ingress-and-dns`, `networking/lan`, `security/exposure`, `security/identity`, `security/secret-inventory`, `storage/storage-classes`, `hardware/external-services`.
 * **Verification**: The owner verified [One Flux Kustomization per app, shared settings set once](decisions/2026-12-12-flux-kustomization-per-app.md) with a file comment on PR 352 (2026-12-12T05:32:28Z).
 * **Decision**: Keep one Flux Kustomization per app in the Talos cluster, with settings every app shares patched in once by `cluster-apps` ([One Flux Kustomization per app, shared settings set once](decisions/2026-12-12-flux-kustomization-per-app.md)).

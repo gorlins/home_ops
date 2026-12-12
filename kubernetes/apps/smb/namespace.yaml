@@ -1,0 +1,7 @@
+---
+kind: Namespace
+apiVersion: v1
+metadata:
+  name: smb
+  labels:
+    kustomize.toolkit.fluxcd.io/prune: disabled

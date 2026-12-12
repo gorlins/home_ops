@@ -1,0 +1,108 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+# SMB gateway for CephFS: the Samba project's samba-server container, set up by sambacc from config.json (shares) and
+# the secret (users, cephx key) on every start, the way Ceph's own smb mgr module runs it under cephadm. Samba reaches
+# each share's subvolume through libcephfs (vfs_ceph_new), so nothing is mounted on the node. See README.md.
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: samba
+spec:
+  interval: 1h
+  chartRef:
+    kind: OCIRepository
+    name: samba
+  values:
+    controllers:
+      samba:
+        # One smbd at a time: without CTDB, two would hand out conflicting locks and leases on the same files.
+        strategy: Recreate
+        annotations:
+          reloader.stakater.com/auto: "true"
+        containers:
+          app:
+            image:
+              # Fedora build: its libcephfs (Ceph 21) reads aes256k cephx keys. The tag Ceph Tentacle's cephadm uses,
+              # ceph20-centos-amd64, takes Ceph from the CentOS Storage SIG, which hasn't been checked for 20.2.4+.
+              repository: quay.io/samba.org/samba-server
+              tag: latest
+            args: ["run", "smbd"]
+            env:
+              SAMBACC_CONFIG: /etc/samba-container/config.json:/etc/samba-container/users.json
+              # Selects the "gateway" entry under configs in config.json.
+              SAMBA_CONTAINER_ID: gateway
+            probes:
+              liveness: &probes
+                enabled: true
+                custom: true
+                spec:
+                  tcpSocket:
+                    port: &port 445
+                  periodSeconds: 10
+                  failureThreshold: 3
+              readiness: *probes
+            # smbd runs as root and switches to each user's uid, which the namespace's baseline Pod Security allows.
+            resources:
+              requests:
+                cpu: 50m
+                memory: 256Mi
+              limits:
+                memory: 2Gi
+    defaultPodOptions:
+      # Stay on the Talos worker VMs, which run on the Ceph hosts and reach Ceph over their 10 GbE bridges, not the
+      # bare-metal talos-opti (knowledge/hardware/nodes.md). A Ceph client reads from OSDs on every host either way.
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: NotIn
+                    values: ["talos-opti"]
+      # Move to another node 30 s after this one stops answering, not Kubernetes' default 5 minutes. Samba holds
+      # no state of its own, so a restart elsewhere only drops open handles, which SMB clients reconnect.
+      tolerations:
+        - key: node.kubernetes.io/not-ready
+          operator: Exists
+          effect: NoExecute
+          tolerationSeconds: 30
+        - key: node.kubernetes.io/unreachable
+          operator: Exists
+          effect: NoExecute
+          tolerationSeconds: 30
+    service:
+      app:
+        type: LoadBalancer
+        annotations:
+          lbipam.cilium.io/ips: "10.10.10.5"
+          # LAN DNS only (k8s-gateway); not the external-dns annotation, which would publish it to Cloudflare.
+          coredns.io/hostname: "smb.${SECRET_DOMAIN}"
+        ports:
+          smb:
+            port: *port
+    persistence:
+      config:
+        type: configMap
+        name: samba-config
+        advancedMounts:
+          samba:
+            app:
+              - path: /etc/samba-container/config.json
+                subPath: config.json
+                readOnly: true
+              - path: /etc/ceph/ceph.conf
+                subPath: ceph.conf
+                readOnly: true
+      secret:
+        type: secret
+        name: samba-secret
+        defaultMode: 0400
+        advancedMounts:
+          samba:
+            app:
+              - path: /etc/samba-container/users.json
+                subPath: users.json
+                readOnly: true
+              - path: /etc/ceph/ceph.client.smb.keyring
+                subPath: ceph.client.smb.keyring
+                readOnly: true
