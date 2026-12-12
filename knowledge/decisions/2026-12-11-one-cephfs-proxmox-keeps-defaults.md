@@ -7,6 +7,8 @@ status: stable
 x-home-ops-decided: 2026-12-11
 x-home-ops-confidence: confirmed
 generated: { by: "process:claude-code", at: "2026-12-12T03:16:00Z" }
+verified:
+  - { by: "human:gorlins", at: "2026-12-12T03:20:49Z" }
 sources:
   - id: topic
     resource: ../storage/cephfs.md
