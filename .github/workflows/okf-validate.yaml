@@ -3,14 +3,10 @@
 name: "OKF Validate"
 
 on:
+  # No paths filter on PRs: both jobs are required checks in branch protection, and a filtered-out workflow never
+  # reports, which leaves non-doc PRs stuck on "Expected". The jobs pass quickly when no concept changed.
   pull_request:
     branches: ["main"]
-    paths:
-      - "knowledge/**"
-      - "scripts/okf/**"
-      - ".github/workflows/okf-validate.yaml"
-      - "pyproject.toml"
-      - "uv.lock"
   push:
     branches: ["main"]
     paths:
