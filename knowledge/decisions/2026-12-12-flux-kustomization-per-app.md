@@ -7,6 +7,9 @@ status: stable
 x-home-ops-decided: 2026-12-12
 x-home-ops-confidence: confirmed
 generated: { by: "process:claude-code", at: "2026-12-12T05:22:00Z" }
+verified:
+  - { by: "human:gorlins", at: "2026-12-12T05:32:28Z" }
+  - { by: "human:gorlins", at: "2026-12-12T05:33:56Z", x-home-ops-via: pr }
 sources:
   - id: topic
     resource: ../gitops/flux.md

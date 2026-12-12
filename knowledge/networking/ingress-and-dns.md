@@ -4,7 +4,9 @@ title: Ingress and DNS
 description: How traffic reaches apps. Envoy Gateway with internal and external Gateways, a Cloudflare tunnel, split DNS via k8s-gateway, and cert-manager.
 tags: [network, ingress, dns, gateway-api]
 generated: { by: "process:claude-code", at: "2026-12-12T05:22:00Z" }
-verified: { by: "human:gorlins", at: "2026-11-30T03:31:32Z" }
+verified:
+  - { by: "human:gorlins", at: "2026-12-12T05:33:56Z", x-home-ops-via: pr }
+  - { by: "human:gorlins", at: "2026-11-30T03:31:32Z" }
 sources:
   - id: envoy
     resource: ../../kubernetes/apps/network/envoy-gateway/envoy.yaml

@@ -5,6 +5,7 @@ description: How the bundle is organised, concept frontmatter, and the rules eve
 tags: [meta, docs]
 generated: { by: "process:claude-code", at: "2026-12-12T05:22:00Z" }
 verified:
+  - { by: "human:gorlins", at: "2026-12-12T05:33:56Z", x-home-ops-via: pr }
   - { by: "human:gorlins", at: "2026-12-12T03:13:04Z", x-home-ops-via: pr }
 sources:
   - id: okf-spec

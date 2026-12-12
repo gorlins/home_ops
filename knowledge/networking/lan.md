@@ -5,6 +5,8 @@ description: The home network's VLANs, what lives on each, and the isolation the
 tags: [network, vlan, lan, security]
 status: draft
 generated: { by: "process:claude-code", at: "2026-12-12T05:22:00Z" }
+verified:
+  - { by: "human:gorlins", at: "2026-12-12T05:33:56Z", x-home-ops-via: pr }
 sources:
   - id: talconfig
     resource: ../../talos/talconfig.yaml

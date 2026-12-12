@@ -4,7 +4,9 @@ title: Flux and repo layout
 description: How Flux turns this repo into cluster state, the two directory layouts (kubernetes/ and clusters/), and the plan to converge on clusters/.
 tags: [gitops, flux, layout]
 generated: { by: "process:claude-code", at: "2026-12-12T05:22:00Z" }
-verified: { by: "human:gorlins", at: "2026-11-30T03:27:24Z" }
+verified:
+  - { by: "human:gorlins", at: "2026-12-12T05:33:56Z", x-home-ops-via: pr }
+  - { by: "human:gorlins", at: "2026-11-30T03:27:24Z" }
 sources:
   - id: flux-cluster
     resource: ../../kubernetes/flux/cluster/ks.yaml

@@ -4,6 +4,8 @@ title: System overview
 description: The layers of the homelab, how a change reaches a cluster, how requests flow, and where data lives.
 tags: [overview, architecture]
 generated: { by: "process:claude-code", at: "2026-12-12T05:22:00Z" }
+verified:
+  - { by: "human:gorlins", at: "2026-12-12T05:33:56Z", x-home-ops-via: pr }
 sources:
   - id: talconfig
     resource: ../talos/talconfig.yaml

@@ -6,6 +6,7 @@ tags: [security, secrets, sops, inventory]
 status: draft
 generated: { by: "process:claude-code", at: "2026-12-12T05:22:00Z" }
 verified:
+  - { by: "human:gorlins", at: "2026-12-12T05:33:56Z", x-home-ops-via: pr }
   - { by: "human:gorlins", at: "2026-12-12T04:43:41Z", x-home-ops-via: pr }
 sources:
   - id: sops-config

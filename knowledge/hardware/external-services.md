@@ -5,8 +5,8 @@ description: Third-party services the homelab depends on, and what each one is u
 tags: [inventory, cloud]
 generated: { by: "process:claude-code", at: "2026-12-12T05:22:00Z" }
 verified:
+  - { by: "human:gorlins", at: "2026-12-12T05:33:56Z", x-home-ops-via: pr }
   - { by: "human:gorlins", at: "2026-12-12T04:43:41Z", x-home-ops-via: pr }
-  - { by: "human:gorlins", at: "2026-11-30T03:29:12Z" }
 sources:
   - id: cnpg-objectstore
     resource: ../../kubernetes/components/cnpg-backup/backblaze/object_store.yaml

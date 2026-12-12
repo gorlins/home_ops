@@ -5,6 +5,8 @@ description: What may be reachable from the internet, the LAN and the management
 tags: [security, exposure, threat-model, cloudflare, network]
 status: draft
 generated: { by: "process:claude-code", at: "2026-12-12T05:22:00Z" }
+verified:
+  - { by: "human:gorlins", at: "2026-12-12T05:33:56Z", x-home-ops-via: pr }
 sources:
   - id: envoy
     resource: ../../kubernetes/apps/network/envoy-gateway/envoy.yaml
