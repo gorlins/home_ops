@@ -3,7 +3,7 @@ type: Platform Component
 title: Storage classes
 description: The storage classes on the Talos cluster (ceph-rbd from Proxmox Ceph, Longhorn, local-path), the principles for choosing between them, and the known gaps.
 tags: [storage, ceph, rook, longhorn]
-generated: { by: "process:claude-code", at: "2026-12-10T14:00:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-12T03:25:00Z" }
 verified: { by: "human:gorlins", at: "2026-11-30T03:37:32Z" }
 sources:
   - id: rook-ceph-pve
@@ -27,7 +27,7 @@ sources:
 - **Kubernetes should mostly use in-cluster storage.** The cluster shouldn't depend on Proxmox Ceph
   for data it can hold itself, especially data that can be rebuilt (e.g. Prometheus).
 - **Large or important files go on Ceph.** Ceph on Proxmox mainly holds Proxmox VM drives. CephFS holds
-  important file storage (Paperless, Immich, ...), especially large data.
+  important file storage (Paperless, Nextcloud, the NAS shares), especially large data; how it's divided is in [CephFS layout](cephfs.md).
 - **Apps that replicate themselves get plain local disk.**
 
 # Current state

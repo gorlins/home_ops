@@ -43,6 +43,7 @@ description: How this homelab is built and why. Covers hardware, clusters, GitOp
 # Storage
 
 * [Storage classes](storage/storage-classes.md) - Proxmox Ceph via Rook, Longhorn, local-path, and what each is for
+* [CephFS layout](storage/cephfs.md) - Who mounts what on CephFS, and the plan to make every non-Proxmox mount a subvolume
 * [Postgres](storage/postgres.md) - CloudNativePG per app, with barman-cloud backups to B2
 
 # Security

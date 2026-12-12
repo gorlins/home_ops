@@ -1,6 +1,10 @@
 # Directory Update Log
 
 ## 2026-12-12
+* **Creation**: `storage/cephfs`: who mounts what on CephFS today, the target layout, and a migration plan, starting with a read-only inventory. Nothing on the cluster changes yet.
+* **Decision**: Keep one CephFS file system with Proxmox's storage at its root, as Proxmox sets it up; no dedicated file system for Proxmox ([One CephFS file system, and Proxmox keeps its defaults](decisions/2026-12-11-one-cephfs-proxmox-keeps-defaults.md)).
+* **Decision**: Every other CephFS mount is a subvolume, in groups by kind of data (`share`, `apps`, `csi`); subvolumes, caps and snapshot schedules are made in the Ceph dashboard, and hosts declare their mounts in `cephfs_client` ([Every CephFS mount is a subvolume, grouped by data type](decisions/2026-12-11-cephfs-mounts-are-subvolumes-grouped-by-data-type.md)).
+* **Decision**: Shared data outside subvolumes is copied in one directory at a time, at low priority ([Copy shared data into CephFS subvolumes, one directory at a time](decisions/2026-12-11-copy-shared-data-into-cephfs-subvolumes.md)).
 * **Verification**: The owner signed off on every concept in PR 344 (review, 2026-12-12T03:13:04Z): `conventions`, `okf/trust`, `okf/decision-records`, and the three records in `decisions/`.
 
 ## 2026-12-11

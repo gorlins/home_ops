@@ -8,6 +8,12 @@ How to add one: [Recording decisions](../okf/decision-records.md).
 * [Verify decisions, not files](2026-12-11-verify-decisions-not-files.md) - The unit of explicit human review is the decision (its own record), not the topic file; facts the repo shows are checked against config.
 * [Record decisions as immutable records](2026-12-11-immutable-decision-records.md) - Each decision is a dated MADR-shaped concept in decisions/, not edited after merge except lifecycle metadata, superseded by later records, with a live index.
 
+# Storage
+
+* [One CephFS file system, and Proxmox keeps its defaults](2026-12-11-one-cephfs-proxmox-keeps-defaults.md) - Keep the single Proxmox-made CephFS with Proxmox's storage at its root; everything else goes under /volumes; no dedicated file system for Proxmox.
+* [Every CephFS mount is a subvolume, grouped by data type](2026-12-11-cephfs-mounts-are-subvolumes-grouped-by-data-type.md) - Each non-Proxmox CephFS mount is one subvolume; groups are kinds of data (share, apps, csi), not consumers; access is granted per subvolume.
+* [Copy shared data into CephFS subvolumes, one directory at a time](2026-12-11-copy-shared-data-into-cephfs-subvolumes.md) - Shared data outside subvolumes is copied into ordinary share subvolumes (rsync, check, delete source), at low priority; in-place legacy adoption is rejected.
+
 # Superseded and rejected
 
 None yet.
