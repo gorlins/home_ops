@@ -7,7 +7,7 @@ terraform {
     }
     proxmox = {
       source  = "bpg/proxmox"
-      version = "~> 0.119"
+      version = "~> 0.125"
     }
     ct = {
       # Butane to Ignition for Fedora CoreOS VMs (coreos.tf)
