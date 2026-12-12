@@ -117,6 +117,30 @@ kubectl patch cluster $N-postgres -n $N --type merge -p '{"spec":{"instances": 3
 cat age.flux.key | kubectl create secret generic sops-age --namespace=flux-system --from-file=age.agekey=/dev/stdin
 ```
 
+## Load the External Secrets AWS key
+
+External Secrets reads internet-usable credentials from AWS SSM Parameter Store (see knowledge/gitops/secrets.md).
+Its IAM user (`aws.tf`) is read-only on `/home-ops/kubernetes/*`, but the key works from anywhere, so it is not
+committed. Nothing needs backing up: on a rebuild, or to rotate, make a fresh key and delete the old one.
+Run with your own AWS session (`AWS_PROFILE` / `aws sso login`), after `terraform apply` has created the user
+and Flux has created the `external-secrets` namespace.
+
+```bash
+USER=home-ops-external-secrets-kubernetes
+# An IAM user holds at most two keys. List them, and delete the old one once the new one works:
+#   aws iam list-access-keys --user-name $USER
+#   aws iam delete-access-key --user-name $USER --access-key-id <old id>
+aws iam create-access-key --user-name $USER --output json \
+  | jq -r '"access-key-id=\(.AccessKey.AccessKeyId)\nsecret-access-key=\(.AccessKey.SecretAccessKey)"' \
+  | kubectl create secret generic aws-ssm-credentials --namespace=external-secrets --from-env-file=/dev/stdin \
+      --dry-run=client -o yaml | kubectl apply -f -
+# The aws-ssm ClusterSecretStore re-checks on its own within a few minutes:
+kubectl get clustersecretstore aws-ssm
+```
+
+Parameters are added by hand in the AWS console (Systems Manager, Parameter Store), as `SecureString` with the default
+`aws/ssm` key, under `/home-ops/kubernetes/<name>`. An `ExternalSecret` then reads it with `key: <name>`.
+
 ## Move Docker's data directory to its own disk
 
 Every Docker host keeps Docker's data directory on its own disk (serial and label `docker-data`), so it can be handed to

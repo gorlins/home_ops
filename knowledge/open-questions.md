@@ -3,7 +3,7 @@ type: Backlog
 title: Open questions and loose ends
 description: Migrations in progress, decisions still to make, and the few facts worth recording.
 tags: [backlog]
-generated: { by: "process:claude-code", at: "2026-12-12T03:16:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-12T04:30:00Z" }
 verified:
   - { by: "human:gorlins", at: "2026-12-12T03:47:43Z", x-home-ops-via: pr }
 ---
@@ -67,7 +67,8 @@ Questions about live state (ports, token scopes, firewall rules) are tracked in 
 - [ ] Finish the age key split: move the Talos PKI to the infra key, and rotate the Proxmox token and cloud-init password. ([Secrets](gitops/secrets.md))
 - [ ] Allow only labelled namespaces on `envoy-external`, and default-deny NetworkPolicies where apps are public.
 - [ ] Move credentials that work from the internet (tunnel token, B2, Cloudflare tokens unless IP-restricted, Authentik's key) out of the repo
-      and rotate them. Decide where they live. ([Secret inventory](security/secret-inventory.md), [Secrets](gitops/secrets.md))
+      into AWS SSM Parameter Store, and rotate them. External Secrets is set up for the Talos cluster; the k3s cluster and Ansible
+      don't read the store yet. ([Secret inventory](security/secret-inventory.md), [Secrets](gitops/secrets.md))
 - [ ] Replace the encrypted `SECRET_DOMAIN` (inherited from the template) with a plain variable. The domain isn't secret.
 - [ ] Move the Compose tunnel's routes into git, and take the email and placeholder secret out of `stacks/omni/dex.yaml`.
 
