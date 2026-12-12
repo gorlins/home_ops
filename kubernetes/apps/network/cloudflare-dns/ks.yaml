@@ -5,11 +5,6 @@ kind: Kustomization
 metadata:
   name: &app cloudflare-dns
   namespace: &namespace network
-  annotations:
-    # TODO: remove once this change has reconciled. This folder had no kustomization.yaml, so Flux generated one
-    # that included ks.yaml and this Kustomization applied itself. Its inventory still lists itself; this stops it
-    # pruning itself now that kustomization.yaml leaves ks.yaml out.
-    kustomize.toolkit.fluxcd.io/prune: disabled
 spec:
   commonMetadata:
     labels:
