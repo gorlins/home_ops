@@ -76,7 +76,7 @@ spec:
         annotations:
           lbipam.cilium.io/ips: "10.10.10.5"
           # LAN DNS only (k8s-gateway); not the external-dns annotation, which would publish it to Cloudflare.
-          coredns.io/hostname: "smb.${SECRET_DOMAIN}"
+          coredns.io/hostname: "kingsley.${SECRET_DOMAIN}"
         ports:
           smb:
             port: *port

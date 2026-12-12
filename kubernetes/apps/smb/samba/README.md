@@ -12,7 +12,7 @@ same container and config tool that Ceph's own `smb` mgr module deploys under ce
   mounted on the node, so the Talos kernel (6.18, too old for aes256k keys) doesn't matter; libcephfs in the image
   (Ceph 21) reads aes256k keys. The share options copy what Ceph's smb module generates
   (`acl_xattr ceph_snapshots ceph_new`, NT ACLs in the `user.NTACL` xattr, `kernel share modes = no`).
-- **Network:** a Cilium LoadBalancer IP (`10.10.10.5`) on Cluster Public, named `smb.<domain>` in LAN DNS by
+- **Network:** a Cilium LoadBalancer IP (`10.10.10.5`) on Cluster Public, named `kingsley.<domain>` in LAN DNS by
   k8s-gateway. Devices on the Home VLAN reach it only if the gateway routes TCP 445 to that address
   (`knowledge/networking/lan.md`). SMB 3 only, no NetBIOS, no guest access.
 - **Placement and failover:** one replica (two smbd without CTDB would hand out conflicting locks), on the Talos worker
@@ -47,7 +47,7 @@ same container and config tool that Ceph's own `smb` mgr module deploys under ce
      sambacc also takes `"password"` in plain text instead of `"nt_hash"`. The hash isn't safer for SMB itself
      (it logs in just like the password) but doesn't reveal a password that may be reused elsewhere.
 4. **Turn it on:** uncomment `./samba/ks.yaml` in [`../kustomization.yaml`](../kustomization.yaml) and push.
-5. **Check:** `smbclient //smb.<domain>/files -U <user> -c ls`. If Samba can't connect to Ceph, its log
+5. **Check:** `smbclient //kingsley.<domain>/files -U <user> -c ls`. If Samba can't connect to Ceph, its log
    (`kubectl -n smb logs deploy/samba`) shows the libcephfs error; `kubectl -n smb exec deploy/samba -- rpm -q libcephfs2`
    shows the client version (20.2.4+ or 21.x reads aes256k keys).
 

@@ -2,7 +2,7 @@
   "samba-container-config": "v0",
   "configs": {
     "gateway": {
-      "instance_name": "SMB",
+      "instance_name": "KINGSLEY",
       "globals": ["default"],
       "shares": ["files"]
     }
