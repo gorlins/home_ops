@@ -5,7 +5,7 @@
 [project]
 name = "home-ops-scripts"
 version = "0"
-requires-python = ">=3.9"   # the OKF validator and verify.py both run on 3.9+
+requires-python = ">=3.12"   # PyYAML 6.0.4+ needs 3.10+; CI runners ship 3.12
 dependencies = [
   "pyyaml>=6",   # exact version is pinned in uv.lock
 ]
