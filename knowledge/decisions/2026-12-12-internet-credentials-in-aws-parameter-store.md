@@ -56,7 +56,7 @@ Option 1, chosen by the owner on 2026-12-12.
   `/home-ops/kubernetes/*`. Values are `SecureString` parameters with the default `aws/ssm` key, entered in the AWS console.
 - Terraform (`aws.tf`) owns one read-only IAM user per cluster, limited to that cluster's path. The access key is not a
   Terraform resource, so its secret never reaches state.
-- The key is created with the admin's own AWS session and piped straight into the cluster (`NOTES.md`). It is not backed
+- The key is created with the admin's own AWS session and piped straight into the cluster ([runbook](../gitops/external-secrets.md)). It is not backed
   up: a rebuild makes a new key and deletes the old one, which doubles as rotation.
 - **Authentik's secret key moves too, with no exception.** It is more than a cookie key: Authentik accepts it as an API
   token for the embedded outpost's service account, which can read certificate key pairs (including the keys that sign

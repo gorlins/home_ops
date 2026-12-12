@@ -117,60 +117,6 @@ kubectl patch cluster $N-postgres -n $N --type merge -p '{"spec":{"instances": 3
 cat age.flux.key | kubectl create secret generic sops-age --namespace=flux-system --from-file=age.agekey=/dev/stdin
 ```
 
-## Load the External Secrets AWS key
-
-External Secrets reads internet-usable credentials from AWS SSM Parameter Store (see knowledge/gitops/secrets.md).
-Its IAM user (`aws.tf`) is read-only on `/home-ops/kubernetes/*`, but the key works from anywhere, so it is not
-committed. Nothing needs backing up: on a rebuild, or to rotate, make a fresh key and delete the old one.
-Run with your own AWS session (`AWS_PROFILE` / `aws sso login`), after `terraform apply` has created the user
-and Flux has created the `external-secrets` namespace.
-
-```bash
-USER=home-ops-external-secrets-kubernetes
-# An IAM user holds at most two keys. List them, and delete the old one once the new one works:
-#   aws iam list-access-keys --user-name $USER
-#   aws iam delete-access-key --user-name $USER --access-key-id <old id>
-aws iam create-access-key --user-name $USER --output json \
-  | jq -r '"access-key-id=\(.AccessKey.AccessKeyId)\nsecret-access-key=\(.AccessKey.SecretAccessKey)"' \
-  | kubectl create secret generic aws-ssm-credentials --namespace=external-secrets --from-env-file=/dev/stdin \
-      --dry-run=client -o yaml | kubectl apply -f -
-# The aws-ssm ClusterSecretStore re-checks on its own within a few minutes:
-kubectl get clustersecretstore aws-ssm
-```
-
-### Add a parameter
-
-In the AWS console: [Systems Manager > Parameter Store > Create parameter](https://us-east-1.console.aws.amazon.com/systems-manager/parameters/create?region=us-east-1)
-(region `us-east-1`, matching `aws.tf`).
-
-- **Name:** `/home-ops/kubernetes/<name>`, e.g. `/home-ops/kubernetes/cloudflare-tunnel`.
-- **Tier:** Standard (free, up to 4 KB). **Type:** `SecureString`, **KMS key source:** My current account, `alias/aws/ssm` (the default).
-- **Value:** one secret as plain text, or several keys of one app as JSON, e.g. `{"TUNNEL_TOKEN": "..."}`.
-
-Or from the CLI, without the value landing in shell history:
-
-```bash
-read -rs VALUE && aws ssm put-parameter --region us-east-1 --type SecureString \
-  --name /home-ops/kubernetes/<name> --value "$VALUE" # add --overwrite to change an existing one
-```
-
-Then an `ExternalSecret` in the app reads it (the store adds the `/home-ops/kubernetes/` prefix), and the app's Flux
-Kustomization gets `dependsOn: [{name: external-secrets-stores, namespace: external-secrets}]`:
-
-```yaml
-apiVersion: external-secrets.io/v1
-kind: ExternalSecret
-metadata:
-  name: cloudflare-tunnel
-spec:
-  secretStoreRef: {kind: ClusterSecretStore, name: aws-ssm}
-  target:
-    name: cloudflare-tunnel-secret
-  dataFrom:
-    - extract:
-        key: cloudflare-tunnel # JSON value: each key becomes a key of the Secret
-```
-
 ## Move Docker's data directory to its own disk
 
 Every Docker host keeps Docker's data directory on its own disk (serial and label `docker-data`), so it can be handed to

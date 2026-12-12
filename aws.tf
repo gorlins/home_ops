@@ -57,5 +57,5 @@ resource "aws_iam_user_policy" "external_secrets" {
   policy   = data.aws_iam_policy_document.external_secrets[each.key].json
 }
 
-# The access key is deliberately not a Terraform resource: its secret would land in state. NOTES.md,
-# "Load the External Secrets AWS key", creates one with the AWS CLI and pipes it straight into the cluster.
+# The access key is deliberately not a Terraform resource: its secret would land in state.
+# knowledge/gitops/external-secrets.md creates one with the AWS CLI and pipes it straight into the cluster.

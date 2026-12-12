@@ -46,7 +46,7 @@ with `key: <name>` and a Flux `dependsOn: external-secrets-stores`.
 - **Values** are `SecureString` parameters (default `aws/ssm` key), entered in the AWS console. Never in git or Terraform state.
 - **Access:** [`aws.tf`](../../aws.tf) makes one read-only IAM user per cluster, limited to that cluster's path. Its access key
   is created and loaded into the cluster by hand when the cluster is built, and replaced rather than backed up
-  ([`NOTES.md`](../../NOTES.md), "Load the External Secrets AWS key"). Terraform itself uses the admin's own AWS session.
+  ([External Secrets with AWS Parameter Store](external-secrets.md)). Terraform itself uses the admin's own AWS session.
 - **If AWS or the internet is unreachable,** existing Kubernetes Secrets stay as they are; only new or changed ones wait.
 - **Needed on the LAN is fine:** the Secret External Secrets writes stays in the cluster, so an outage only delays a cluster built from scratch.
 - Not yet used: no secret has moved yet, and the k3s cluster and Ansible don't read the store yet. The commented-out
