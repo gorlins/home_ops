@@ -3,7 +3,7 @@ type: Platform Component
 title: Flux and repo layout
 description: How Flux turns this repo into cluster state, the two directory layouts (kubernetes/ and clusters/), and the plan to converge on clusters/.
 tags: [gitops, flux, layout]
-generated: { by: "process:claude-code", at: "2026-12-12T05:20:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-12T05:15:00Z" }
 verified: { by: "human:gorlins", at: "2026-11-30T03:27:24Z" }
 sources:
   - id: flux-cluster

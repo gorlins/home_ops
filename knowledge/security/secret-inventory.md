@@ -4,7 +4,7 @@ title: Secret inventory
 description: Every credential committed to this public repo, whether it works from the internet, how to revoke it, and the scope it should have.
 tags: [security, secrets, sops, inventory]
 status: draft
-generated: { by: "process:claude-code", at: "2026-12-12T05:20:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-12T05:15:00Z" }
 verified:
   - { by: "human:gorlins", at: "2026-12-12T04:43:41Z", x-home-ops-via: pr }
 sources:

@@ -6,7 +6,7 @@ tags: [decision, gitops, flux, layout]
 status: stable
 x-home-ops-decided: 2026-12-12
 x-home-ops-confidence: confirmed
-generated: { by: "process:claude-code", at: "2026-12-12T05:20:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-12T05:15:00Z" }
 sources:
   - id: topic
     resource: ../gitops/flux.md
