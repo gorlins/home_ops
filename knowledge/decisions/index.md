@@ -10,7 +10,7 @@ How to add one: [Recording decisions](../okf/decision-records.md).
 
 # Security
 
-* [Credentials that work from the internet live in AWS SSM Parameter Store](2026-12-12-internet-credentials-in-aws-parameter-store.md) - External Secrets reads internet-only credentials from AWS SSM Parameter Store, key loaded by hand; LAN-critical ones (Authentik) stay in SOPS.
+* [Credentials that work from the internet live in AWS SSM Parameter Store](2026-12-12-internet-credentials-in-aws-parameter-store.md) - External Secrets reads every credential that works from the internet (Authentik's key too) from AWS SSM Parameter Store; its IAM key is loaded by hand.
 
 # Storage
 

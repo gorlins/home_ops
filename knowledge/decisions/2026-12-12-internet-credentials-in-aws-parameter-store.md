@@ -1,12 +1,12 @@
 ---
 type: Decision
 title: Credentials that work from the internet live in AWS SSM Parameter Store
-description: External Secrets reads internet-only credentials from AWS SSM Parameter Store, key loaded by hand; LAN-critical ones (Authentik) stay in SOPS.
+description: External Secrets reads every credential that works from the internet (Authentik's key too) from AWS SSM Parameter Store; its IAM key is loaded by hand.
 tags: [decision, security, secrets, external-secrets, aws]
 status: stable
 x-home-ops-decided: 2026-12-12
 x-home-ops-confidence: confirmed
-generated: { by: "process:claude-code", at: "2026-12-12T04:24:11Z" }
+generated: { by: "process:claude-code", at: "2026-12-12T04:32:35Z" }
 sources:
   - id: topic
     resource: ../gitops/secrets.md
@@ -30,6 +30,7 @@ the internet has to be up to use them anyway, while LAN secrets stay in SOPS and
 # Decision drivers
 
 - Anything needed on the LAN, such as logins through Authentik, must keep working with the internet down (owner, PR review).
+  External Secrets satisfies this: the Kubernetes Secret it writes stays in the cluster when AWS can't be reached.
 - Declarative: which secret goes where is in git (`ExternalSecret`s, Terraform IAM); only values live outside.
 - As few moving parts in the cluster as possible, and free or nearly free.
 - A rebuild should need as little by hand as possible.
@@ -55,11 +56,13 @@ Option 1, chosen by the owner on 2026-12-12.
   Terraform resource, so its secret never reaches state.
 - The key is created with the admin's own AWS session and piped straight into the cluster (`NOTES.md`). It is not backed
   up: a rebuild makes a new key and deletes the old one, which doubles as rotation.
-- **Only credentials that are useless without the internet move:** the tunnel token, the B2 key, and Cloudflare tokens
-  that can't be IP-restricted. **Authentik's signing key stays in SOPS**, because internal logins need Authentik and must
-  not depend on a remote service. Its exposure (it works from the internet only while Authentik is public) is handled by
-  the identity and edge-login work instead ([Identity](../security/identity.md)), and it stays a known exception to the
-  rule until then.
+- **Authentik's secret key moves too, with no exception.** It is more than a cookie key: Authentik accepts it as an API
+  token for the embedded outpost's service account, which can read certificate key pairs (including the keys that sign
+  OIDC tokens) and provider settings, and it signs Authentik's cookies. While Authentik is public, anyone holding it could
+  use that API from the internet and forge logins to the apps behind Authentik. Keeping it in External Secrets doesn't
+  make LAN logins depend on AWS, because the Secret stays in the cluster; only building the cluster from scratch while
+  AWS is unreachable would wait. (Checked in Authentik's source, `authentik/api/authentication.py` `token_secret_key`,
+  `authentik/rbac/filters.py` `SecretKeyFilter`, `authentik/lib/utils/crypto.py`, 2026-12-12.)
 
 Rejected:
 
@@ -90,5 +93,5 @@ Rejected:
 
 # Confirmation
 
-No row marked "from the internet: yes" in the [Secret inventory](../security/secret-inventory.md) is a committed file,
-except Authentik's signing key; each is an `ExternalSecret` reading `aws-ssm`. No AWS access key appears in git or Terraform state.
+No row marked "from the internet: yes" in the [Secret inventory](../security/secret-inventory.md) is a committed file;
+each is an `ExternalSecret` reading `aws-ssm`. No AWS access key appears in git or Terraform state.
