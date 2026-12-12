@@ -5,6 +5,8 @@ description: Every credential committed to this public repo, whether it works fr
 tags: [security, secrets, sops, inventory]
 status: draft
 generated: { by: "process:claude-code", at: "2026-12-12T04:32:35Z" }
+verified:
+  - { by: "human:gorlins", at: "2026-12-12T04:43:41Z", x-home-ops-via: pr }
 sources:
   - id: sops-config
     resource: ../../.sops.yaml
