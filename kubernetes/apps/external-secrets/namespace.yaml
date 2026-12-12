@@ -1,0 +1,8 @@
+---
+# Created here because the component's sops-age and cluster-secrets Secrets, and the Flux Kustomizations, live in it.
+kind: Namespace
+apiVersion: v1
+metadata:
+  name: external-secrets
+  labels:
+    kustomize.toolkit.fluxcd.io/prune: disabled
