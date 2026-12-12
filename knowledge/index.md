@@ -7,8 +7,14 @@ description: How this homelab is built and why. Covers hardware, clusters, GitOp
 # Start here
 
 * [Overview](overview.md) - The layers, how a change reaches a cluster, request flow, where data lives
-* [Conventions](conventions.md) - How to write and update this bundle, including how decisions are recorded
+* [Conventions](conventions.md) - How the bundle is organised, concept frontmatter, and the rules every concept follows
 * [Open questions](open-questions.md) - Loose ends, migrations in progress, decisions still to make
+
+# OKF practice
+
+* [Trust and verification](okf/trust.md) - What counts as verified (merge to main, explicit review, per decision) and how agents read trust
+* [Recording decisions](okf/decision-records.md) - Immutable, dated decision records in MADR shape, superseded by later records, with a live index
+* [Current decisions](decisions/index.md) - Live index: every decision in force that has its own record, with its outcome
 
 # Hardware
 

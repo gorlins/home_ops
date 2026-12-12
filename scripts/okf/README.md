@@ -11,7 +11,7 @@ the same file. Renovate opens a PR when upstream `main` moves (custom `git-refs`
 
 ## Usage
 
-Needs Python 3.9+ with PyYAML.
+Needs Python 3.9+ with PyYAML. `uv sync` installs it into `.venv` from the root `pyproject.toml` and `uv.lock`.
 
 ```bash
 scripts/okf/validate.sh
@@ -21,3 +21,13 @@ That runs `validate.py knowledge/ --strict`, where `--strict` fails on warnings 
 you pass replace the defaults, for example `scripts/okf/validate.sh knowledge/ --json`.
 
 CI runs the same script on every PR that touches `knowledge/` (`.github/workflows/okf-validate.yaml`).
+
+## Human verification before merge
+
+`verify.py` enforces and records the owner's sign-off on concepts a PR changes. Why:
+`knowledge/decisions/2026-12-11-merge-to-main-counts-as-verification.md`; how: `knowledge/okf/trust.md`.
+
+```bash
+uv run scripts/okf/verify.py check                                   # what CI runs: fails on unverified changed concepts
+uv run scripts/okf/verify.py stamp --actor gorlins --at <sign-off>   # record the owner's sign-off on this branch
+```

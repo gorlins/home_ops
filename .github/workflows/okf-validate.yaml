@@ -9,12 +9,16 @@ on:
       - "knowledge/**"
       - "scripts/okf/**"
       - ".github/workflows/okf-validate.yaml"
+      - "pyproject.toml"
+      - "uv.lock"
   push:
     branches: ["main"]
     paths:
       - "knowledge/**"
       - "scripts/okf/**"
       - ".github/workflows/okf-validate.yaml"
+      - "pyproject.toml"
+      - "uv.lock"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.number || github.ref }}
@@ -31,12 +35,36 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - name: Install PyYAML
-        run: |
-          python3 -m venv "$RUNNER_TEMP/venv"
-          "$RUNNER_TEMP/venv/bin/pip" install --quiet pyyaml==6.0.2
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+      - name: Install Python dependencies
+        run: uv sync --frozen   # from pyproject.toml + uv.lock at the repo root
 
       - name: Validate
         env:
-          PYTHON: ${{ runner.temp }}/venv/bin/python
+          PYTHON: .venv/bin/python
         run: scripts/okf/validate.sh
+
+  verified:
+    # Every concept a PR changes needs a current human `verified` event before merge, recorded on the branch with
+    # scripts/okf/verify.py stamp. Why: knowledge/decisions/2026-12-11-merge-to-main-counts-as-verification.md.
+    name: Changed concepts are human-verified
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+      - name: Install Python dependencies
+        run: uv sync --frozen
+
+      - name: Check
+        env:
+          BASE: origin/${{ github.base_ref }}
+        run: .venv/bin/python scripts/okf/verify.py check --base "$BASE"

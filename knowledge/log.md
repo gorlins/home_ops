@@ -1,6 +1,14 @@
 # Directory Update Log
 
+## 2026-12-12
+* **Verification**: The owner signed off on every concept in PR 344 (review, 2026-12-12T03:13:04Z): `conventions`, `okf/trust`, `okf/decision-records`, and the three records in `decisions/`.
+
 ## 2026-12-11
+* **Decision**: Nothing an agent writes merges unverified. When the owner signs off on a PR, the agent records it with `scripts/okf/verify.py stamp` as a `verified` event on each changed concept, and `OKF Validate` fails while any changed concept lacks one. So everything on `main` is verified, and agents don't audit it routinely ([Merge to main counts as verification](decisions/2026-12-11-merge-to-main-counts-as-verification.md)).
+* **Decision**: Explicit human review is per decision, not per file ([Verify decisions, not files](decisions/2026-12-11-verify-decisions-not-files.md)).
+* **Decision**: New decisions are immutable, dated, MADR-shaped records in `decisions/`, superseded by later records, with `decisions/index.md` as the live list of current decisions. Partly reverses the earlier rejection of ADRs ([Record decisions as immutable records](decisions/2026-12-11-immutable-decision-records.md)).
+* **Update**: Repo Python tooling is a uv environment: the root `pyproject.toml` and `uv.lock` (PyYAML for now), installed into `.venv` by `uv sync`, the same venv `.mise.toml` activates. The OKF workflows install from the lock instead of pinning packages inline.
+* **Creation**: `okf/trust` and `okf/decision-records`, which take over the trust, verification and decision sections of `conventions`.
 * **Update**: Moved Komodo Core in, and switched Periphery from a container to a systemd service, following Komodo's own install script, with Core and Periphery on one pinned version, in `komodo.yml`. Core's secrets and the agents' onboarding key are in SOPS, so nothing under `/etc/komodo` has to be copied when a VM is rebuilt. Traefik isn't managed here yet; its Cloudflare token needs a home outside git first (`hardware/ansible`).
 * **Fix**: The Proxmox mgrs are scraped by one ServiceMonitor, owned by Flux, that labels Ceph metrics `cluster="ceph"`. Rook's own scrape setup is off: it forced `cluster="rook-ceph-pve"` and, next to a hand-written second ServiceMonitor, made every Ceph series exist twice so Grafana panels failed with "found duplicate series". Go back to Rook's once it has `monitoring.relabelings` (`observability/monitoring`).
 * **Fix**: The `pve_ceph` role's read-only `ceph` commands also run under `--check`, so a dry run of `ceph.yml` no longer fails on their missing output. `ceph.yml` (after `proxmox.yml`) is the playbook for the dashboard and RGW (`hardware/ansible`).
