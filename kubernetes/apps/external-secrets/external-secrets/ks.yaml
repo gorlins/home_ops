@@ -16,15 +16,13 @@ spec:
       name: *app
       namespace: *namespace
   interval: 1h
-  path: ./kubernetes/apps/external-secrets/external-secrets/app
+  path: ./kubernetes/apps/external-secrets/external-secrets
   prune: true
-  retryInterval: 2m
   sourceRef:
     kind: GitRepository
     name: flux-system
     namespace: flux-system
   targetNamespace: *namespace
-  timeout: 5m
 ---
 # ClusterSecretStore for AWS SSM Parameter Store. Its credential Secret is created by hand (see stores/kustomization.yaml).
 # Apps whose ExternalSecrets read this store should add `dependsOn: external-secrets-stores`.
@@ -53,10 +51,8 @@ spec:
   interval: 1h
   path: ./kubernetes/apps/external-secrets/external-secrets/stores
   prune: true
-  retryInterval: 2m
   sourceRef:
     kind: GitRepository
     name: flux-system
     namespace: flux-system
   targetNamespace: *namespace
-  timeout: 5m

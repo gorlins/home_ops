@@ -4,8 +4,9 @@ title: Secret inventory
 description: Every credential committed to this public repo, whether it works from the internet, how to revoke it, and the scope it should have.
 tags: [security, secrets, sops, inventory]
 status: draft
-generated: { by: "process:claude-code", at: "2026-12-12T04:32:35Z" }
+generated: { by: "process:claude-code", at: "2026-12-12T05:22:00Z" }
 verified:
+  - { by: "human:gorlins", at: "2026-12-12T05:33:56Z", x-home-ops-via: pr }
   - { by: "human:gorlins", at: "2026-12-12T04:43:41Z", x-home-ops-via: pr }
 sources:
   - id: sops-config
@@ -35,21 +36,21 @@ Key names are readable in the repo because SOPS only encrypts `data` / `stringDa
 
 | File | What it is | From the internet? | How to revoke | Target scope |
 |------|------------|--------------------|---------------|--------------|
-| [`network/cloudflare-tunnel`](../../kubernetes/apps/network/cloudflare-tunnel/app/secret.sops.yaml) | Cluster tunnel token | **Yes.** Anyone can run a connector and answer requests for the public hostnames | Refresh the tunnel token in Cloudflare | **Move out of the repo** |
-| [`network/cloudflare-dns`](../../kubernetes/apps/network/cloudflare-dns/app/secret.sops.yaml) | external-dns API token | **Yes, unless IP-restricted** | Revoke the API token | `Zone:DNS:Edit` on one zone, limited to the home IP, **or move out** |
-| [`cert-manager`](../../kubernetes/apps/cert-manager/cert-manager/app/secret.sops.yaml), [`clusters/infra/cert-manager`](../../clusters/infra/cert-manager/secret.sops.yaml) | DNS-01 API tokens (Talos, k3s) | **Yes, unless IP-restricted** | Revoke the API token | As above, one per cluster |
-| [`traefik/cloudflare.sops.yaml`](../../kubernetes/apps/traefik/traefik/app/cloudflare.sops.yaml) | Traefik ACME. The `CF_API_EMAIL` key suggests a Global API Key, which can't be IP-restricted | **Yes** | Revoke the key or token | As above, or retire with Traefik |
+| [`network/cloudflare-tunnel`](../../kubernetes/apps/network/cloudflare-tunnel/secret.sops.yaml) | Cluster tunnel token | **Yes.** Anyone can run a connector and answer requests for the public hostnames | Refresh the tunnel token in Cloudflare | **Move out of the repo** |
+| [`network/cloudflare-dns`](../../kubernetes/apps/network/cloudflare-dns/secret.sops.yaml) | external-dns API token | **Yes, unless IP-restricted** | Revoke the API token | `Zone:DNS:Edit` on one zone, limited to the home IP, **or move out** |
+| [`cert-manager`](../../kubernetes/apps/cert-manager/cert-manager/secret.sops.yaml), [`clusters/infra/cert-manager`](../../clusters/infra/cert-manager/secret.sops.yaml) | DNS-01 API tokens (Talos, k3s) | **Yes, unless IP-restricted** | Revoke the API token | As above, one per cluster |
+| [`traefik/cloudflare.sops.yaml`](../../kubernetes/apps/traefik/traefik/cloudflare.sops.yaml) | Traefik ACME. The `CF_API_EMAIL` key suggests a Global API Key, which can't be IP-restricted | **Yes** | Revoke the key or token | As above, or retire with Traefik |
 | [`components/cnpg-backup/backblaze`](../../kubernetes/components/cnpg-backup/backblaze/backup-creds.sops.yaml) | B2 key for CNPG and Longhorn backups | **Yes.** B2 is a public service | Delete the key in B2 | **Move out of the repo.** One bucket, no `deleteFiles`, Object Lock or versioning on the bucket |
 | [`authentik/secret.sops.yaml`](../../kubernetes/apps/authentik/authentik/secret.sops.yaml) | Authentik secret key | **Yes, while Authentik is public.** It signs cookies, and Authentik's API accepts it as the embedded outpost's token, which can read signing keys and provider settings | Change it and restart (all sessions end) | **Move out of the repo** to Parameter Store and rotate ([decision](../decisions/2026-12-12-internet-credentials-in-aws-parameter-store.md)) |
 | [`gitea/authentik.sops.yaml`](../../kubernetes/apps/gitea/gitea/authentik.sops.yaml), [`headlamp/oidc.sops.yaml`](../../kubernetes/apps/kube-system/headlamp/oidc.sops.yaml) | OIDC client credentials | Only alongside a user's login, and only while Authentik is public | Regenerate in Authentik | One client. Resolved if Authentik goes internal |
-| [`flux-instance`](../../kubernetes/apps/flux-system/flux-instance/app/secret.sops.yaml) | GitHub webhook HMAC secret | Yes, but it can only trigger a reconcile of the public repo | Change it in GitHub and the repo | Proposed exception (see below) |
+| [`flux-instance`](../../kubernetes/apps/flux-system/flux-instance/secret.sops.yaml) | GitHub webhook HMAC secret | Yes, but it can only trigger a reconcile of the public repo | Change it in GitHub and the repo | Proposed exception (see below) |
 | [`talos/talsecret.sops.yaml`](../../talos/talsecret.sops.yaml) | Talos machine secrets (cluster CAs, signing keys, bootstrap tokens) | No. The Talos and Kubernetes APIs are LAN-only | Can't be revoked. Needs CA rotation (`talosctl rotate-ca`); the etcd CA can't be rotated in place | Usable only from the management network |
 | [`secrets.enc.yaml`](../../secrets.enc.yaml) | Proxmox API token for Terraform. Infra key since 2026-12-04; older history is under the Flux key | No. Proxmox is LAN-only | Delete the token in Proxmox | A dedicated user, a privilege-separated token, only the roles Terraform needs |
 | [`terraform_data_secrets.enc.yaml`](../../terraform_data_secrets.enc.yaml) | Cloud-init user for templated VMs. Infra key since 2026-12-04; older history is under the Flux key | No | Change it on every VM built since | SSH public keys only. No password login over SSH |
 | `ansible/inventory/host_vars/komodo.sops.yaml`, `group_vars/tag_komodo_agent.sops.yaml` (owner creates them) | Komodo Core's database password, JWT and webhook secrets; the agents' privileged onboarding key | No. Komodo is LAN-only | Change the JWT/webhook secrets and restart Core; delete the onboarding key in Komodo. The database password must be changed in Mongo first | Infra key only |
-| [`gitea-runner`](../../kubernetes/apps/gitea-runner/runner/app/secret.sops.yaml) | Runner registration token (instance-level) | No. Gitea is LAN-only | Reset it in Gitea admin | Org or repo level rather than instance |
-| [`grafana`](../../kubernetes/apps/observability/grafana/app/secret.sops.yaml) | Grafana admin user | No | Change the password | Break-glass only; daily use through SSO |
-| [`components/common/sops/sops-age.sops.yaml`](../../kubernetes/components/common/sops/sops-age.sops.yaml) | The age private key for Flux | Decrypts the Kubernetes rows above and, until it moves, the Talos PKI. Not the Terraform files since 2026-12-04 | Can't be revoked, only replaced. History stays readable with the old key | Only the files Flux needs (see [Secrets](../gitops/secrets.md)) |
+| [`gitea-runner`](../../kubernetes/apps/gitea-runner/runner/secret.sops.yaml) | Runner registration token (instance-level) | No. Gitea is LAN-only | Reset it in Gitea admin | Org or repo level rather than instance |
+| [`grafana`](../../kubernetes/apps/observability/grafana/secret.sops.yaml) | Grafana admin user | No | Change the password | Break-glass only; daily use through SSO |
+| [`flux-system/sops-age.sops.yaml`](../../kubernetes/apps/flux-system/sops-age.sops.yaml) | The age private key for Flux | Decrypts the Kubernetes rows above and, until it moves, the Talos PKI. Not the Terraform files since 2026-12-04 | Can't be revoked, only replaced. History stays readable with the old key | Only the files Flux needs (see [Secrets](../gitops/secrets.md)) |
 | [`cluster-secrets`](../../kubernetes/components/common/sops/cluster-secrets.sops.yaml), [`default/config`](../../kubernetes/apps/default/config/config.sops.yaml) | `SECRET_DOMAIN` | Not a credential | n/a | Not a secret (public in CT logs and DNS). The name and encryption come from the upstream template; it could be a plain variable |
 | `archived/` | Credentials of retired apps (Rook dashboard, Superset) | No | Revoke upstream if still live | Delete once the apps are gone for good |
 

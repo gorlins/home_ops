@@ -5,15 +5,10 @@ metadata:
   name: envoy-gateway
 spec:
   interval: 1h
-  path: ./kubernetes/apps/network/envoy-gateway/app
-  postBuild:
-    substituteFrom:
-      - name: cluster-secrets
-        kind: Secret
+  path: ./kubernetes/apps/network/envoy-gateway
   prune: true
   sourceRef:
     kind: GitRepository
     name: flux-system
     namespace: flux-system
   targetNamespace: network
-  wait: false

@@ -7,6 +7,7 @@ components:
   - ../../components/common
   - ../../components/cnpg-backup
 resources:
+  - ./namespace.yaml
   - ./cnpg/ks.yaml
   - ./plugin-barman-cloud/ks.yaml
   - ./cluster-example/ks.yaml

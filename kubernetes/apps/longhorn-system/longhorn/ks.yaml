@@ -9,8 +9,6 @@ spec:
   commonMetadata:
     labels:
       app.kubernetes.io/name: *app
-  decryption:
-    provider: sops
 #  dependsOn:
 #    - name: multus
 #      namespace: kube-system
@@ -21,15 +19,9 @@ spec:
       namespace: *namespace
   interval: 1h
   path: ./kubernetes/apps/longhorn-system/longhorn
-  postBuild:
-    substituteFrom:
-      - name: cluster-secrets
-        kind: Secret
   prune: true
-  retryInterval: 2m
   sourceRef:
     kind: GitRepository
     name: flux-system
     namespace: flux-system
   targetNamespace: *namespace
-  timeout: 5m

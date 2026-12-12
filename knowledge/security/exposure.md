@@ -4,16 +4,18 @@ title: External exposure and threat model
 description: What may be reachable from the internet, the LAN and the management plane, the principles for each, and the design-level hardening plan.
 tags: [security, exposure, threat-model, cloudflare, network]
 status: draft
-generated: { by: "process:claude-code", at: "2026-12-10T14:00:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-12T05:22:00Z" }
+verified:
+  - { by: "human:gorlins", at: "2026-12-12T05:33:56Z", x-home-ops-via: pr }
 sources:
   - id: envoy
-    resource: ../../kubernetes/apps/network/envoy-gateway/app/envoy.yaml
+    resource: ../../kubernetes/apps/network/envoy-gateway/envoy.yaml
   - id: tunnel
-    resource: ../../kubernetes/apps/network/cloudflare-tunnel/app/helmrelease.yaml
+    resource: ../../kubernetes/apps/network/cloudflare-tunnel/helmrelease.yaml
   - id: external-dns
-    resource: ../../kubernetes/apps/network/cloudflare-dns/app/helmrelease.yaml
+    resource: ../../kubernetes/apps/network/cloudflare-dns/helmrelease.yaml
   - id: flux-receiver
-    resource: ../../kubernetes/apps/flux-system/flux-instance/app/receiver.yaml
+    resource: ../../kubernetes/apps/flux-system/flux-instance/receiver.yaml
   - id: workflows
     resource: ../../.github/workflows
 ---
@@ -65,7 +67,7 @@ Compose stacks' tunnel):
 
 | Where | Public path today |
 |-------|-------------------|
-| Talos cluster | The cluster tunnel forwards `*.${SECRET_DOMAIN}` to **`envoy-external` only**, with a catch-all 404 ([config](../../kubernetes/apps/network/cloudflare-tunnel/app/helmrelease.yaml)). An app is public only if its `HTTPRoute` attaches to `envoy-external`. The public apps are listed in [Ingress and DNS](../networking/ingress-and-dns.md). The Flux webhook is one of them; it checks GitHub's HMAC signature, and a forged call can only trigger a reconcile |
+| Talos cluster | The cluster tunnel forwards `*.${SECRET_DOMAIN}` to **`envoy-external` only**, with a catch-all 404 ([config](../../kubernetes/apps/network/cloudflare-tunnel/helmrelease.yaml)). An app is public only if its `HTTPRoute` attaches to `envoy-external`. The public apps are listed in [Ingress and DNS](../networking/ingress-and-dns.md). The Flux webhook is one of them; it checks GitHub's HMAC signature, and a forged call can only trigger a reconcile |
 | k3s cluster | No tunnel; nothing is public |
 | Compose stacks | Their own tunnel ([`stacks/cloudflared`](../../stacks/cloudflared/docker-compose.yml)), whose routes are not yet in git (finding 5). See [Compose stacks](../apps/compose-stacks.md) |
 

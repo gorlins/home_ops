@@ -9,13 +9,6 @@ spec:
   chartRef:
     kind: OCIRepository
     name: cilium
-  install:
-    remediation:
-      retries: -1
-  upgrade:
-    cleanupOnFail: true
-    remediation:
-      retries: 3
   values:
     # kube-proxy replacement on Talos per https://docs.cilium.io/en/stable/installation/k8s-install-helm/#install-cilium
     ipam:

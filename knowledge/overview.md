@@ -3,7 +3,9 @@ type: Overview
 title: System overview
 description: The layers of the homelab, how a change reaches a cluster, how requests flow, and where data lives.
 tags: [overview, architecture]
-generated: { by: "process:claude-code", at: "2026-11-30T01:00:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-12T05:22:00Z" }
+verified:
+  - { by: "human:gorlins", at: "2026-12-12T05:33:56Z", x-home-ops-via: pr }
 sources:
   - id: talconfig
     resource: ../talos/talconfig.yaml
@@ -29,7 +31,8 @@ off-site backups (see [External services](hardware/external-services.md)).
 
 1. Edit YAML under `kubernetes/apps/<namespace>/<app>/` and push to `main`.
 2. A GitHub webhook pokes the Flux receiver, which is exposed on `envoy-external`.
-3. Flux reconciles `cluster-meta`, then `cluster-apps`. It decrypts `*.sops.yaml` with the in-cluster `sops-age` key.
+3. Flux reconciles `cluster-apps`, which creates one Flux Kustomization per app. It decrypts `*.sops.yaml` with the
+   in-cluster `flux-system/sops-age` key.
 4. Renovate opens PRs, or auto-merges minor and patch updates. The `flux-local` workflow diffs HelmReleases on PRs.
 
 Talos node config is **not** reconciled by Flux. It is generated locally by

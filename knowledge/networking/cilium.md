@@ -3,15 +3,17 @@ type: Platform Component
 title: Cilium
 description: Cilium as the CNI in both clusters, replacing kube-proxy, with L2-announced LoadBalancer IPs.
 tags: [network, cni, cilium]
-generated: { by: "process:claude-code", at: "2026-12-01T03:45:00Z" }
-verified: { by: "human:gorlins", at: "2026-11-30T03:31:21Z" }
+generated: { by: "process:claude-code", at: "2026-12-12T05:22:00Z" }
+verified:
+  - { by: "human:gorlins", at: "2026-12-12T05:33:56Z", x-home-ops-via: pr }
+  - { by: "human:gorlins", at: "2026-11-30T03:31:21Z" }
 sources:
   - id: talos-cilium-patch
     resource: ../../talos/patches/global/cilium.yaml
   - id: cilium-values
-    resource: ../../kubernetes/apps/kube-system/cilium/app/helmrelease.yaml
+    resource: ../../kubernetes/apps/kube-system/cilium/helmrelease.yaml
   - id: cilium-pools
-    resource: ../../kubernetes/apps/kube-system/cilium/app/networks.yaml
+    resource: ../../kubernetes/apps/kube-system/cilium/networks.yaml
 ---
 
 # Current state

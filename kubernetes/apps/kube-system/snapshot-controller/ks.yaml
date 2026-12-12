@@ -15,12 +15,10 @@ spec:
       name: snapshot-controller
       namespace: *namespace
   interval: 1h
-  path: ./kubernetes/apps/kube-system/snapshot-controller/app
+  path: ./kubernetes/apps/kube-system/snapshot-controller
   prune: true
-  retryInterval: 2m
   sourceRef:
     kind: GitRepository
     name: flux-system
     namespace: flux-system
   targetNamespace: *namespace
-  timeout: 5m

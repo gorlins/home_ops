@@ -9,28 +9,18 @@ spec:
   commonMetadata:
     labels:
       app.kubernetes.io/name: *app
-  decryption:
-    provider: sops
-    secretRef:
-      name: sops-age
   components:
-    - ../../../../components/gatus/guarded
+    - ../../../components/gatus/guarded
   interval: 1h
-  path: ./kubernetes/apps/observability/grafana/app
+  path: ./kubernetes/apps/observability/grafana
   postBuild:
     substitute:
       APP: *app
       # renovate: datasource=github-tags depName=ceph/ceph
       CEPH_TAG: v20.2.5
-    substituteFrom:
-      - name: cluster-secrets
-        kind: Secret
   prune: true
-  retryInterval: 2m
   sourceRef:
     kind: GitRepository
     name: flux-system
     namespace: flux-system
   targetNamespace: *namespace
-  timeout: 5m
-  wait: false

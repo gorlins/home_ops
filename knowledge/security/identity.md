@@ -3,13 +3,15 @@ type: Platform Component
 title: Identity and SSO
 description: Authentik as the identity provider for the Talos cluster's apps, Dex being trialled, and whether a simpler provider would do.
 tags: [security, identity, sso, authentik, dex]
-generated: { by: "process:claude-code", at: "2026-12-02T18:00:00Z" }
-verified: { by: "human:gorlins", at: "2026-11-30T03:34:04Z" }
+generated: { by: "process:claude-code", at: "2026-12-12T05:22:00Z" }
+verified:
+  - { by: "human:gorlins", at: "2026-12-12T05:33:56Z", x-home-ops-via: pr }
+  - { by: "human:gorlins", at: "2026-11-30T03:34:04Z" }
 sources:
   - id: authentik
     resource: ../../kubernetes/apps/authentik
   - id: traefik-authentik
-    resource: ../../kubernetes/apps/traefik/traefik/app/authentik.yaml
+    resource: ../../kubernetes/apps/traefik/traefik/authentik.yaml
   - id: omni-dex
     resource: ../../stacks/omni/dex.yaml
   - id: k3s-dex
