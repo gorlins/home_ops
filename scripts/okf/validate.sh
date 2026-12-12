@@ -9,7 +9,7 @@
 set -euo pipefail
 
 # renovate: datasource=git-refs depName=https://github.com/open-knowledge-format/open-knowledge-format currentValue=main
-OKF_REF=527e81aff55992be21507e97004286789126f88c
+OKF_REF=dfef2d1572aba0f9a1b7d305f6cf02836b62cce1
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 CACHE_DIR="${XDG_CACHE_HOME:-${HOME}/.cache}/okf-validate/${OKF_REF}"
