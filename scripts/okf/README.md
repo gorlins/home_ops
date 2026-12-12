@@ -11,7 +11,7 @@ the same file. Renovate opens a PR when upstream `main` moves (custom `git-refs`
 
 ## Usage
 
-Needs Python 3.9+ with PyYAML. `uv sync` installs it into `.venv` from the root `pyproject.toml` and `uv.lock`.
+The validator needs Python 3.9+ with PyYAML; the repo's uv environment needs 3.12+. `uv sync` installs it into `.venv` from the root `pyproject.toml` and `uv.lock`.
 
 ```bash
 scripts/okf/validate.sh
