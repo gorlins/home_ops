@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-12-12
+* **Verification**: The owner verified [Credentials that work from the internet live in AWS SSM Parameter Store](decisions/2026-12-12-internet-credentials-in-aws-parameter-store.md) with a file comment on PR 350 (2026-12-12T04:35:01Z).
 * **Decision**: Credentials that work from the internet move to AWS SSM Parameter Store, read by External Secrets; the read-only IAM key (Terraform, `aws.tf`) is loaded by hand at cluster build and never committed. Authentik's secret key moves too: it doubles as an API token, and LAN logins keep working offline because the Secret stays in the cluster ([Credentials that work from the internet live in AWS SSM Parameter Store](decisions/2026-12-12-internet-credentials-in-aws-parameter-store.md)).
 * **Update**: Installed External Secrets Operator in the Talos cluster with the `aws-ssm` ClusterSecretStore; no secret has moved yet (`gitops/secrets`, `security/secret-inventory`, `hardware/external-services`).
 * **Verification**: The owner signed off on PR 343 (review, 2026-12-12T03:47:43Z): `storage/cephfs`, `storage/storage-classes`, and `open-questions`.

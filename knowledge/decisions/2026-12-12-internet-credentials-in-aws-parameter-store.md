@@ -7,6 +7,8 @@ status: stable
 x-home-ops-decided: 2026-12-12
 x-home-ops-confidence: confirmed
 generated: { by: "process:claude-code", at: "2026-12-12T04:32:35Z" }
+verified:
+  - { by: "human:gorlins", at: "2026-12-12T04:35:01Z" }
 sources:
   - id: topic
     resource: ../gitops/secrets.md
