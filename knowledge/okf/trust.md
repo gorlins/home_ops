@@ -4,6 +4,8 @@ title: Trust and verification
 description: How the owner's sign-off is recorded before merge and checked by CI, what gets verified at what grain, and how agents read trust without auditing it.
 tags: [meta, docs, okf, trust]
 generated: { by: "process:claude-code", at: "2026-12-12T02:11:00Z" }
+verified:
+  - { by: "human:gorlins", at: "2026-12-12T03:13:04Z", x-home-ops-via: pr }
 sources:
   - id: verify-script
     resource: ../../scripts/okf/verify.py

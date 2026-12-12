@@ -1,5 +1,8 @@
 # Directory Update Log
 
+## 2026-12-12
+* **Verification**: The owner signed off on every concept in PR 344 (review, 2026-12-12T03:13:04Z): `conventions`, `okf/trust`, `okf/decision-records`, and the three records in `decisions/`.
+
 ## 2026-12-11
 * **Decision**: Nothing an agent writes merges unverified. When the owner signs off on a PR, the agent records it with `scripts/okf/verify.py stamp` as a `verified` event on each changed concept, and `OKF Validate` fails while any changed concept lacks one. So everything on `main` is verified, and agents don't audit it routinely ([Merge to main counts as verification](decisions/2026-12-11-merge-to-main-counts-as-verification.md)).
 * **Decision**: Explicit human review is per decision, not per file ([Verify decisions, not files](decisions/2026-12-11-verify-decisions-not-files.md)).

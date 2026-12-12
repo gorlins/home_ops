@@ -4,6 +4,8 @@ title: Recording decisions
 description: How to record a decision as a dated, immutable MADR-shaped concept, supersede it later, and keep the live index and topics current.
 tags: [meta, docs, okf, decisions]
 generated: { by: "process:claude-code", at: "2026-12-11T14:50:00Z" }
+verified:
+  - { by: "human:gorlins", at: "2026-12-12T03:13:04Z", x-home-ops-via: pr }
 sources:
   - id: madr
     resource: https://github.com/adr/madr/blob/main/template/adr-template.md

@@ -4,6 +4,8 @@ title: Conventions for this knowledge bundle
 description: How the bundle is organised, concept frontmatter, and the rules every concept follows; trust and decisions are in okf/.
 tags: [meta, docs]
 generated: { by: "process:claude-code", at: "2026-12-12T02:11:00Z" }
+verified:
+  - { by: "human:gorlins", at: "2026-12-12T03:13:04Z", x-home-ops-via: pr }
 sources:
   - id: okf-spec
     resource: https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md
