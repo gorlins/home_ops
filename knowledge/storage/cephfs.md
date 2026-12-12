@@ -3,7 +3,7 @@ type: Platform Component
 title: CephFS layout
 description: How the Proxmox CephFS file system is shared between Proxmox, NAS gateways, Docker hosts and Kubernetes, and the plan to put every non-Proxmox mount in a subvolume grouped by data type.
 tags: [storage, ceph, cephfs, proxmox, migration]
-generated: { by: "process:claude-code", at: "2026-12-12T03:25:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-12T03:16:00Z" }
 sources:
   - id: cephfs-client-role
     resource: ../../ansible/roles/cephfs_client
@@ -98,12 +98,6 @@ A kernel mount per subvolume, re-exported, also works. Choosing the gateway is o
 Each step stands on its own and leaves everything working. Data moves are one-off and done by hand (runbooks in
 `NOTES.md`); what hosts mount is in Ansible.
 
-0. **Inventory (read-only).** On a Proxmox node: `ceph fs subvolumegroup ls cephfs`;
-   `ceph fs subvolume ls cephfs [--group_name <g>]` for each group and without a group; `ls -la /mnt/pve/cephfs /mnt/pve/cephfs/volumes/*`;
-   `getfattr -n ceph.dir.rbytes /mnt/pve/cephfs/*` for sizes; caps without keys with
-   `ceph auth ls -f json | jq '.auth_dump[] | select(.entity|startswith("client.")) | {entity, caps}'`; and on Talos
-   `kubectl -n rook-ceph-pve get cephfilesystemsubvolumegroup,storageclass` plus any PV whose CSI driver is
-   `rook-ceph.cephfs.csi.ceph.com`.
 1. **`cephfs_client` mounts subvolumes.** Let the role take a list of mounts (subvolume path, mount point) per host,
    and port the Docker hosts' mounts from the private repo: `docker`/`komodo` mount `apps/paperless` (and whatever else
    they run) instead of the whole `apps` group, and `nextcloud-aio` mounts `apps/nextcloud` at `/mnt/ncdata`. Each host
@@ -112,7 +106,8 @@ Each step stands on its own and leaves everything working. Data moves are one-of
 2. **Leftovers at the root.** Check that `/docker` (old Swarm data) is unused, snapshot it, and delete it.
 3. **Shared data.** Copy each shared directory still outside `share` into its own new subvolume in `share`, one at a
    time (rsync, check, delete the source), so the cluster never needs room for more than one extra copy. Lower priority;
-   nothing breaks while it waits. Then point `omv` at those subvolumes instead of the root.
+   nothing breaks while it waits. (Renaming a directory into `/volumes` and letting the mgr adopt it as a "legacy"
+   subvolume would avoid the copy, but leaves a v1 subvolume on a compatibility path.) Then point `omv` at those subvolumes instead of the root.
 4. **Kubernetes.** Confirm the CSI group's name and that it holds only CSI volumes. If CephFS PVCs are wanted
    (shared RWX volumes), add the `cephfs` StorageClass to git.
 
@@ -120,6 +115,5 @@ At the end, only Proxmox mounts the root, and every other mount is one subvolume
 
 # Decisions
 
-- [Copy shared data into CephFS subvolumes, one directory at a time](../decisions/2026-12-11-copy-shared-data-into-cephfs-subvolumes.md) (2026-12-11)
 - [Every CephFS mount is a subvolume, grouped by data type](../decisions/2026-12-11-cephfs-mounts-are-subvolumes-grouped-by-data-type.md) (2026-12-11)
 - [One CephFS file system, and Proxmox keeps its defaults](../decisions/2026-12-11-one-cephfs-proxmox-keeps-defaults.md) (2026-12-11)

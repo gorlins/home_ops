@@ -12,7 +12,6 @@ How to add one: [Recording decisions](../okf/decision-records.md).
 
 * [One CephFS file system, and Proxmox keeps its defaults](2026-12-11-one-cephfs-proxmox-keeps-defaults.md) - Keep the single Proxmox-made CephFS with Proxmox's storage at its root; everything else goes under /volumes; no dedicated file system for Proxmox.
 * [Every CephFS mount is a subvolume, grouped by data type](2026-12-11-cephfs-mounts-are-subvolumes-grouped-by-data-type.md) - Each non-Proxmox CephFS mount is one subvolume; groups are kinds of data (share, apps, csi), not consumers; access is granted per subvolume.
-* [Copy shared data into CephFS subvolumes, one directory at a time](2026-12-11-copy-shared-data-into-cephfs-subvolumes.md) - Shared data outside subvolumes is copied into ordinary share subvolumes (rsync, check, delete source), at low priority; in-place legacy adoption is rejected.
 
 # Superseded and rejected
 

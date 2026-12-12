@@ -3,7 +3,7 @@ type: Backlog
 title: Open questions and loose ends
 description: Migrations in progress, decisions still to make, and the few facts worth recording.
 tags: [backlog]
-generated: { by: "process:claude-code", at: "2026-12-12T03:25:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-12T03:16:00Z" }
 ---
 
 # Open questions and loose ends
@@ -21,7 +21,7 @@ This bundle doesn't try to document everything: only what is worth knowing later
       or out of git; then archive the old repo.
       Tag the VMs that aren't built by Terraform. ([External services](hardware/external-services.md))
 - [ ] **Move CephFS users off the root into subvolumes.** Proxmox keeps the root; the NAS and Docker hosts move to
-      one mount per subvolume, in groups by data type (`share`, `apps`, `csi`), starting with a read-only inventory. ([CephFS layout](storage/cephfs.md))
+      one mount per subvolume, in groups by data type (`share`, `apps`, `csi`). ([CephFS layout](storage/cephfs.md))
 - [ ] **Prune what doesn't add value.** Delete `archived/observability/` and other template leftovers that do nothing useful.
       ([Monitoring](observability/monitoring.md))
 - [ ] **Replace the template `README.md`** with a short description of this lab that links to `knowledge/`.

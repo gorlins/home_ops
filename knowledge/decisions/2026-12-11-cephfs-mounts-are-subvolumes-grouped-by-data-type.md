@@ -6,7 +6,7 @@ tags: [decision, storage, ceph, cephfs]
 status: stable
 x-home-ops-decided: 2026-12-11
 x-home-ops-confidence: confirmed
-generated: { by: "process:claude-code", at: "2026-12-12T03:25:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-12T03:16:00Z" }
 sources:
   - id: topic
     resource: ../storage/cephfs.md
