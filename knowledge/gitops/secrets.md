@@ -4,7 +4,9 @@ title: Secrets
 description: How secrets are kept in git (SOPS, two age keys) and, for credentials that work from the internet, in AWS SSM Parameter Store via External Secrets.
 tags: [security, secrets, sops]
 generated: { by: "process:claude-code", at: "2026-12-12T04:32:35Z" }
-verified: { by: "human:gorlins", at: "2026-11-30T03:28:29Z" }
+verified:
+  - { by: "human:gorlins", at: "2026-11-30T03:28:29Z" }
+  - { by: "human:gorlins", at: "2026-12-12T04:36:06Z" }
 sources:
   - id: sops-config
     resource: ../../.sops.yaml
