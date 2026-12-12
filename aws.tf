@@ -3,6 +3,10 @@
 # (SecureString, default aws/ssm key), never in git or Terraform state.
 #
 # Credentials: the provider uses the admin's own AWS session (AWS_PROFILE / SSO). No AWS key is stored in this repo.
+#
+# Nothing here is secret, so nothing needs to be ephemeral: the IAM user, its policy and the account id are fine in state.
+# Ephemeral resources only read values; none can create the access key, so it is made outside Terraform (see the bottom).
+# If Terraform ever manages parameter values, use aws_ssm_parameter's write-only `value_wo` so they stay out of state.
 
 locals {
   aws_region = "us-east-1" # keep in sync with the ClusterSecretStore (kubernetes/apps/external-secrets)

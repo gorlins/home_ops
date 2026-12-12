@@ -1,7 +1,7 @@
 # Directory Update Log
 
 ## 2026-12-12
-* **Decision**: Credentials that work from the internet move to AWS SSM Parameter Store, read by External Secrets; the read-only IAM key (Terraform, `aws.tf`) is loaded by hand at cluster build and never committed ([Credentials that work from the internet live in AWS SSM Parameter Store](decisions/2026-12-12-internet-credentials-in-aws-parameter-store.md)).
+* **Decision**: Credentials that work from the internet move to AWS SSM Parameter Store, read by External Secrets; the read-only IAM key (Terraform, `aws.tf`) is loaded by hand at cluster build and never committed. Authentik's signing key stays in SOPS because LAN logins need it offline ([Credentials that work from the internet live in AWS SSM Parameter Store](decisions/2026-12-12-internet-credentials-in-aws-parameter-store.md)).
 * **Update**: Installed External Secrets Operator in the Talos cluster with the `aws-ssm` ClusterSecretStore; no secret has moved yet (`gitops/secrets`, `security/secret-inventory`, `hardware/external-services`).
 * **Verification**: The owner signed off on PR 343 (review, 2026-12-12T03:47:43Z): `storage/cephfs`, `storage/storage-classes`, and `open-questions`.
 * **Verification**: The owner verified two decision records with line comments on PR 343: [One CephFS file system, and Proxmox keeps its defaults](decisions/2026-12-11-one-cephfs-proxmox-keeps-defaults.md) (2026-12-12T03:20:49Z) and [Every CephFS mount is a subvolume, grouped by data type](decisions/2026-12-11-cephfs-mounts-are-subvolumes-grouped-by-data-type.md) (2026-12-12T03:18:50Z).

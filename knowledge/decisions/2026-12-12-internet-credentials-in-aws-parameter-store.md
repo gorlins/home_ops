@@ -1,12 +1,12 @@
 ---
 type: Decision
 title: Credentials that work from the internet live in AWS SSM Parameter Store
-description: External Secrets reads internet-usable credentials from AWS SSM Parameter Store; its read-only IAM key is loaded by hand at cluster build, not committed.
+description: External Secrets reads internet-only credentials from AWS SSM Parameter Store, key loaded by hand; LAN-critical ones (Authentik) stay in SOPS.
 tags: [decision, security, secrets, external-secrets, aws]
 status: stable
 x-home-ops-decided: 2026-12-12
 x-home-ops-confidence: confirmed
-generated: { by: "process:claude-code", at: "2026-12-12T04:30:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-12T04:24:11Z" }
 sources:
   - id: topic
     resource: ../gitops/secrets.md
@@ -29,6 +29,7 @@ the internet has to be up to use them anyway, while LAN secrets stay in SOPS and
 
 # Decision drivers
 
+- Anything needed on the LAN, such as logins through Authentik, must keep working with the internet down (owner, PR review).
 - Declarative: which secret goes where is in git (`ExternalSecret`s, Terraform IAM); only values live outside.
 - As few moving parts in the cluster as possible, and free or nearly free.
 - A rebuild should need as little by hand as possible.
@@ -54,6 +55,11 @@ Option 1, chosen by the owner on 2026-12-12.
   Terraform resource, so its secret never reaches state.
 - The key is created with the admin's own AWS session and piped straight into the cluster (`NOTES.md`). It is not backed
   up: a rebuild makes a new key and deletes the old one, which doubles as rotation.
+- **Only credentials that are useless without the internet move:** the tunnel token, the B2 key, and Cloudflare tokens
+  that can't be IP-restricted. **Authentik's signing key stays in SOPS**, because internal logins need Authentik and must
+  not depend on a remote service. Its exposure (it works from the internet only while Authentik is public) is handled by
+  the identity and edge-login work instead ([Identity](../security/identity.md)), and it stays a known exception to the
+  rule until then.
 
 Rejected:
 
@@ -74,7 +80,9 @@ Rejected:
 - Good: the internet-usable credentials can leave git (then be rotated, since their old ciphertext stays in history).
   `ExternalSecret`s are reviewable in PRs like any other config. AWS IAM, and later Terraform and Ansible, read the same
   store with the admin's own session.
-- Good: if AWS or the key is unavailable, existing Kubernetes Secrets stay as they are; only new or changed ones wait.
+- Good: if AWS, the key or the internet is unavailable, existing Kubernetes Secrets stay as they are (External Secrets
+  doesn't delete a Secret when a refresh fails), so running apps and restarts are unaffected; only new or changed secrets,
+  and a cluster built from scratch, wait for AWS.
 - Bad: one more step on a cluster rebuild, next to loading `sops-age`. A new external dependency (AWS) at bootstrap for
   these secrets, which is the trade SOPS was chosen to avoid, accepted here for this short list only.
 - Bad: the IAM key works from anywhere, so a leak of the in-cluster Secret exposes the cluster's parameters until the key is
@@ -82,5 +90,5 @@ Rejected:
 
 # Confirmation
 
-No row marked "from the internet: yes" in the [Secret inventory](../security/secret-inventory.md) is a committed file;
-each is an `ExternalSecret` reading `aws-ssm`. No AWS access key appears in git or Terraform state.
+No row marked "from the internet: yes" in the [Secret inventory](../security/secret-inventory.md) is a committed file,
+except Authentik's signing key; each is an `ExternalSecret` reading `aws-ssm`. No AWS access key appears in git or Terraform state.

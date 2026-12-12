@@ -138,8 +138,38 @@ aws iam create-access-key --user-name $USER --output json \
 kubectl get clustersecretstore aws-ssm
 ```
 
-Parameters are added by hand in the AWS console (Systems Manager, Parameter Store), as `SecureString` with the default
-`aws/ssm` key, under `/home-ops/kubernetes/<name>`. An `ExternalSecret` then reads it with `key: <name>`.
+### Add a parameter
+
+In the AWS console: [Systems Manager > Parameter Store > Create parameter](https://us-east-1.console.aws.amazon.com/systems-manager/parameters/create?region=us-east-1)
+(region `us-east-1`, matching `aws.tf`).
+
+- **Name:** `/home-ops/kubernetes/<name>`, e.g. `/home-ops/kubernetes/cloudflare-tunnel`.
+- **Tier:** Standard (free, up to 4 KB). **Type:** `SecureString`, **KMS key source:** My current account, `alias/aws/ssm` (the default).
+- **Value:** one secret as plain text, or several keys of one app as JSON, e.g. `{"TUNNEL_TOKEN": "..."}`.
+
+Or from the CLI, without the value landing in shell history:
+
+```bash
+read -rs VALUE && aws ssm put-parameter --region us-east-1 --type SecureString \
+  --name /home-ops/kubernetes/<name> --value "$VALUE" # add --overwrite to change an existing one
+```
+
+Then an `ExternalSecret` in the app reads it (the store adds the `/home-ops/kubernetes/` prefix), and the app's Flux
+Kustomization gets `dependsOn: [{name: external-secrets-stores, namespace: external-secrets}]`:
+
+```yaml
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: cloudflare-tunnel
+spec:
+  secretStoreRef: {kind: ClusterSecretStore, name: aws-ssm}
+  target:
+    name: cloudflare-tunnel-secret
+  dataFrom:
+    - extract:
+        key: cloudflare-tunnel # JSON value: each key becomes a key of the Secret
+```
 
 ## Move Docker's data directory to its own disk
 
