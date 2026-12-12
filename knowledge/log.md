@@ -2,7 +2,7 @@
 
 ## 2026-12-12
 * **Decision**: Keep one Flux Kustomization per app in the Talos cluster, with settings every app shares patched in once by `cluster-apps` ([One Flux Kustomization per app, shared settings set once](decisions/2026-12-12-flux-kustomization-per-app.md)).
-* **Update**: Every app now uses `ks.yaml` + `app/`; removed `cluster-meta`; added the missing `namespace.yaml` files; the `sops-age` key now exists only in `flux-system` (`gitops/flux`, `overview`, `security/secret-inventory`, `storage/storage-classes`, `hardware/external-services`).
+* **Update**: Every app is now one flat folder (`ks.yaml` + `kustomization.yaml`, no `app/`); removed `cluster-meta`; added the missing `namespace.yaml` files; the `sops-age` key now exists only in `flux-system` (`gitops/flux`, `overview`, `security/secret-inventory`, `storage/storage-classes`, `hardware/external-services`, and paths in `conventions`, `networking/*`, `security/*`).
 * **Verification**: The owner signed off on PR 350 (review, 2026-12-12T04:43:41Z): `gitops/external-secrets`, `hardware/external-services`, `open-questions`, `security/secret-inventory`.
 * **Verification**: The owner verified `gitops/secrets` with a file comment on PR 350 (2026-12-12T04:36:06Z).
 * **Verification**: The owner verified [Credentials that work from the internet live in AWS SSM Parameter Store](decisions/2026-12-12-internet-credentials-in-aws-parameter-store.md) with a file comment on PR 350 (2026-12-12T04:35:01Z).

@@ -13,7 +13,7 @@ spec:
     - name: postgres
       namespace: immich
   interval: 1h
-  path: ./kubernetes/apps/immich/immich/app
+  path: ./kubernetes/apps/immich/immich
   prune: true
   sourceRef:
     kind: GitRepository

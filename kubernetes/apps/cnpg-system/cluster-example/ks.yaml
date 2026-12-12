@@ -12,7 +12,7 @@ spec:
     - name: plugin-barman-cloud
       namespace: cnpg-system
   interval: 1h
-  path: ./kubernetes/apps/cnpg-system/cluster-example/app
+  path: ./kubernetes/apps/cnpg-system/cluster-example
   prune: true
   sourceRef:
     kind: GitRepository

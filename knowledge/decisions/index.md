@@ -10,7 +10,7 @@ How to add one: [Recording decisions](../okf/decision-records.md).
 
 # GitOps
 
-* [One Flux Kustomization per app, shared settings set once](2026-12-12-flux-kustomization-per-app.md) - The Talos cluster keeps one Flux Kustomization per app (ks.yaml + app/); settings every app shares are patched in once by cluster-apps; everything else stays at Flux's defaults.
+* [One Flux Kustomization per app, shared settings set once](2026-12-12-flux-kustomization-per-app.md) - The Talos cluster keeps one Flux Kustomization per app (ks.yaml beside the app's manifests); settings every app shares are patched in once by cluster-apps; everything else stays at Flux's defaults.
 
 # Security
 

@@ -10,7 +10,7 @@ spec:
     labels:
       app.kubernetes.io/name: *app
   interval: 1h
-  path: ./kubernetes/apps/observability/gatus/app
+  path: ./kubernetes/apps/observability/gatus
   postBuild:
     substitute:
       APP: *app

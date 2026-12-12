@@ -4,14 +4,14 @@ title: LAN and VLANs
 description: The home network's VLANs, what lives on each, and the isolation they're meant to provide.
 tags: [network, vlan, lan, security]
 status: draft
-generated: { by: "process:claude-code", at: "2026-12-03T02:30:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-12T05:22:00Z" }
 sources:
   - id: talconfig
     resource: ../../talos/talconfig.yaml
   - id: proxmox-tf
     resource: ../../proxmox.tf
   - id: cilium-talos
-    resource: ../../kubernetes/apps/kube-system/cilium/app/networks.yaml
+    resource: ../../kubernetes/apps/kube-system/cilium/networks.yaml
   - id: cilium-k3s
     resource: ../../clusters/infra/kube-system/cilium/network.yaml
 ---

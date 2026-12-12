@@ -3,7 +3,7 @@ type: Guide
 title: Conventions for this knowledge bundle
 description: How the bundle is organised, concept frontmatter, and the rules every concept follows; trust and decisions are in okf/.
 tags: [meta, docs]
-generated: { by: "process:claude-code", at: "2026-12-12T02:11:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-12T05:22:00Z" }
 verified:
   - { by: "human:gorlins", at: "2026-12-12T03:13:04Z", x-home-ops-via: pr }
 sources:
@@ -44,7 +44,7 @@ verified:                     # the owner's sign-off, recorded before merge; see
   - { by: "human:gorlins", at: "2026-11-30T10:05:00Z", x-home-ops-via: pr }
 sources:                      # config this knowledge is derived from
   - id: cilium-values
-    resource: ../kubernetes/apps/kube-system/cilium/app/helmrelease.yaml
+    resource: ../kubernetes/apps/kube-system/cilium/helmrelease.yaml
 ---
 ```
 

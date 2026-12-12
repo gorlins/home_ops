@@ -17,7 +17,7 @@ privileged `docker:dind` native sidecar.
 2. Create and encrypt the secret:
 
    ```bash
-   cat > kubernetes/apps/gitea-runner/runner/app/secret.sops.yaml <<'YAML'
+   cat > kubernetes/apps/gitea-runner/runner/secret.sops.yaml <<'YAML'
    apiVersion: v1
    kind: Secret
    metadata:
@@ -26,7 +26,7 @@ privileged `docker:dind` native sidecar.
    stringData:
      token: PASTE_TOKEN_HERE
    YAML
-   sops -e -i kubernetes/apps/gitea-runner/runner/app/secret.sops.yaml
+   sops -e -i kubernetes/apps/gitea-runner/runner/secret.sops.yaml
    ```
 
 3. Uncomment `./secret.sops.yaml` in `runner/app/kustomization.yaml` and push.

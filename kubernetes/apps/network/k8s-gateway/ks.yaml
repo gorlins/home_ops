@@ -6,16 +6,16 @@ metadata:
   name: &app k8s-gateway
   namespace: &namespace network
   annotations:
-    # TODO: remove once this change has reconciled. This Kustomization used to apply its own ks.yaml (its path was
-    # this folder, with no kustomization.yaml), so its inventory lists itself; this stops it pruning itself now that
-    # its path is app/.
+    # TODO: remove once this change has reconciled. This folder had no kustomization.yaml, so Flux generated one
+    # that included ks.yaml and this Kustomization applied itself. Its inventory still lists itself; this stops it
+    # pruning itself now that kustomization.yaml leaves ks.yaml out.
     kustomize.toolkit.fluxcd.io/prune: disabled
 spec:
   commonMetadata:
     labels:
       app.kubernetes.io/name: *app
   interval: 1h
-  path: ./kubernetes/apps/network/k8s-gateway/app
+  path: ./kubernetes/apps/network/k8s-gateway
   prune: true
   sourceRef:
     kind: GitRepository
