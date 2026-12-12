@@ -3,7 +3,9 @@ type: Backlog
 title: Open questions and loose ends
 description: Migrations in progress, decisions still to make, and the few facts worth recording.
 tags: [backlog]
-generated: { by: "process:claude-code", at: "2026-12-08T05:30:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-12T03:16:00Z" }
+verified:
+  - { by: "human:gorlins", at: "2026-12-12T03:47:43Z", x-home-ops-via: pr }
 ---
 
 # Open questions and loose ends
@@ -20,6 +22,8 @@ This bundle doesn't try to document everything: only what is worth knowing later
       The Proxmox, backup server, upgrade, VM base and Komodo roles are done. The rest still need porting, each with its secrets moved to SOPS
       or out of git; then archive the old repo.
       Tag the VMs that aren't built by Terraform. ([External services](hardware/external-services.md))
+- [ ] **Move CephFS users off the root into subvolumes.** Proxmox keeps the root; the NAS and Docker hosts move to
+      one mount per subvolume, in groups by data type (`share`, `apps`, `csi`). ([CephFS layout](storage/cephfs.md))
 - [ ] **Prune what doesn't add value.** Delete `archived/observability/` and other template leftovers that do nothing useful.
       ([Monitoring](observability/monitoring.md))
 - [ ] **Replace the template `README.md`** with a short description of this lab that links to `knowledge/`.

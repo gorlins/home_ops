@@ -1,6 +1,11 @@
 # Directory Update Log
 
 ## 2026-12-12
+* **Verification**: The owner signed off on PR 343 (review, 2026-12-12T03:47:43Z): `storage/cephfs`, `storage/storage-classes`, and `open-questions`.
+* **Verification**: The owner verified two decision records with line comments on PR 343: [One CephFS file system, and Proxmox keeps its defaults](decisions/2026-12-11-one-cephfs-proxmox-keeps-defaults.md) (2026-12-12T03:20:49Z) and [Every CephFS mount is a subvolume, grouped by data type](decisions/2026-12-11-cephfs-mounts-are-subvolumes-grouped-by-data-type.md) (2026-12-12T03:18:50Z).
+* **Creation**: `storage/cephfs`: who mounts what on CephFS today, the target layout, and a migration plan. Nothing on the cluster changes yet.
+* **Decision**: Keep one CephFS file system with Proxmox's storage at its root, as Proxmox sets it up; no dedicated file system for Proxmox ([One CephFS file system, and Proxmox keeps its defaults](decisions/2026-12-11-one-cephfs-proxmox-keeps-defaults.md)).
+* **Decision**: Every other CephFS mount is a subvolume, in groups by kind of data (`share`, `apps`, `csi`); subvolumes, caps and snapshot schedules are made in the Ceph dashboard, and hosts declare their mounts in `cephfs_client` ([Every CephFS mount is a subvolume, grouped by data type](decisions/2026-12-11-cephfs-mounts-are-subvolumes-grouped-by-data-type.md)).
 * **Verification**: The owner signed off on every concept in PR 344 (review, 2026-12-12T03:13:04Z): `conventions`, `okf/trust`, `okf/decision-records`, and the three records in `decisions/`.
 
 ## 2026-12-11
