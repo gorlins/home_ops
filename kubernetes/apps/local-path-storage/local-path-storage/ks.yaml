@@ -15,16 +15,10 @@ spec:
       name: *app
       namespace: *namespace
   interval: 1h
-  path: ./kubernetes/apps/local-path-storage/local-path-storage
+  path: ./kubernetes/apps/local-path-storage/local-path-storage/app
   prune: true
-  retryInterval: 2m
-  postBuild:
-    substituteFrom:
-      - name: cluster-secrets
-        kind: Secret
   sourceRef:
     kind: GitRepository
     name: flux-system
     namespace: flux-system
   targetNamespace: *namespace
-  timeout: 5m

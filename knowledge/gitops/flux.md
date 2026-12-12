@@ -3,7 +3,7 @@ type: Platform Component
 title: Flux and repo layout
 description: How Flux turns this repo into cluster state, the two directory layouts (kubernetes/ and clusters/), and the plan to converge on clusters/.
 tags: [gitops, flux, layout]
-generated: { by: "process:claude-code", at: "2026-11-30T01:45:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-12T05:20:00Z" }
 verified: { by: "human:gorlins", at: "2026-11-30T03:27:24Z" }
 sources:
   - id: flux-cluster
@@ -22,14 +22,29 @@ The repo has **two layouts**, one per cluster:
 
 | Layout | Cluster | Flux install | Structure |
 |--------|---------|--------------|-----------|
-| `kubernetes/` | [Talos](../clusters/talos-cluster.md) | flux-operator + `FluxInstance`, bootstrapped by helmfile (`bootstrap/`: Cilium, Spegel, cert-manager, Flux) | `kubernetes/apps/<namespace>/<app>/ks.yaml` → `app/` HelmRelease. Shared Kustomize components in `kubernetes/components/` (`common` for SOPS and cluster secrets, `cnpg-backup`, `gatus`) |
+| `kubernetes/` | [Talos](../clusters/talos-cluster.md) | flux-operator + `FluxInstance`, bootstrapped by helmfile (`bootstrap/`: Cilium, Spegel, cert-manager, Flux) | `kubernetes/apps/<namespace>/<app>/ks.yaml` → `app/` (HelmRelease and its source). Shared Kustomize components in `kubernetes/components/` (`common` for cluster secrets, `cnpg-backup`, `gatus`) |
 | `clusters/` | [k3s](../clusters/k3s-cluster.md) | `flux bootstrap` (`gotk-components.yaml`) | `clusters/<cluster>/` per cluster, plus `clusters/infra/` shared between clusters, plus `clusters/components/` |
 
 `kubernetes/` came from [onedr0p/cluster-template](https://github.com/onedr0p/cluster-template)
-and is the original structure, built for a single cluster. Apps that are turned off move to `archived/`
+and is the original structure, built for a single cluster.
+
+## Talos cluster: one Flux Kustomization per app
+
+Flux applies one root Kustomization, `cluster-apps` ([`kubernetes/flux/cluster/ks.yaml`](../../kubernetes/flux/cluster/ks.yaml)).
+It builds `kubernetes/apps/`, where each namespace folder holds a `namespace.yaml`, the `common` component and one
+`ks.yaml` per app. Each `ks.yaml` is a Flux Kustomization whose `path` is the app's `app/` folder.
+
+Settings every app shares are patched onto every app Kustomization by `cluster-apps`, not repeated in each `ks.yaml`:
+SOPS decryption, `${...}` substitution from `cluster-secrets`, a 2-minute retry, and the HelmRelease remediation
+defaults (retry a failed install indefinitely, roll back a failed upgrade after 3 retries). A `ks.yaml` or HelmRelease
+only holds what is specific to that app: its path, `dependsOn`, health checks, substitutions and deliberate overrides.
+Everything else is left at Flux's defaults. The SOPS key is global (kustomize-controller's `--sops-age-secret`), so it
+exists only in `flux-system`. Apps that are turned off move to `archived/`
 rather than being deleted. On PRs, the `flux-local` workflow tests and diffs the `kubernetes/` tree.
 
 # Decisions
+
+- [One Flux Kustomization per app, shared settings set once](../decisions/2026-12-12-flux-kustomization-per-app.md) (2026-12-12)
 
 ## Converge on `clusters/` for multiple clusters
 

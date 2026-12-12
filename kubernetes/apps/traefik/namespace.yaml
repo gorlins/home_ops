@@ -1,0 +1,7 @@
+---
+kind: Namespace
+apiVersion: v1
+metadata:
+  name: traefik
+  labels:
+    kustomize.toolkit.fluxcd.io/prune: disabled

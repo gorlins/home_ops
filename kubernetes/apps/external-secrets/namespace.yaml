@@ -1,5 +1,5 @@
 ---
-# Created here because the component's sops-age and cluster-secrets Secrets, and the Flux Kustomizations, live in it.
+# Created here because the component's cluster-secrets Secret and the Flux Kustomizations live in it.
 kind: Namespace
 apiVersion: v1
 metadata:

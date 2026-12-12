@@ -3,23 +3,23 @@ type: Platform Component
 title: Storage classes
 description: The storage classes on the Talos cluster (ceph-rbd from Proxmox Ceph, Longhorn, local-path), the principles for choosing between them, and the known gaps.
 tags: [storage, ceph, rook, longhorn]
-generated: { by: "process:claude-code", at: "2026-12-12T03:16:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-12T05:20:00Z" }
 verified:
   - { by: "human:gorlins", at: "2026-12-12T03:47:43Z", x-home-ops-via: pr }
   - { by: "human:gorlins", at: "2026-11-30T03:37:32Z" }
 sources:
   - id: rook-ceph-pve
-    resource: ../../kubernetes/apps/rook-ceph-pve/rook-ceph-pve/helmrelease.yaml
+    resource: ../../kubernetes/apps/rook-ceph-pve/rook-ceph-pve/app/helmrelease.yaml
   - id: rook-ceph-operator
-    resource: ../../kubernetes/apps/rook-ceph/rook-ceph/helmrelease.yaml
+    resource: ../../kubernetes/apps/rook-ceph/rook-ceph/app/helmrelease.yaml
   - id: ceph-csi-drivers
-    resource: ../../kubernetes/apps/rook-ceph/ceph-csi-drivers/image-set.yaml
+    resource: ../../kubernetes/apps/rook-ceph/ceph-csi-drivers/app/image-set.yaml
   - id: longhorn
-    resource: ../../kubernetes/apps/longhorn-system/longhorn/helmrelease.yaml
+    resource: ../../kubernetes/apps/longhorn-system/longhorn/app/helmrelease.yaml
   - id: local-path
-    resource: ../../kubernetes/apps/local-path-storage/local-path-storage/helmrelease.yaml
+    resource: ../../kubernetes/apps/local-path-storage/local-path-storage/app/helmrelease.yaml
   - id: immich-pvc
-    resource: ../../kubernetes/apps/immich/immich/pvc.yaml
+    resource: ../../kubernetes/apps/immich/immich/app/pvc.yaml
   - id: notes
     resource: ../../NOTES.md
 ---

@@ -8,23 +8,14 @@ spec:
   commonMetadata:
     labels:
       app.kubernetes.io/name: *app
-  decryption:
-    provider: sops
   dependsOn:
     - name: plugin-barman-cloud
       namespace: cnpg-system
   interval: 1h
-  path: ./kubernetes/apps/cnpg-system/cluster-example
-  postBuild:
-    substituteFrom:
-      - name: cluster-secrets
-        kind: Secret
+  path: ./kubernetes/apps/cnpg-system/cluster-example/app
   prune: true
-  retryInterval: 2m
   sourceRef:
     kind: GitRepository
     name: flux-system
     namespace: flux-system
   targetNamespace: cnpg-system
-  timeout: 5m
-  wait: false

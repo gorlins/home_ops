@@ -6,5 +6,7 @@ namespace: flux-system
 components:
   - ../../components/common
 resources:
+  # Global SOPS key: kustomize-controller reads it via --sops-age-secret (flux-instance), so no other namespace needs a copy.
+  - ./sops-age.sops.yaml
   - ./flux-instance/ks.yaml
   - ./flux-operator/ks.yaml

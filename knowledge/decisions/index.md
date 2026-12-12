@@ -8,6 +8,10 @@ How to add one: [Recording decisions](../okf/decision-records.md).
 * [Verify decisions, not files](2026-12-11-verify-decisions-not-files.md) - The unit of explicit human review is the decision (its own record), not the topic file; facts the repo shows are checked against config.
 * [Record decisions as immutable records](2026-12-11-immutable-decision-records.md) - Each decision is a dated MADR-shaped concept in decisions/, not edited after merge except lifecycle metadata, superseded by later records, with a live index.
 
+# GitOps
+
+* [One Flux Kustomization per app, shared settings set once](2026-12-12-flux-kustomization-per-app.md) - The Talos cluster keeps one Flux Kustomization per app (ks.yaml + app/); settings every app shares are patched in once by cluster-apps; everything else stays at Flux's defaults.
+
 # Security
 
 * [Credentials that work from the internet live in AWS SSM Parameter Store](2026-12-12-internet-credentials-in-aws-parameter-store.md) - External Secrets reads every credential that works from the internet (Authentik's key too) from AWS SSM Parameter Store; its IAM key is loaded by hand.

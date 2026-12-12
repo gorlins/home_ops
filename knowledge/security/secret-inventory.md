@@ -4,7 +4,7 @@ title: Secret inventory
 description: Every credential committed to this public repo, whether it works from the internet, how to revoke it, and the scope it should have.
 tags: [security, secrets, sops, inventory]
 status: draft
-generated: { by: "process:claude-code", at: "2026-12-12T04:32:35Z" }
+generated: { by: "process:claude-code", at: "2026-12-12T05:20:00Z" }
 verified:
   - { by: "human:gorlins", at: "2026-12-12T04:43:41Z", x-home-ops-via: pr }
 sources:
@@ -49,7 +49,7 @@ Key names are readable in the repo because SOPS only encrypts `data` / `stringDa
 | `ansible/inventory/host_vars/komodo.sops.yaml`, `group_vars/tag_komodo_agent.sops.yaml` (owner creates them) | Komodo Core's database password, JWT and webhook secrets; the agents' privileged onboarding key | No. Komodo is LAN-only | Change the JWT/webhook secrets and restart Core; delete the onboarding key in Komodo. The database password must be changed in Mongo first | Infra key only |
 | [`gitea-runner`](../../kubernetes/apps/gitea-runner/runner/app/secret.sops.yaml) | Runner registration token (instance-level) | No. Gitea is LAN-only | Reset it in Gitea admin | Org or repo level rather than instance |
 | [`grafana`](../../kubernetes/apps/observability/grafana/app/secret.sops.yaml) | Grafana admin user | No | Change the password | Break-glass only; daily use through SSO |
-| [`components/common/sops/sops-age.sops.yaml`](../../kubernetes/components/common/sops/sops-age.sops.yaml) | The age private key for Flux | Decrypts the Kubernetes rows above and, until it moves, the Talos PKI. Not the Terraform files since 2026-12-04 | Can't be revoked, only replaced. History stays readable with the old key | Only the files Flux needs (see [Secrets](../gitops/secrets.md)) |
+| [`flux-system/sops-age.sops.yaml`](../../kubernetes/apps/flux-system/sops-age.sops.yaml) | The age private key for Flux | Decrypts the Kubernetes rows above and, until it moves, the Talos PKI. Not the Terraform files since 2026-12-04 | Can't be revoked, only replaced. History stays readable with the old key | Only the files Flux needs (see [Secrets](../gitops/secrets.md)) |
 | [`cluster-secrets`](../../kubernetes/components/common/sops/cluster-secrets.sops.yaml), [`default/config`](../../kubernetes/apps/default/config/config.sops.yaml) | `SECRET_DOMAIN` | Not a credential | n/a | Not a secret (public in CT logs and DNS). The name and encryption come from the upstream template; it could be a plain variable |
 | `archived/` | Credentials of retired apps (Rook dashboard, Superset) | No | Revoke upstream if still live | Delete once the apps are gone for good |
 
