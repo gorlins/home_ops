@@ -3,7 +3,7 @@ type: Cluster
 title: Talos cluster
 description: The main Kubernetes cluster, named kubernetes. Talos Linux on Proxmox VMs plus one bare-metal node, configured with talhelper.
 tags: [kubernetes, talos, secureboot]
-generated: { by: "process:claude-code", at: "2026-11-30T03:42:24Z" }
+generated: { by: "process:claude-code", at: "2026-12-13T14:06:53Z" }
 verified: { by: "human:gorlins", at: "2026-11-30T03:42:24Z" }
 sources:
   - id: talconfig
@@ -46,7 +46,9 @@ Renovate bumps the Talos and Kubernetes versions in `talos/talenv.yaml`, and upg
 **Why it was chosen:** Plain files, per-node patches, and it matches the onedr0p cluster-template docs this repo started from.
 
 **Why it's being reconsidered:** talhelper is abandoned, so Talos management has to move. The options are
-Omni, Terraform, or dropping Talos in favour of k3s. Undecided; the pros and cons are being weighed elsewhere.
+Omni, Terraform, or dropping Talos in favour of k3s. Undecided. A draft record weighs them, together with a hardware
+plan: [Proposed: one Kubernetes cluster on Talos, managed from git without Omni](../decisions/2026-12-13-kubernetes-platform-and-hardware.md).
+talhelper's repository was archived on 2026-08-26; its README points to topf and talstomize.
 Tracked in [open questions](../open-questions.md).
 
 **Options:**

@@ -21,6 +21,10 @@ How to add one: [Recording decisions](../okf/decision-records.md).
 * [One CephFS file system, and Proxmox keeps its defaults](2026-12-11-one-cephfs-proxmox-keeps-defaults.md) - Keep the single Proxmox-made CephFS with Proxmox's storage at its root; everything else goes under /volumes; no dedicated file system for Proxmox.
 * [Every CephFS mount is a subvolume, grouped by data type](2026-12-11-cephfs-mounts-are-subvolumes-grouped-by-data-type.md) - Each non-Proxmox CephFS mount is one subvolume; groups are kinds of data (share, apps, csi), not consumers; access is granted per subvolume.
 
+# Proposed (not yet decided)
+
+* [Proposed: one Kubernetes cluster on Talos, managed from git without Omni](2026-12-13-kubernetes-platform-and-hardware.md) - Draft: converge on Talos, replace talhelper with talstomize + talosctl, retire the k3s cluster, Optiplex back to Proxmox/Ceph, Mac mini as a Proxmox compute node, Pi 4 as a QDevice.
+
 # Superseded and rejected
 
 None yet.
