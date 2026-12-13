@@ -1,9 +1,9 @@
 ---
 type: Platform Component
 title: Ingress and DNS
-description: How traffic reaches apps. Envoy Gateway with internal and external Gateways, a Cloudflare tunnel, split DNS via k8s-gateway, and cert-manager.
+description: How traffic reaches apps. Envoy Gateway with internal and external Gateways, a Cloudflare tunnel, LAN DNS records on the UniFi gateway, and cert-manager.
 tags: [network, ingress, dns, gateway-api]
-generated: { by: "process:claude-code", at: "2026-12-12T05:22:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-13T05:10:00Z" }
 verified:
   - { by: "human:gorlins", at: "2026-12-12T05:33:56Z", x-home-ops-via: pr }
   - { by: "human:gorlins", at: "2026-11-30T03:31:32Z" }
@@ -23,7 +23,8 @@ sources:
 | Envoy Gateway | Two Gateways: `envoy-external` (public) and `envoy-internal` (LAN). Apps attach an `HTTPRoute` to one of them |
 | cloudflared (`cloudflare-tunnel`) | Outbound tunnel from Cloudflare to `envoy-external`. No inbound ports are open |
 | external-dns (`cloudflare-dns`) | Creates public Cloudflare records for external routes |
-| k8s-gateway | Answers LAN DNS for `${SECRET_DOMAIN}`. Home DNS conditionally forwards that domain to it (split-horizon) |
+| LAN DNS | Records on the UniFi gateway, not forwarded to the cluster: app names resolve through a CNAME to `k8s_gateway.${SECRET_DOMAIN}`, which points at `envoy-internal` (10.10.10.3) (owner's `dig`, 2026-12-13). Non-HTTP services such as the SMB gateway get their own A record there |
+| k8s-gateway | Runs at 10.10.10.2 and would answer for `${SECRET_DOMAIN}` from HTTPRoutes and annotated Services, but nothing forwards to it, so LAN clients don't use it. An earlier version of this page said home DNS forwarded the domain to it |
 | cert-manager | Wildcard certificate via Cloudflare DNS-01 |
 | Traefik | Still runs only for forward auth (Authentik middleware) and the Longhorn UI Ingress |
 

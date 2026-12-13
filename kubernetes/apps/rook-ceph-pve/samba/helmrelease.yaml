@@ -88,8 +88,8 @@ spec:
         type: LoadBalancer
         annotations:
           lbipam.cilium.io/ips: "10.10.10.5"
-          # LAN DNS only (k8s-gateway); not the external-dns annotation, which would publish it to Cloudflare.
-          coredns.io/hostname: "kingsley.${SECRET_DOMAIN}"
+          # Named kingsley.<domain> by an A record on the UniFi gateway (LAN DNS isn't forwarded to k8s-gateway;
+          # knowledge/networking/ingress-and-dns.md). No external-dns annotation: it would publish it to Cloudflare.
         ports:
           smb:
             port: *port

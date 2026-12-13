@@ -1,5 +1,8 @@
 # Directory Update Log
 
+## 2026-12-13
+* **Fix**: LAN DNS isn't split: the UniFi gateway holds the records (a CNAME to `envoy-internal` for app names, A records for other hosts) and forwards nothing to k8s-gateway (`networking/ingress-and-dns`).
+
 ## 2026-12-12
 * **Decision**: SMB shares of CephFS come from the Samba project's samba-server container with sambacc, deployed by Flux on the Talos worker VMs and reaching CephFS through `vfs_ceph_new` as `client.smb`, the way Ceph's smb mgr module does under cephadm. Flatcar was ruled out because no channel's kernel reads aes256k keys ([Serve CephFS shares over SMB from a samba-container pod on Talos](decisions/2026-12-12-smb-gateway-samba-container-on-talos.md)).
 * **Update**: Added the `rook-ceph-pve/samba` app, switched off until its one-time setup is done (`storage/cephfs`, `security/secret-inventory`).

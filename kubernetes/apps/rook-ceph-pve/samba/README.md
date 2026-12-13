@@ -15,8 +15,8 @@ same container and config tool that Ceph's own `smb` mgr module deploys under ce
 - **Monitors:** an init container writes `ceph.conf` from Rook's `rook-ceph-mon-endpoints` ConfigMap, as Rook's
   toolbox does, so the monitor addresses aren't repeated here. That is why the app lives in the `rook-ceph-pve`
   namespace: a pod can only mount ConfigMaps from its own.
-- **Network:** a Cilium LoadBalancer IP (`10.10.10.5`) on Cluster Public, named `kingsley.<domain>` in LAN DNS by
-  k8s-gateway. Devices on the Home VLAN reach it only if the gateway routes TCP 445 to that address
+- **Network:** a Cilium LoadBalancer IP (`10.10.10.5`) on Cluster Public, named `kingsley.<domain>` by an A record
+  on the UniFi gateway. Devices on the Home VLAN reach it only if the gateway routes TCP 445 to that address
   (`knowledge/networking/lan.md`). SMB 3 only, no NetBIOS, no guest access.
 - **Placement and failover:** one replica (two smbd without CTDB would hand out conflicting locks), on the Talos worker
   VMs only, which sit on the Ceph hosts; never the bare-metal `talos-opti`. If its node dies, the pod starts on another
