@@ -1,9 +1,9 @@
 ---
 type: Platform Component
 title: Ingress and DNS
-description: How traffic reaches apps. Envoy Gateway with internal and external Gateways, a Cloudflare tunnel, LAN DNS records on the UniFi gateway, and cert-manager.
+description: How traffic reaches apps. Envoy Gateway with internal and external Gateways, a Cloudflare tunnel, split DNS (UniFi records, then k8s-gateway as fallback), and cert-manager.
 tags: [network, ingress, dns, gateway-api]
-generated: { by: "process:claude-code", at: "2026-12-13T05:10:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-13T05:40:00Z" }
 verified:
   - { by: "human:gorlins", at: "2026-12-12T05:33:56Z", x-home-ops-via: pr }
   - { by: "human:gorlins", at: "2026-11-30T03:31:32Z" }
@@ -23,8 +23,8 @@ sources:
 | Envoy Gateway | Two Gateways: `envoy-external` (public) and `envoy-internal` (LAN). Apps attach an `HTTPRoute` to one of them |
 | cloudflared (`cloudflare-tunnel`) | Outbound tunnel from Cloudflare to `envoy-external`. No inbound ports are open |
 | external-dns (`cloudflare-dns`) | Creates public Cloudflare records for external routes |
-| LAN DNS | Records on the UniFi gateway, not forwarded to the cluster: each app name has a CNAME to `k8s_gateway.${SECRET_DOMAIN}`, an A record for `envoy-internal` (10.10.10.3) (owner's `dig`, 2026-12-13). Non-HTTP services such as the SMB gateway get their own A record there |
-| k8s-gateway | Runs at 10.10.10.2 and would answer for `${SECRET_DOMAIN}` from HTTPRoutes and annotated Services, but nothing forwards to it, so LAN clients don't use it. An earlier version of this page said home DNS forwarded the domain to it |
+| LAN DNS | The UniFi gateway answers its own records first (hosts and VMs, e.g. `docker`, and non-HTTP services) and forwards the rest of `${SECRET_DOMAIN}` to k8s-gateway (a Forward Domain record, since 2026-12-13). Names that exist only in public DNS, the apex included, don't resolve on the LAN unless UniFi has a record for them |
+| k8s-gateway | At 10.10.10.2, answers for `${SECRET_DOMAIN}` from the Talos cluster: each HTTPRoute resolves to its Gateway's address (`envoy-internal` 10.10.10.3, `envoy-external` 10.10.10.4), so apps need no hand-made record, and LAN clients reach public apps without going through Cloudflare. Annotated LoadBalancer Services (`coredns.io/hostname`) resolve too. Covers the Talos cluster only; k3s apps still need records |
 | cert-manager | Wildcard certificate via Cloudflare DNS-01 |
 | Traefik | Still runs only for forward auth (Authentik middleware) and the Longhorn UI Ingress |
 

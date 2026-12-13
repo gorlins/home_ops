@@ -1,7 +1,7 @@
 # Directory Update Log
 
 ## 2026-12-13
-* **Fix**: LAN DNS isn't split: the UniFi gateway holds the records (a CNAME per app name to an A record for `envoy-internal`, A records for other hosts) and forwards nothing to k8s-gateway (`networking/ingress-and-dns`).
+* **Update**: LAN DNS is split: the UniFi gateway answers its own records first and forwards the rest of the domain to k8s-gateway (added 2026-12-13, tested with `dig`), so Talos apps need no hand-made records. An earlier version of `networking/ingress-and-dns` described this before it existed (`networking/ingress-and-dns`).
 
 ## 2026-12-12
 * **Decision**: SMB shares of CephFS come from the Samba project's samba-server container with sambacc, deployed by Flux in Kubernetes (the Talos worker VMs today) and reaching CephFS through `vfs_ceph_new` as `client.smb`, the way Ceph's smb mgr module does under cephadm. Flatcar was ruled out because no channel's kernel reads aes256k keys ([Serve CephFS shares over SMB from a samba-container pod on Kubernetes](decisions/2026-12-12-smb-gateway-samba-container-on-kubernetes.md)).
