@@ -23,7 +23,7 @@ sources:
 | Envoy Gateway | Two Gateways: `envoy-external` (public) and `envoy-internal` (LAN). Apps attach an `HTTPRoute` to one of them |
 | cloudflared (`cloudflare-tunnel`) | Outbound tunnel from Cloudflare to `envoy-external`. No inbound ports are open |
 | external-dns (`cloudflare-dns`) | Creates public Cloudflare records for external routes |
-| LAN DNS | Records on the UniFi gateway, not forwarded to the cluster: app names resolve through a CNAME to `k8s_gateway.${SECRET_DOMAIN}`, which points at `envoy-internal` (10.10.10.3) (owner's `dig`, 2026-12-13). Non-HTTP services such as the SMB gateway get their own A record there |
+| LAN DNS | Records on the UniFi gateway, not forwarded to the cluster: each app name has a CNAME to `k8s_gateway.${SECRET_DOMAIN}`, an A record for `envoy-internal` (10.10.10.3) (owner's `dig`, 2026-12-13). Non-HTTP services such as the SMB gateway get their own A record there |
 | k8s-gateway | Runs at 10.10.10.2 and would answer for `${SECRET_DOMAIN}` from HTTPRoutes and annotated Services, but nothing forwards to it, so LAN clients don't use it. An earlier version of this page said home DNS forwarded the domain to it |
 | cert-manager | Wildcard certificate via Cloudflare DNS-01 |
 | Traefik | Still runs only for forward auth (Authentik middleware) and the Longhorn UI Ingress |
