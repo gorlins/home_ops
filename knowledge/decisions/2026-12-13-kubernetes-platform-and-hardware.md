@@ -6,7 +6,7 @@ tags: [decision, kubernetes, talos, k3s, omni, hardware]
 status: draft
 x-home-ops-decided: 2026-12-13
 x-home-ops-confidence: inferred
-generated: { by: "process:claude-code", at: "2026-12-13T23:30:20Z" }
+generated: { by: "process:claude-code", at: "2026-12-13T23:38:01Z" }
 sources:
   - id: talos-topic
     resource: ../clusters/talos-cluster.md
@@ -222,9 +222,10 @@ placed by Proxmox HA or the scheduler, not tied to a machine. The current state 
 | `pve-1` | Proxmox VE + Ceph | Unchanged | Not x86-64-v3, so v3-only VMs avoid it (`racks_v3` HA rule). |
 | `pve-2` | Proxmox VE + Ceph | Unchanged | |
 | `pve-3` | Proxmox VE + Ceph | Unchanged | Builds the VM templates; preferred holder of the Proxmox VIP. |
-| Dell Optiplex | Talos (bare-metal worker `talos-opti`) | **Proxmox VE + Ceph OSDs**, as `pve-opti` again | More OSD capacity while Ceph is nearfull; no bare-metal Kubernetes node. Its iGPU and dual Coral Edge TPU card are passed through to one `prod` worker VM for Frigate (planned), defined by an Omni machine class. That VM can't move hosts, which is inherent to Frigate needing this hardware; nothing else in `prod` depends on it. Talos builds `i915` and `gasket-driver` for current kernels (checked 2026-12-13: Sidero patches Google's archived gasket driver for Linux 6.12, 6.13+ and 7.1+; on Ubuntu it would be an unmaintained DKMS package or a community fork). |
+| Dell Optiplex 7040 | Talos (bare-metal worker `talos-opti`) | **Proxmox VE + Ceph OSDs**, as `pve-opti` again | More OSD capacity while Ceph is nearfull; no bare-metal Kubernetes node. Its iGPU and dual Coral Edge TPU card are passed through to one `prod` worker VM for Frigate (planned), defined by an Omni machine class. That VM can't move hosts, which is inherent to Frigate needing this hardware; nothing else in `prod` depends on it. Talos builds `i915` and `gasket-driver` for current kernels (checked 2026-12-13: Sidero patches Google's archived gasket driver for Linux 6.12, 6.13+ and 7.1+; on Ubuntu it would be an unmaintained DKMS package or a community fork). |
+| Dell Optiplex 7050 Micro | openSUSE MicroOS + k3s | **Proxmox VE, compute only**, maybe one OSD on its 2.5" bay | Same role as the Mac mini; small (two SO-DIMMs, one M.2, one 2.5"). Runs Talos VMs. |
 | Mac mini (2018, T2) | openSUSE MicroOS + k3s server | **Proxmox VE, compute only** (no OSDs), if Proxmox runs on it; otherwise nothing | Its only disk is the internal Apple SSD, so no OSD. Talos didn't boot on it (owner, 2026-12-13). |
-| Raspberry Pi 4 | Nothing (spare) | **Corosync QDevice** if Proxmox has an even number of nodes; otherwise nothing | With the Optiplex back, Proxmox has four nodes, which split 2–2 and lose quorum; the QDevice is the fifth vote. With the Mac mini as a fifth node it isn't needed. |
+| Raspberry Pi 4 | Nothing (spare) | **Corosync QDevice** if Proxmox has an even number of nodes; otherwise nothing | Corosync needs an odd number of votes to survive a split. `pve-1..3` plus both Optiplexes is five nodes (no QDevice); adding the Mac mini makes six, and the Pi becomes the seventh vote. |
 | `vault` (Protectli Vault) | Proxmox Backup Server | Unchanged | |
 
 So in the proposal every physical machine runs Proxmox VE, except the backup server and possibly the Pi, and every
@@ -248,7 +249,8 @@ Kubernetes node is a Talos VM.
 # Questions for the owner
 
 1. Does Proxmox run on the Mac mini? That decides whether it becomes a fifth Proxmox node. (Talos on it: the owner tried
-   and it didn't boot, matching reports online, 2026-12-13. The plan doesn't need it, since Talos runs in VMs.)
+   and it didn't boot, matching reports online, 2026-12-13. The plan doesn't need it, since Talos runs in VMs.) Is the
+   Mac mini worth a node at all next to the Optiplex 7050 Micro?
 2. Is the Omni licensing grey zone acceptable, or is Omni SaaS Hobby preferable?
 3. What else counts as "critical" for `mgmt`? The proposal keeps it to Omni and what Omni needs.
 4. For Frigate: keep the Coral, or detect with OpenVINO on the iGPU (no Coral driver to carry)? Does the Optiplex's PCIe slot
