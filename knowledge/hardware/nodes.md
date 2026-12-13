@@ -3,7 +3,7 @@ type: Inventory
 title: Nodes
 description: Every machine in the Talos and k3s clusters, with IPs, roles, disks and boot settings.
 tags: [inventory, hardware, network]
-generated: { by: "process:claude-code", at: "2026-12-04T06:00:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-13T23:30:20Z" }
 verified: { by: "human:gorlins", at: "2026-11-30T03:42:24Z" }
 sources:
   - id: talconfig
@@ -22,6 +22,21 @@ sources:
 For everything else, the Ansible inventory in [`ansible/inventory/`](../../ansible/inventory) lists bare metal by hand
 and reads Proxmox VMs from the Proxmox API (see [Ansible](ansible.md)); Terraform ([`proxmox.tf`](../../proxmox.tf)) builds and tags the VMs.
 This page adds context the config can't hold. Update both together.
+
+## Bare metal
+
+Every physical machine and the platform it runs directly. VMs are placed by Proxmox HA and aren't tied to a machine.
+A proposed end state is in [Proposed: Talos clusters managed by Omni from a small management cluster](../decisions/2026-12-13-kubernetes-platform-and-hardware.md).
+
+| Machine | Runs directly | Notes |
+|---|---|---|
+| `pve-1` | Proxmox VE + Ceph | Not x86-64-v3 (see the `racks_v3` HA rule in [`proxmox.tf`](../../proxmox.tf)) |
+| `pve-2` | Proxmox VE + Ceph | |
+| `pve-3` | Proxmox VE + Ceph | Builds the VM templates; preferred holder of the Proxmox VIP |
+| Dell Optiplex | Talos (`talos-opti`, worker in `kubernetes`) | Intel iGPU and a dual Coral Edge TPU PCIe card, unused. Was a Proxmox node as `pve-opti` |
+| Mac mini (2018, T2) | openSUSE MicroOS + k3s (`mini`) | Talos doesn't boot on it |
+| Raspberry Pi 4 | Nothing (spare) | |
+| `vault` (Protectli Vault) | Proxmox Backup Server | |
 
 ## Talos cluster `kubernetes`
 

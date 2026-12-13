@@ -6,7 +6,7 @@ tags: [decision, kubernetes, talos, k3s, omni, hardware]
 status: draft
 x-home-ops-decided: 2026-12-13
 x-home-ops-confidence: inferred
-generated: { by: "process:claude-code", at: "2026-12-13T23:12:12Z" }
+generated: { by: "process:claude-code", at: "2026-12-13T23:30:20Z" }
 sources:
   - id: talos-topic
     resource: ../clusters/talos-cluster.md
@@ -129,17 +129,34 @@ a Proxmox HA VM (i).** This is the agent's recommendation, not a decision.
 
 | Cluster | Runs | Nodes | Managed by |
 |---|---|---|---|
-| `mgmt` | Omni, its Dex, Flux; only what is needed to repair the other clusters | One Talos VM, Proxmox HA, disk on Ceph | talstomize + Flux |
-| `prod` (today's `kubernetes`) | Every app | 3 control planes + workers, Talos VMs on Proxmox | Omni (imported, not rebuilt) |
+| `mgmt` | Omni, its Dex, Omni's Proxmox infrastructure provider, Flux; only what is needed to repair the other clusters | One Talos VM, Proxmox HA, disk on Ceph | talstomize + Flux |
+| `prod` (replaces today's `kubernetes`) | Every app | 3 control planes + workers, Talos VMs on Proxmox | Omni + Proxmox infrastructure provider, built fresh from a cluster template |
 | `dev` | CI/CD validation of `clusters/` changes, Renovate PRs, Talos upgrades | 1–3 small Talos VMs, created and destroyed on demand | Omni + Proxmox infrastructure provider |
+
+**Omni's Proxmox infrastructure provider** is a separate container that talks to Omni's API (with an infrastructure
+provider key) and to the Proxmox API (with its own API token, limited to VMs), and creates or deletes VMs to match the
+machine classes Omni asks for. Sidero documents running it with Docker; it needs no host access, so here it runs as a
+Deployment on `mgmt` next to Omni, reconciled by Flux, with its key and token from SOPS. Machine classes set the Proxmox
+storage, extra disks, Proxmox HA, and PCI passthrough through Proxmox resource mappings (used for the Frigate worker below).
+`mgmt`'s own VM is the one VM Omni doesn't create: Terraform builds it, as it builds the Talos VMs today.
 
 ## Why Talos for the workload clusters
 
-- Every app already runs on Talos. Moving to k3s means moving Authentik, Gitea, Immich, CloudNativePG, Ceph CSI and the
-  rest, for a platform that is no more declarative: k3s nodes still need an OS toolchain (Butane or Ansible) and a host
-  to patch, where Talos has neither.
-- The kernel gap closes with Talos 1.15, which Renovate will bring in once it is released.
-- The Secure Boot + TPM path (and disk encryption later) only exists on Talos.
+Judged on the end state, not on what migrating would cost (the owner, 2026-12-13: migration is not a concern):
+
+- **One declarative layer instead of two.** A Talos node is its machine config: no OS underneath to configure, patch or
+  drift. k3s needs an OS plus k3s on top: on Fedora CoreOS, Butane/Ignition that applies only on first boot (so every
+  node change is a rebuild, which `butane/README.md` found heavy for the Docker hosts) plus Zincati and the
+  system-upgrade-controller for two separate update streams; on MicroOS, Ansible run against a live host, which can drift.
+- **Smaller attack surface**: no shell, SSH or package manager; everything goes through an authenticated API.
+- **Secure Boot, TPM-sealed disk encryption and signed kernel modules** are built in (the VM nodes already use Secure
+  Boot). Drivers come as signed extensions built for each release, such as `i915` and the Coral `gasket-driver`.
+- **A management plane exists for it**: Omni creates, upgrades and tears down Talos clusters on Proxmox from templates,
+  which is what makes on-demand dev clusters cheap. The k3s equivalents are Rancher, or Cluster API with community k3s
+  providers, both heavier.
+- What k3s on a general-purpose OS would give: choosing the kernel independently of Sidero (the aes256k gap closes with
+  Talos 1.15's Linux 7.3 anyway), a shell for debugging (Talos has `kubectl debug node/... --profile=sysadmin`), and
+  running on hardware Talos can't boot, such as the Mac mini (irrelevant when every node is a VM).
 
 ## Why Omni, now that there are several clusters
 
@@ -151,7 +168,9 @@ clusters. With a dev cluster, there are several:
 - **One tool for every Talos cluster**: config patches, upgrades (Talos and Kubernetes), node replacement, and a UI,
   instead of a generator plus Taskfile per cluster.
 - **Cluster templates live in git** and are applied with `omnictl cluster template sync`, which a CI job can run.
-- **No rebuild to adopt it**: Omni can import the running cluster, keeping its config as patches.
+- **`prod` is built fresh** from a template rather than imported: Omni can import a running Talos cluster, but the
+  feature is experimental, and a fresh build gives a cluster whose whole definition is in git from day one. Apps move
+  over with Flux; data moves by restoring backups or with `korb`/volume snapshots, per app.
 - It is Sidero's supported path. The alternatives are weaker: Sidero has moved its Cluster API Talos providers to
   community maintenance and points users to Omni (option d), and Rancher only imports Talos clusters as generic ones,
   adding a heavy UI and Fleet, which overlaps Flux, without managing the nodes (option e).
@@ -193,16 +212,23 @@ Option b (Omni as a Docker stack on a pet VM) is the fallback if a management cl
 but configured by Ansible + Komodo instead of Flux, and on Proxmox. Option f stays the fallback if Omni is dropped: Omni
 keeps each cluster's config as Talos patches, so moving to talstomize later costs little.
 
-## Hardware plan
+## Bare-metal inventory
 
-| Machine | Today | Proposed | Why |
+Every physical machine, and the one platform it runs directly. VMs, and apps on Kubernetes, are not listed: they are
+placed by Proxmox HA or the scheduler, not tied to a machine. The current state is also in [Nodes](../hardware/nodes.md).
+
+| Machine | Runs directly today | Runs directly in this proposal | Why |
 |---|---|---|---|
-| `pve-1..3` | Proxmox + Ceph | Unchanged | Host the `prod` and `dev` Talos VMs. |
-| Dell Optiplex | Bare-metal Talos worker `talos-opti`, with an Intel iGPU and a dual Coral Edge TPU PCIe card; nothing critical uses either | **Back to Proxmox + Ceph as `pve-opti`**, with its disks as OSDs, hosting a `prod` worker VM that gets the iGPU and the Coral card by PCI passthrough, tainted for Frigate | More OSD capacity while Ceph is nearfull. Frigate (planned, in Kubernetes) uses the iGPU for video decoding and the Coral, or OpenVINO on the iGPU, for detection. That VM can't move to another host (passthrough), which is inherent to Frigate needing this hardware: the rest of `prod` doesn't depend on it. Its Talos schematic adds `i915` and the `gasket-driver` extension (checked 2026-12-13: Sidero builds Google's archived gasket driver with its own patches for Linux 6.12, 6.13+ and 7.1+, so it builds for Talos 1.15's 7.3 kernel, signed like the rest of Talos; on Ubuntu it would be an unmaintained DKMS package or a community fork). |
-| Mac mini (2018, T2) | k3s server on MicroOS | **Proxmox compute node** without OSDs, if Proxmox runs on it | Runs `prod` or `dev` Talos VMs. Its only disk is the internal Apple SSD, so no OSD. If Proxmox won't run on it, it has no role in this plan. |
-| Raspberry Pi 4 | Spare | **Proxmox QDevice** (corosync quorum vote), only if the Proxmox node count is even | With the Optiplex back, Proxmox has four nodes, which split 2–2 and lose quorum; a QDevice is the fifth vote. With the Mac mini as a fifth node it isn't needed. Not a Kubernetes node: one arm64 node adds multi-arch images and little capacity. |
-| `vault` (Protectli) | Proxmox Backup Server | Unchanged | |
-| Home Assistant | VM on Proxmox, not yet in Terraform | Unchanged; stays a VM outside Kubernetes | Importing it into Terraform, and what (if anything) Ansible should manage, is separate work. |
+| `pve-1` | Proxmox VE + Ceph | Unchanged | Not x86-64-v3, so v3-only VMs avoid it (`racks_v3` HA rule). |
+| `pve-2` | Proxmox VE + Ceph | Unchanged | |
+| `pve-3` | Proxmox VE + Ceph | Unchanged | Builds the VM templates; preferred holder of the Proxmox VIP. |
+| Dell Optiplex | Talos (bare-metal worker `talos-opti`) | **Proxmox VE + Ceph OSDs**, as `pve-opti` again | More OSD capacity while Ceph is nearfull; no bare-metal Kubernetes node. Its iGPU and dual Coral Edge TPU card are passed through to one `prod` worker VM for Frigate (planned), defined by an Omni machine class. That VM can't move hosts, which is inherent to Frigate needing this hardware; nothing else in `prod` depends on it. Talos builds `i915` and `gasket-driver` for current kernels (checked 2026-12-13: Sidero patches Google's archived gasket driver for Linux 6.12, 6.13+ and 7.1+; on Ubuntu it would be an unmaintained DKMS package or a community fork). |
+| Mac mini (2018, T2) | openSUSE MicroOS + k3s server | **Proxmox VE, compute only** (no OSDs), if Proxmox runs on it; otherwise nothing | Its only disk is the internal Apple SSD, so no OSD. Talos didn't boot on it (owner, 2026-12-13). |
+| Raspberry Pi 4 | Nothing (spare) | **Corosync QDevice** if Proxmox has an even number of nodes; otherwise nothing | With the Optiplex back, Proxmox has four nodes, which split 2–2 and lose quorum; the QDevice is the fifth vote. With the Mac mini as a fifth node it isn't needed. |
+| `vault` (Protectli Vault) | Proxmox Backup Server | Unchanged | |
+
+So in the proposal every physical machine runs Proxmox VE, except the backup server and possibly the Pi, and every
+Kubernetes node is a Talos VM.
 
 # Consequences
 
@@ -223,10 +249,9 @@ keeps each cluster's config as Talos patches, so moving to talstomize later cost
 
 1. Does Proxmox run on the Mac mini? That decides whether it becomes a fifth Proxmox node. (Talos on it: the owner tried
    and it didn't boot, matching reports online, 2026-12-13. The plan doesn't need it, since Talos runs in VMs.)
-2. (Answered 2026-12-13: nothing critical uses the iGPU now; Frigate is planned, ideally in Kubernetes, and the Optiplex
-   also holds a dual Coral TPU card.)
-3. Is the Omni licensing grey zone acceptable, or is Omni SaaS Hobby preferable?
-4. What else counts as "critical" for `mgmt`? The proposal keeps it to Omni and what Omni needs.
-5. For Frigate: keep the Coral, or detect with OpenVINO on the iGPU (no Coral driver to carry)? Does the Optiplex's PCIe slot
+2. Is the Omni licensing grey zone acceptable, or is Omni SaaS Hobby preferable?
+3. What else counts as "critical" for `mgmt`? The proposal keeps it to Omni and what Omni needs.
+4. For Frigate: keep the Coral, or detect with OpenVINO on the iGPU (no Coral driver to carry)? Does the Optiplex's PCIe slot
    see both Edge TPUs on the dual card? Many slots only expose one.
-6. How much data disk does the Optiplex have, and is it SSD? That decides whether it is worth an OSD.
+5. How much data disk does the Optiplex have, and is it SSD? That decides whether it is worth an OSD.
+6. Is the `rpi` host in the Ansible inventory the spare Pi 4, or another Pi?
