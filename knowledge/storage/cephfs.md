@@ -122,6 +122,6 @@ At the end, only Proxmox mounts the root, and every other mount is one subvolume
 
 # Decisions
 
-- [Serve CephFS shares over SMB from a samba-container pod on Talos](../decisions/2026-12-12-smb-gateway-samba-container-on-talos.md) (2026-12-12)
+- [Serve CephFS shares over SMB from a samba-container pod on Kubernetes](../decisions/2026-12-12-smb-gateway-samba-container-on-kubernetes.md) (2026-12-12)
 - [Every CephFS mount is a subvolume, grouped by data type](../decisions/2026-12-11-cephfs-mounts-are-subvolumes-grouped-by-data-type.md) (2026-12-11)
 - [One CephFS file system, and Proxmox keeps its defaults](../decisions/2026-12-11-one-cephfs-proxmox-keeps-defaults.md) (2026-12-11)

@@ -1,12 +1,12 @@
 ---
 type: Decision
-title: Serve CephFS shares over SMB from a samba-container pod on Talos
-description: SMB shares of `share` subvolumes come from the Samba project's samba-server container with sambacc, run by Flux on the Talos worker VMs (namespace rook-ceph-pve) and reaching CephFS through vfs_ceph_new as client.smb; no NAS VM.
+title: Serve CephFS shares over SMB from a samba-container pod on Kubernetes
+description: SMB shares of `share` subvolumes come from the Samba project's samba-server container with sambacc, run by Flux in Kubernetes (today the Talos cluster's worker VMs, namespace rook-ceph-pve) and reaching CephFS through vfs_ceph_new as client.smb; no NAS VM.
 tags: [decision, storage, ceph, cephfs, smb]
 status: stable
 x-home-ops-decided: 2026-12-12
 x-home-ops-confidence: confirmed
-generated: { by: "process:claude-code", at: "2026-12-13T04:47:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-13T05:18:00Z" }
 sources:
   - id: topic
     resource: ../storage/cephfs.md
@@ -44,11 +44,12 @@ wish for a share-management UI in favour of a gateway with no state and nothing 
 1. Ubuntu or Rocky VM with Cockpit and the 45Drives file-sharing plugin.
 2. Flatcar VM, configured by Butane/Ignition, running samba-container.
 3. samba-container as a compose stack on the komodo Docker host.
-4. samba-container as a pod on the Talos cluster, deployed by Flux.
+4. samba-container as a pod in Kubernetes, deployed by Flux.
 
 # Outcome
 
-Option 4, chosen by the owner on 2026-12-12. It is the closest copy of what Ceph's smb module does (same image, same
+Option 4, chosen by the owner on 2026-12-12. The choice is Kubernetes, not Talos in particular: it runs on the Talos
+cluster today because that is where Rook's link to the Proxmox Ceph lives. It is the closest copy of what Ceph's smb module does (same image, same
 sambacc config, same share options), and Flux already gives it what the module's orchestration would: config from
 git, secrets from SOPS, image updates through Renovate, and a restart on another node when one fails. Samba uses
 `vfs_ceph_new` (libcephfs in the image), so nothing is mounted on the node.
@@ -65,7 +66,7 @@ git, secrets from SOPS, image updates through Renovate, and a restart on another
   SOPS secret. Nothing to patch or back up on a host.
 - Good: the pod runs only on the Talos worker VMs, which sit on the Ceph hosts. A Ceph client reads from OSDs on all
   hosts, so a VM on a Ceph host wouldn't be closer to the data.
-- Bad: SMB is down while the Talos cluster is down. The same config runs as a compose stack if that ever matters.
+- Bad: SMB is down while its Kubernetes cluster is down. The same config runs as a compose stack if that ever matters.
 - Bad: one smbd, no CTDB. A failover drops open handles (clients reconnect) and takes about 30 seconds plus pod start.
 - **Exception to the subvolume decision's confirmation rule**: `client.smb` has `rw` on the whole `share` group rather
   than on each subvolume, so a new share needs no caps change, and `r` on the root's metadata, because `vfs_ceph_new`
