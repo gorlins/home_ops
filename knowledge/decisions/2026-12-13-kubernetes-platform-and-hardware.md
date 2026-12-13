@@ -6,7 +6,7 @@ tags: [decision, kubernetes, talos, k3s, omni, hardware]
 status: draft
 x-home-ops-decided: 2026-12-13
 x-home-ops-confidence: inferred
-generated: { by: "process:claude-code", at: "2026-12-13T14:06:53Z" }
+generated: { by: "process:claude-code", at: "2026-12-13T14:10:58Z" }
 sources:
   - id: talos-topic
     resource: ../clusters/talos-cluster.md
@@ -59,7 +59,7 @@ What forces a choice now:
    rotated yet. Talos 1.15 (rc.0 on 2026-12-09) ships Linux 7.3.8. Fedora CoreOS and MicroOS already ship 7.3; Flatcar
    still ships 6.18 in every channel.
 4. **Hardware:** the Mac mini can't run Talos today (it runs MicroOS for k3s), a Raspberry Pi 4 is spare, and the
-   Optiplex could go back to being a Proxmox/Ceph node (as `pve-opti`, which it once was) and host a VM. Ceph is
+   Optiplex could go back to being a Proxmox/Ceph node (as `pve-opti`, its hostname when it was one) and host a VM. Ceph is
    nearly full (osd.8, 12 and 15 nearfull), so more OSD capacity is worth something on its own.
 
 # Decision drivers
@@ -157,6 +157,7 @@ Why talstomize over the others:
 | Mac mini (2018, T2) | k3s server on MicroOS | **Proxmox compute node** without OSDs, hosting a Talos worker VM, *if* Proxmox runs on it; otherwise a Docker/utility host | It can't run Talos on bare metal, but a VM on it can. Its only disk is the internal Apple SSD, so no OSD. |
 | Raspberry Pi 4 | Spare (a `rpi` host is in the Ansible inventory) | **Proxmox QDevice** (corosync quorum vote) if the Proxmox node count becomes even | Four Proxmox nodes split 2–2 lose quorum; a QDevice breaks the tie. Not a Kubernetes node: one arm64 node adds multi-arch images and little capacity. |
 | `vault` (Protectli) | Proxmox Backup Server | Unchanged | |
+| Home Assistant | VM on Proxmox, not yet in Terraform | Unchanged; stays a VM outside Kubernetes | Not part of this decision. Importing it into Terraform, and what (if anything) Ansible should manage, is separate work. |
 
 With the Optiplex and the Mac mini both added, Proxmox has five nodes and needs no QDevice; with only the Optiplex,
 four nodes plus the Pi.
