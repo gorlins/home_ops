@@ -51,7 +51,7 @@ Two Kubernetes clusters run today ([Nodes](../hardware/nodes.md)):
 - **Talos** (`kubernetes`): 3 control-plane VMs and 3 worker VMs on Proxmox, plus `talos-opti`, a bare-metal Dell
   Optiplex worker. It runs every app (Authentik, Gitea, Immich, observability, the Ceph CSI for Proxmox's Ceph, and the
   SMB gateway in progress). Talos v1.13.13, Kubernetes v1.36.7, configured with **talhelper**.
-- **k3s** on openSUSE MicroOS: 3 VMs (`uk3s-1..3`) plus the Intel **Mac mini** (2018, T2, Apple NVMe), all servers,
+- **k3s** on openSUSE MicroOS: 3 VMs (`uk3s-1..3`), the Intel **Mac mini** (2018, T2, Apple NVMe) and an **Optiplex 7050 Micro** (not in the Ansible inventory),
   installed by Ansible, reconciled from `clusters/k3s`. It runs only shared infrastructure (Cilium, cert-manager, Dex,
   kured, Longhorn, kube-prometheus-stack); its purpose was never recorded.
 
