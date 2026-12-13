@@ -6,7 +6,7 @@ tags: [decision, kubernetes, talos, k3s, omni, hardware]
 status: draft
 x-home-ops-decided: 2026-12-13
 x-home-ops-confidence: inferred
-generated: { by: "process:claude-code", at: "2026-12-13T23:51:09Z" }
+generated: { by: "process:claude-code", at: "2026-12-13T23:58:49Z" }
 sources:
   - id: talos-topic
     resource: ../clusters/talos-cluster.md
@@ -133,6 +133,10 @@ a Proxmox HA VM (i).** This is the agent's recommendation, not a decision.
 | `prod` (replaces today's `kubernetes`) | Every app | 3 control planes + workers, Talos VMs on Proxmox | Omni + Proxmox infrastructure provider, built fresh from a cluster template |
 | `dev` | CI/CD validation of `clusters/` changes, Renovate PRs, Talos upgrades | 1–3 small Talos VMs, created and destroyed on demand | Omni + Proxmox infrastructure provider |
 
+Each Proxmox node's NVMe holds the VMs tied to that node and works well passed through to a Talos worker for Longhorn or
+local-path volumes ([Nodes](../hardware/nodes.md)). That pattern carries over: a `prod` machine class per node can pass
+its NVMe through, which pins that worker to its node, as today. Control planes and `mgmt` stay movable.
+
 **Omni's Proxmox infrastructure provider** is a separate container that talks to Omni's API (with an infrastructure
 provider key) and to the Proxmox API (with its own API token, limited to VMs), and creates or deletes VMs to match the
 machine classes Omni asks for. Sidero documents running it with Docker; it needs no host access, so here it runs as a
@@ -222,7 +226,7 @@ placed by Proxmox HA or the scheduler, not tied to a machine. The current state 
 | `pve-1` | Proxmox VE + Ceph | Unchanged | Not x86-64-v3, so v3-only VMs avoid it (`racks_v3` HA rule). |
 | `pve-2` | Proxmox VE + Ceph | Unchanged | |
 | `pve-3` | Proxmox VE + Ceph | Unchanged | Builds the VM templates; preferred holder of the Proxmox VIP. |
-| Dell Optiplex 7040 | Talos (bare-metal worker `talos-opti`) | **Proxmox VE** (maybe one OSD on its NVMe), as `pve-opti` again | No bare-metal Kubernetes node. It adds little Ceph capacity: its disks are a 500 GB NVMe and two small SATA SSDs (120 and 250 GB), so at most the NVMe is worth an OSD; it is mainly a compute node. Its iGPU and dual Coral Edge TPU card are passed through to one `prod` worker VM for Frigate (planned), defined by an Omni machine class. That VM can't move hosts, which is inherent to Frigate needing this hardware; nothing else in `prod` depends on it. Talos builds `i915` and `gasket-driver` for current kernels (checked 2026-12-13: Sidero patches Google's archived gasket driver for Linux 6.12, 6.13+ and 7.1+; on Ubuntu it would be an unmaintained DKMS package or a community fork). |
+| Dell Optiplex 7040 | Talos (bare-metal worker `talos-opti`) | **Proxmox VE + Ceph**, as `pve-opti` again | No bare-metal Kubernetes node. Today it adds little Ceph capacity (a 500 GB NVMe and 120 and 250 GB SATA SSDs), but it has four SATA bays, two free: with 1 TB SSDs in them it becomes a small Ceph node like the others (ZFS mirror for boot, 1 TB SSDs as OSDs). Its iGPU and dual Coral Edge TPU card are passed through to one `prod` worker VM for Frigate (planned), defined by an Omni machine class. That VM can't move hosts, which is inherent to Frigate needing this hardware; nothing else in `prod` depends on it. Talos builds `i915` and `gasket-driver` for current kernels (checked 2026-12-13: Sidero patches Google's archived gasket driver for Linux 6.12, 6.13+ and 7.1+; on Ubuntu it would be an unmaintained DKMS package or a community fork). |
 | Dell Optiplex 7050 Micro | openSUSE MicroOS + k3s | **Proxmox VE, compute only** | Same role as the Mac mini: runs Talos VMs. 4 cores and 8 GB today, so it needs more RAM to be worth a node. |
 | Mac mini (2018, T2) | openSUSE MicroOS + k3s server | **Proxmox VE, compute only** (no OSDs), if Proxmox runs on it; otherwise nothing | Its only disk is the internal Apple SSD, so no OSD. Talos didn't boot on it (owner, 2026-12-13). |
 | Raspberry Pi 4 | Nothing (spare) | **Corosync QDevice** if Proxmox has an even number of nodes; otherwise nothing | Corosync needs an odd number of votes to survive a split. `pve-1..3` plus both Optiplexes is five nodes (no QDevice); adding the Mac mini makes six, and the Pi becomes the seventh vote. |

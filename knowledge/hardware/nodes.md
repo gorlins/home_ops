@@ -3,7 +3,7 @@ type: Inventory
 title: Nodes
 description: Every machine in the Talos and k3s clusters, with IPs, roles, disks and boot settings.
 tags: [inventory, hardware, network]
-generated: { by: "process:claude-code", at: "2026-12-13T23:51:30Z" }
+generated: { by: "process:claude-code", at: "2026-12-13T23:58:49Z" }
 verified: { by: "human:gorlins", at: "2026-11-30T03:42:24Z" }
 sources:
   - id: talconfig
@@ -55,6 +55,12 @@ that changes often (firmware, load, free space). Which disks are Ceph OSDs is Ce
 | Mac mini | Apple Mac mini 2018 (Macmini8,1) | Core i5-8500B (Coffee Lake), 6C/6T; x86-64-v3 | 32 GB DDR4 SO-DIMM (2 slots) | 1 TB Apple NVMe behind the T2, nothing else internal | 4 × Thunderbolt 3 |
 | Raspberry Pi 4 | Raspberry Pi 4 Model B | 4 × Cortex-A72, **arm64** | Soldered (size to confirm) | microSD or USB | |
 | `vault` | Protectli Vault FW4B | Celeron J3160 (Braswell), 4C/4T | 8 GB | 512 GB SATA SSD + 2 TB USB SSD (Samsung T5) | 4 × 1 GbE (I210) |
+
+How the Proxmox nodes' disks are used (owner, 2026-12-13): on each node the two 500 GB SATA SSDs are a ZFS mirror for
+the boot disk and local VM storage; the 1 TB-class SSDs are all Ceph OSDs; the NVMe holds the VMs tied to that node (its
+Talos and `uk3s` VMs) and has also worked well passed through by PCI to a Talos worker as Longhorn or local-path storage.
+
+The Optiplex 7040 has four SATA bays and one M.2 NVMe slot on the motherboard (no NVMe PCIe card), so two SATA bays are free.
 
 The 7040's CPU, memory and disks are from `talosctl get processors`, `memorymodules` and `disks`. The 7050 Micro row is from Dell's
 factory configuration for its service tag; it was off when the hosts were queried.
