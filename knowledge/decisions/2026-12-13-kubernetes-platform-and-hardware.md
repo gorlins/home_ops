@@ -6,7 +6,7 @@ tags: [decision, kubernetes, talos, k3s, omni, hardware]
 status: draft
 x-home-ops-decided: 2026-12-13
 x-home-ops-confidence: inferred
-generated: { by: "process:claude-code", at: "2026-12-13T17:22:25Z" }
+generated: { by: "process:claude-code", at: "2026-12-13T17:24:13Z" }
 sources:
   - id: talos-topic
     resource: ../clusters/talos-cluster.md
@@ -198,7 +198,7 @@ keeps each cluster's config as Talos patches, so moving to talstomize later cost
 | Machine | Today | Proposed | Why |
 |---|---|---|---|
 | `pve-1..3` | Proxmox + Ceph | Unchanged | Host the `prod` and `dev` Talos VMs. |
-| Dell Optiplex | Bare-metal Talos worker `talos-opti` (iGPU, not used by any app in the repo) | **Back to Proxmox + Ceph as `pve-opti`**, with its disks as OSDs, hosting a `prod` worker VM | More OSD capacity while Ceph is nearfull, and one fewer bare-metal special case (no non-Secure-Boot node, no separate schematic). If an app needs the iGPU, pass it through to the VM. |
+| Dell Optiplex | Bare-metal Talos worker `talos-opti`, with an Intel iGPU and a dual Coral Edge TPU PCIe card; nothing critical uses either | **Back to Proxmox + Ceph as `pve-opti`**, with its disks as OSDs, hosting a `prod` worker VM that gets the iGPU and the Coral card by PCI passthrough, tainted for Frigate | More OSD capacity while Ceph is nearfull. Frigate (planned, in Kubernetes) uses the iGPU for video decoding and the Coral, or OpenVINO on the iGPU, for detection. That VM can't move to another host (passthrough), which is inherent to Frigate needing this hardware: the rest of `prod` doesn't depend on it. Its Talos schematic adds `i915` and the Coral `gasket` driver extension. |
 | Mac mini (2018, T2) | k3s server on MicroOS | **Proxmox compute node** without OSDs, if Proxmox runs on it | Runs `prod` or `dev` Talos VMs. Its only disk is the internal Apple SSD, so no OSD. If Proxmox won't run on it, it has no role in this plan. |
 | Raspberry Pi 4 | Spare | **Proxmox QDevice** (corosync quorum vote), only if the Proxmox node count is even | With the Optiplex back, Proxmox has four nodes, which split 2–2 and lose quorum; a QDevice is the fifth vote. With the Mac mini as a fifth node it isn't needed. Not a Kubernetes node: one arm64 node adds multi-arch images and little capacity. |
 | `vault` (Protectli) | Proxmox Backup Server | Unchanged | |
@@ -223,7 +223,10 @@ keeps each cluster's config as Talos patches, so moving to talstomize later cost
 
 1. What stops the Mac mini running Talos: booting with the T2, the Apple SSD, the 10 GbE NIC, or something else?
    And does Proxmox run on it? That decides whether it becomes a fifth Proxmox node.
-2. Does any app need the Optiplex's iGPU (Immich ML or transcoding, Jellyfin, Frigate)? Nothing in the repo uses it.
+2. (Answered 2026-12-13: nothing critical uses the iGPU now; Frigate is planned, ideally in Kubernetes, and the Optiplex
+   also holds a dual Coral TPU card.)
 3. Is the Omni licensing grey zone acceptable, or is Omni SaaS Hobby preferable?
 4. What else counts as "critical" for `mgmt`? The proposal keeps it to Omni and what Omni needs.
-5. How much data disk does the Optiplex have, and is it SSD? That decides whether it is worth an OSD.
+5. For Frigate: keep the Coral, or detect with OpenVINO on the iGPU (no Coral driver to carry)? Does the Optiplex's PCIe slot
+   see both Edge TPUs on the dual card? Many slots only expose one.
+6. How much data disk does the Optiplex have, and is it SSD? That decides whether it is worth an OSD.
