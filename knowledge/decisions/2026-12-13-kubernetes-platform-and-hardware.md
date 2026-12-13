@@ -1,12 +1,12 @@
 ---
 type: Decision
 title: "Proposed: Talos clusters managed by Omni from a small management cluster"
-description: "Draft, not decided: a small management cluster runs Omni; Omni manages a Talos prod cluster and a Talos dev cluster on Proxmox; the k3s cluster shrinks to that management role."
+description: "Draft, not decided: a single-node Talos management cluster in a Proxmox HA VM runs Omni; Omni manages a Talos prod cluster and an on-demand Talos dev cluster; the k3s cluster is retired."
 tags: [decision, kubernetes, talos, k3s, omni, hardware]
 status: draft
 x-home-ops-decided: 2026-12-13
 x-home-ops-confidence: inferred
-generated: { by: "process:claude-code", at: "2026-12-13T14:21:50Z" }
+generated: { by: "process:claude-code", at: "2026-12-13T17:22:25Z" }
 sources:
   - id: talos-topic
     resource: ../clusters/talos-cluster.md
@@ -65,7 +65,8 @@ What forces a choice now:
    ingress stacks and two monitoring stacks. The owner does not want two main clusters (2026-12-13), but is open to a
    **management cluster** for Omni (or Rancher) and anything else critical, plus the main cluster, plus a **dev
    cluster** for CI/CD validation. Talos everywhere is preferred unless something else has a real benefit, such as a
-   small k3s management cluster.
+   small k3s management cluster. **Nothing may hang on one piece of hardware**: a single-node cluster on bare metal is
+   out; a single-node cluster in a Proxmox HA VM, or three nodes of which one is bare metal, is fine.
 3. **Kernel versions now matter for Ceph.** Kernel RBD and CephFS clients need Linux 7.0+ to use the aes256k cephx keys
    the Proxmox Ceph cluster is moving to. Talos 1.13 and 1.14 ship Linux 6.18, so the Ceph CSI *node* keys can't be
    rotated yet. Talos 1.15 (rc.0 on 2026-12-09) ships Linux 7.3.8. Fedora CoreOS and MicroOS already ship 7.3; Flatcar
@@ -85,6 +86,7 @@ From the owner's stated preferences (see also [Proxmox](../hardware/proxmox.md) 
 - **Interchangeable Kubernetes nodes** (cattle), rebuilt rather than changed in place; stateful pets go on Ubuntu + Ansible.
 - **Kernel 7.0+ on any node that mounts Ceph** with the kernel client.
 - **Upgrades driven by Renovate**, one node at a time.
+- **No single hardware failure takes out a function**, management included (owner, 2026-12-13).
 - **A dev cluster for CI/CD validation** should be cheap to create, reset and throw away.
 - One person runs all of this in spare time, so every extra toolchain costs.
 
@@ -111,19 +113,23 @@ From the owner's stated preferences (see also [Proxmox](../hardware/proxmox.md) 
 
 **What the management cluster runs on** (options a, d, e)
 
-- i. **k3s on the Mac mini**, bare metal, single node, outside Proxmox. MicroOS + the existing Ansible k3s roles.
-- ii. **Talos VMs on Proxmox** (1 or 3), configured with talstomize, since Omni can't manage the cluster it runs on.
+Omni can't manage the cluster it runs on, so the management cluster needs its own toolchain whichever is picked.
+
+- i. **One Talos VM under Proxmox HA**, its disk on Ceph RBD so HA can restart it on any node; configured with talstomize.
+- ii. **Three Talos VMs** on different Proxmox nodes, configured with talstomize.
+- iii. **Three-node k3s**: the Mac mini plus two MicroOS VMs (today's k3s cluster, shrunk), with the existing Ansible roles.
+- iv. **k3s on the Mac mini alone**: ruled out by the owner (a single bare-metal node is a single point of failure).
 
 # Proposed outcome
 
-**Workload clusters on Talos (1), managed by self-hosted Omni (a), which runs on a single-node k3s management cluster on
-the Mac mini (i).** This is the agent's recommendation, not a decision.
+**Workload clusters on Talos (1), managed by self-hosted Omni (a), which runs on a single-node Talos management cluster in
+a Proxmox HA VM (i).** This is the agent's recommendation, not a decision.
 
 ## Three clusters, each with one job
 
 | Cluster | Runs | Nodes | Managed by |
 |---|---|---|---|
-| `mgmt` | Omni, its Dex, Flux; only what is needed to repair the other clusters | Mac mini, k3s on MicroOS | Ansible (existing k3s roles) + Flux |
+| `mgmt` | Omni, its Dex, Flux; only what is needed to repair the other clusters | One Talos VM, Proxmox HA, disk on Ceph | talstomize + Flux |
 | `prod` (today's `kubernetes`) | Every app | 3 control planes + workers, Talos VMs on Proxmox | Omni (imported, not rebuilt) |
 | `dev` | CI/CD validation of `clusters/` changes, Renovate PRs, Talos upgrades | 1–3 small Talos VMs, created and destroyed on demand | Omni + Proxmox infrastructure provider |
 
@@ -161,16 +167,27 @@ Costs accepted with it:
 - **Omni's login must not depend on the clusters it manages**: it gets its own Dex on `mgmt` (as `stacks/omni` has),
   not Authentik on `prod`.
 
-## Why the management cluster is k3s on the Mac mini
+## Why the management cluster is one Talos VM under Proxmox HA
 
-- It is **outside Proxmox**: Omni stays up when Proxmox or Ceph has trouble, which is when it is needed.
-- The Mac mini can't run Talos, but already runs MicroOS + k3s from the repo's Ansible roles, with a 7.3 kernel.
-- Omni can't manage the cluster it runs on, so `mgmt` needs some other toolchain anyway; on k3s that toolchain exists
-  already. On Talos (option ii) it would mean keeping talstomize for one cluster.
+- **No single hardware failure takes it down for long.** With its disk on Ceph RBD, Proxmox HA restarts the VM on another
+  node within a few minutes of its host failing. Management tolerates minutes of downtime: workloads keep running
+  while Omni is away.
+- **Talos everywhere.** The same OS, image factory and upgrade path as `prod` and `dev`. The only extra is talstomize
+  (or `talosctl` with patch files) for this one node, because Omni can't manage its own cluster.
+- **Smallest thing that works.** One VM, no etcd quorum to keep, and a Flux tree like any other cluster.
+- It is **not** independent of Proxmox and Ceph: if the whole Proxmox cluster is down, so is Omni. But then every
+  workload is down too, and the thing to repair is Proxmox, which doesn't need Omni. Its etcd backup goes to S3 off
+  Ceph as well (B2), so Omni can be rebuilt even if Ceph is lost.
 - Kept small on purpose: Omni, Dex, Flux, cert-manager, and maybe uptime checks (Gatus) for the other clusters. Nothing
   else goes there.
-- Single node is acceptable because losing it stops management, not workloads, and it rebuilds from git plus Omni's
-  etcd backup. The `uk3s-1..3` VMs are retired.
+
+The alternatives:
+
+- **ii, three Talos VMs**: survives a node loss with no restart, but triples the resources and adds etcd quorum for a
+  service that tolerates a few minutes' outage.
+- **iii, three-node k3s with the Mac mini**: uses the Mac mini, but brings back a second OS and toolchain (MicroOS,
+  Ansible, k3s) for one small cluster. Its two VMs live on Proxmox, so it is no more independent of Proxmox than option i:
+  with Proxmox down, the Mac mini alone has no quorum.
 
 Option b (Omni as a Docker stack on a pet VM) is the fallback if a management cluster is more than wanted: same Omni,
 but configured by Ansible + Komodo instead of Flux, and on Proxmox. Option f stays the fallback if Omni is dropped: Omni
@@ -182,8 +199,8 @@ keeps each cluster's config as Talos patches, so moving to talstomize later cost
 |---|---|---|---|
 | `pve-1..3` | Proxmox + Ceph | Unchanged | Host the `prod` and `dev` Talos VMs. |
 | Dell Optiplex | Bare-metal Talos worker `talos-opti` (iGPU, not used by any app in the repo) | **Back to Proxmox + Ceph as `pve-opti`**, with its disks as OSDs, hosting a `prod` worker VM | More OSD capacity while Ceph is nearfull, and one fewer bare-metal special case (no non-Secure-Boot node, no separate schematic). If an app needs the iGPU, pass it through to the VM. |
-| Mac mini (2018, T2) | k3s server on MicroOS | **The `mgmt` cluster**, single-node k3s | Outside Proxmox; already runs k3s; can't run Talos. |
-| Raspberry Pi 4 | Spare | **Proxmox QDevice** (corosync quorum vote) | With the Optiplex back, Proxmox has four nodes, which split 2–2 and lose quorum. A QDevice is the fifth vote. Not a Kubernetes node: one arm64 node adds multi-arch images and little capacity. |
+| Mac mini (2018, T2) | k3s server on MicroOS | **Proxmox compute node** without OSDs, if Proxmox runs on it | Runs `prod` or `dev` Talos VMs. Its only disk is the internal Apple SSD, so no OSD. If Proxmox won't run on it, it has no role in this plan. |
+| Raspberry Pi 4 | Spare | **Proxmox QDevice** (corosync quorum vote), only if the Proxmox node count is even | With the Optiplex back, Proxmox has four nodes, which split 2–2 and lose quorum; a QDevice is the fifth vote. With the Mac mini as a fifth node it isn't needed. Not a Kubernetes node: one arm64 node adds multi-arch images and little capacity. |
 | `vault` (Protectli) | Proxmox Backup Server | Unchanged | |
 | Home Assistant | VM on Proxmox, not yet in Terraform | Unchanged; stays a VM outside Kubernetes | Importing it into Terraform, and what (if anything) Ansible should manage, is separate work. |
 
@@ -194,7 +211,9 @@ keeps each cluster's config as Talos patches, so moving to talstomize later cost
 - Good: aes256k for every Ceph client once Talos 1.15 is in, so `--restrict-ciphers` becomes possible after the Docker
   hosts move too.
 - Good: more Ceph capacity from the Optiplex's disks; the Pi gets a job.
-- Bad: two node toolchains remain (Ansible + MicroOS + k3s for `mgmt`, Omni for Talos), though `mgmt` is one node.
+- Good: the k3s cluster, its MicroOS template and Ansible k3s roles retire; every Kubernetes node runs Talos.
+- Bad: `mgmt` is outside Omni, so one Talos node is still configured with talstomize.
+- Bad: `mgmt` depends on Proxmox and Ceph like everything else.
 - Bad: Omni is new, stateful, BSL-licensed, and makes Sidero Labs a bigger dependency (OS, kernel schedule, management).
 - Bad: Talos config changes become Omni patches synced from git, not files applied by hand; the repo's `talos/` layout
   changes to cluster templates.
@@ -203,7 +222,7 @@ keeps each cluster's config as Talos patches, so moving to talstomize later cost
 # Questions for the owner
 
 1. What stops the Mac mini running Talos: booting with the T2, the Apple SSD, the 10 GbE NIC, or something else?
-   (Doesn't block this plan, since the Mac mini runs k3s.)
+   And does Proxmox run on it? That decides whether it becomes a fifth Proxmox node.
 2. Does any app need the Optiplex's iGPU (Immich ML or transcoding, Jellyfin, Frigate)? Nothing in the repo uses it.
 3. Is the Omni licensing grey zone acceptable, or is Omni SaaS Hobby preferable?
 4. What else counts as "critical" for `mgmt`? The proposal keeps it to Omni and what Omni needs.
