@@ -6,7 +6,7 @@ tags: [decision, kubernetes, talos, k3s, omni, hardware]
 status: draft
 x-home-ops-decided: 2026-12-13
 x-home-ops-confidence: inferred
-generated: { by: "process:claude-code", at: "2026-12-13T23:49:56Z" }
+generated: { by: "process:claude-code", at: "2026-12-13T23:51:09Z" }
 sources:
   - id: talos-topic
     resource: ../clusters/talos-cluster.md
@@ -51,7 +51,7 @@ Two Kubernetes clusters run today ([Nodes](../hardware/nodes.md)):
 - **Talos** (`kubernetes`): 3 control-plane VMs and 3 worker VMs on Proxmox, plus `talos-opti`, a bare-metal Dell
   Optiplex worker. It runs every app (Authentik, Gitea, Immich, observability, the Ceph CSI for Proxmox's Ceph, and the
   SMB gateway in progress). Talos v1.13.13, Kubernetes v1.36.7, configured with **talhelper**.
-- **k3s** on openSUSE MicroOS: 3 VMs (`uk3s-1..3`), the Intel **Mac mini** (2018, T2, Apple NVMe) and an **Optiplex 7050** (not in the Ansible inventory),
+- **k3s** on openSUSE MicroOS: 3 VMs (`uk3s-1..3`), the Intel **Mac mini** (2018, T2, Apple NVMe) and an **Optiplex 7050 Micro** (not in the Ansible inventory),
   installed by Ansible, reconciled from `clusters/k3s`. It runs only shared infrastructure (Cilium, cert-manager, Dex,
   kured, Longhorn, kube-prometheus-stack); its purpose was never recorded.
 
@@ -223,7 +223,7 @@ placed by Proxmox HA or the scheduler, not tied to a machine. The current state 
 | `pve-2` | Proxmox VE + Ceph | Unchanged | |
 | `pve-3` | Proxmox VE + Ceph | Unchanged | Builds the VM templates; preferred holder of the Proxmox VIP. |
 | Dell Optiplex 7040 | Talos (bare-metal worker `talos-opti`) | **Proxmox VE** (maybe one OSD on its NVMe), as `pve-opti` again | No bare-metal Kubernetes node. It adds little Ceph capacity: its disks are a 500 GB NVMe and two small SATA SSDs (120 and 250 GB), so at most the NVMe is worth an OSD; it is mainly a compute node. Its iGPU and dual Coral Edge TPU card are passed through to one `prod` worker VM for Frigate (planned), defined by an Omni machine class. That VM can't move hosts, which is inherent to Frigate needing this hardware; nothing else in `prod` depends on it. Talos builds `i915` and `gasket-driver` for current kernels (checked 2026-12-13: Sidero patches Google's archived gasket driver for Linux 6.12, 6.13+ and 7.1+; on Ubuntu it would be an unmaintained DKMS package or a community fork). |
-| Dell Optiplex 7050 | openSUSE MicroOS + k3s | **Proxmox VE, compute only** | Same role as the Mac mini: runs Talos VMs. 4 cores and 8 GB today, so it needs more RAM to be worth a node. |
+| Dell Optiplex 7050 Micro | openSUSE MicroOS + k3s | **Proxmox VE, compute only** | Same role as the Mac mini: runs Talos VMs. 4 cores and 8 GB today, so it needs more RAM to be worth a node. |
 | Mac mini (2018, T2) | openSUSE MicroOS + k3s server | **Proxmox VE, compute only** (no OSDs), if Proxmox runs on it; otherwise nothing | Its only disk is the internal Apple SSD, so no OSD. Talos didn't boot on it (owner, 2026-12-13). |
 | Raspberry Pi 4 | Nothing (spare) | **Corosync QDevice** if Proxmox has an even number of nodes; otherwise nothing | Corosync needs an odd number of votes to survive a split. `pve-1..3` plus both Optiplexes is five nodes (no QDevice); adding the Mac mini makes six, and the Pi becomes the seventh vote. |
 | `vault` (Protectli Vault) | Proxmox Backup Server | Unchanged | |
@@ -250,7 +250,7 @@ Kubernetes node is a Talos VM.
 
 1. Does Proxmox run on the Mac mini? That decides whether it becomes a fifth Proxmox node. (Talos on it: the owner tried
    and it didn't boot, matching reports online, 2026-12-13. The plan doesn't need it, since Talos runs in VMs.) The Mac mini
-   (6 cores, 32 GB) is the stronger of the two small machines; the Optiplex 7050 (4 cores, 8 GB) needs more RAM to be useful.
+   (6 cores, 32 GB) is the stronger of the two small machines; the Optiplex 7050 Micro (4 cores, 8 GB) needs more RAM to be useful.
 2. Is the Omni licensing grey zone acceptable, or is Omni SaaS Hobby preferable?
 3. What else counts as "critical" for `mgmt`? The proposal keeps it to Omni and what Omni needs.
 4. For Frigate: keep the Coral, or detect with OpenVINO on the iGPU (no Coral driver to carry)? Does the Optiplex's PCIe slot
