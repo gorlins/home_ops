@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-12-13
+* **Verification**: The owner signed off on PR 354 (review, 2026-12-13T05:48:02Z): `storage/cephfs`, `security/secret-inventory`, `networking/ingress-and-dns`, and [Serve CephFS shares over SMB from a samba-container pod on Kubernetes](decisions/2026-12-12-smb-gateway-samba-container-on-kubernetes.md).
 * **Update**: LAN DNS is split: the UniFi gateway answers its own records first and forwards the rest of the domain to k8s-gateway (added 2026-12-13, tested with `dig`), so Talos apps need no hand-made records. An earlier version of `networking/ingress-and-dns` described this before it existed (`networking/ingress-and-dns`).
 
 ## 2026-12-12

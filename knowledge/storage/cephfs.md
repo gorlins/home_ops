@@ -5,6 +5,7 @@ description: How the Proxmox CephFS file system is shared between Proxmox, NAS g
 tags: [storage, ceph, cephfs, proxmox, migration]
 generated: { by: "process:claude-code", at: "2026-12-13T04:47:00Z" }
 verified:
+  - { by: "human:gorlins", at: "2026-12-13T05:48:02Z", x-home-ops-via: pr }
   - { by: "human:gorlins", at: "2026-12-12T03:47:43Z", x-home-ops-via: pr }
 sources:
   - id: cephfs-client-role
