@@ -1,17 +1,17 @@
 ---
 type: Decision
 title: Serve CephFS shares over SMB from a samba-container pod on Talos
-description: SMB shares of `share` subvolumes come from the Samba project's samba-server container with sambacc, run by Flux on the Talos worker VMs and reaching CephFS through vfs_ceph_new as client.smb; no NAS VM.
+description: SMB shares of `share` subvolumes come from the Samba project's samba-server container with sambacc, run by Flux on the Talos worker VMs (namespace rook-ceph-pve) and reaching CephFS through vfs_ceph_new as client.smb; no NAS VM.
 tags: [decision, storage, ceph, cephfs, smb]
 status: stable
 x-home-ops-decided: 2026-12-12
 x-home-ops-confidence: confirmed
-generated: { by: "process:claude-code", at: "2026-12-12T13:25:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-13T04:47:00Z" }
 sources:
   - id: topic
     resource: ../storage/cephfs.md
   - id: app
-    resource: ../../kubernetes/apps/smb/samba
+    resource: ../../kubernetes/apps/rook-ceph-pve/samba
   - id: samba-container
     resource: https://github.com/samba-in-kubernetes/samba-container
     title: samba-container (Samba in Kubernetes)
@@ -69,12 +69,17 @@ git, secrets from SOPS, image updates through Renovate, and a restart on another
 - Bad: one smbd, no CTDB. A failover drops open handles (clients reconnect) and takes about 30 seconds plus pod start.
 - **Exception to the subvolume decision's confirmation rule**: `client.smb` has `rw` on the whole `share` group rather
   than on each subvolume, so a new share needs no caps change, and `r` on the root's metadata, because `vfs_ceph_new`
-  always mounts the root before opening a share's path. It still can't write outside `/volumes/share`.
+  always mounts the root before opening a share's path. It still can't write outside `/volumes/share`. The owner
+  accepted the root `r` (2026-12-12): only the Samba pod holds the key, SMB users stay inside their shares, every CephFS
+  key's OSD caps already reach the whole data pool, and cephadm's smb module grants `rw` on `/`. The alternative, a
+  kernel mount of `/volumes/share` through a Ceph CSI static PV with no root access, waits for Talos 1.15 (Linux 7.3,
+  which reads aes256k keys); revisit then.
+- The pod runs in the `rook-ceph-pve` namespace so an init container can build `ceph.conf` from Rook's monitor list.
 - The cephx key is committed (SOPS, Flux's key), unlike the hosts' keys, which Ansible reads from the cluster. It works
   only on the LAN.
 - AD later: sambacc joins a domain with `"security": "ads"` and a join secret, as the smb module does.
 
 # Confirmation
 
-The gateway's shares are all in `kubernetes/apps/smb/samba/config.json`, its users in the SOPS secret, and no other
+The gateway's shares are all in `kubernetes/apps/rook-ceph-pve/samba/config.json`, its users in the SOPS secret, and no other
 host serves SMB from CephFS once `omv`'s shares have moved.

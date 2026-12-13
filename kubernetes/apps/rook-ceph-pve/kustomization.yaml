@@ -7,4 +7,7 @@ components:
   - ../../components/common
 resources:
   - ./rook-ceph-pve/ks.yaml
+  # TODO: uncomment once the one-time setup in ./samba/README.md is done (cephx user, subvolume, secret values).
+  # Until then Samba would crash-loop on the placeholder key.
+  # - ./samba/ks.yaml
   - ./namespace.yaml

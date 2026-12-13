@@ -19,13 +19,26 @@ spec:
         strategy: Recreate
         annotations:
           reloader.stakater.com/auto: "true"
-        containers:
-          app:
-            image:
+        initContainers:
+          # Writes /etc/ceph/ceph.conf from the monitor list Rook keeps for this external cluster (the
+          # rook-ceph-mon-endpoints ConfigMap, "a=10.10.10.63:6789,b=..."), the way Rook's toolbox does, so the
+          # monitor addresses live in one place. Runs again on every pod start.
+          ceph-conf:
+            image: &image
               # Fedora build: its libcephfs (Ceph 21) reads aes256k cephx keys. The tag Ceph Tentacle's cephadm uses,
               # ceph20-centos-amd64, takes Ceph from the CentOS Storage SIG, which hasn't been checked for 20.2.4+.
               repository: quay.io/samba.org/samba-server
               tag: latest
+            command:
+              - /bin/sh
+              - -ec
+              - |
+                mons=$(sed -E 's/[^,=]+=//g' /etc/rook/mon-endpoints)
+                printf '[global]\nmon_host = %s\n\n[client.smb]\nkeyring = /etc/samba-secret/ceph.client.smb.keyring\n' "$mons" > /etc/ceph/ceph.conf
+                cat /etc/ceph/ceph.conf
+        containers:
+          app:
+            image: *image
             args: ["run", "smbd"]
             env:
               SAMBACC_CONFIG: /etc/samba-container/config.json:/etc/samba-container/users.json
@@ -41,7 +54,7 @@ spec:
                   periodSeconds: 10
                   failureThreshold: 3
               readiness: *probes
-            # smbd runs as root and switches to each user's uid, which the namespace's baseline Pod Security allows.
+            # smbd runs as root and switches to each user's uid; it needs no privileges beyond that.
             resources:
               requests:
                 cpu: 50m
@@ -90,8 +103,26 @@ spec:
               - path: /etc/samba-container/config.json
                 subPath: config.json
                 readOnly: true
-              - path: /etc/ceph/ceph.conf
-                subPath: ceph.conf
+      # Rook's monitor list for this cluster (made by scripts/rook/import-external-cluster.sh).
+      mon-endpoints:
+        type: configMap
+        name: rook-ceph-mon-endpoints
+        items:
+          - key: data
+            path: mon-endpoints
+        advancedMounts:
+          samba:
+            ceph-conf:
+              - path: /etc/rook
+                readOnly: true
+      ceph-conf:
+        type: emptyDir
+        advancedMounts:
+          samba:
+            ceph-conf:
+              - path: /etc/ceph
+            app:
+              - path: /etc/ceph
                 readOnly: true
       secret:
         type: secret
@@ -103,6 +134,6 @@ spec:
               - path: /etc/samba-container/users.json
                 subPath: users.json
                 readOnly: true
-              - path: /etc/ceph/ceph.client.smb.keyring
+              - path: /etc/samba-secret/ceph.client.smb.keyring
                 subPath: ceph.client.smb.keyring
                 readOnly: true

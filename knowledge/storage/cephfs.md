@@ -3,7 +3,7 @@ type: Platform Component
 title: CephFS layout
 description: How the Proxmox CephFS file system is shared between Proxmox, NAS gateways, Docker hosts and Kubernetes, and the plan to put every non-Proxmox mount in a subvolume grouped by data type.
 tags: [storage, ceph, cephfs, proxmox, migration]
-generated: { by: "process:claude-code", at: "2026-12-12T13:25:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-13T04:47:00Z" }
 verified:
   - { by: "human:gorlins", at: "2026-12-12T03:47:43Z", x-home-ops-via: pr }
 sources:
@@ -20,7 +20,7 @@ sources:
   - id: nextcloud-stack
     resource: ../../stacks/nextcloud_aio/docker-compose.yml
   - id: samba-app
-    resource: ../../kubernetes/apps/smb/samba
+    resource: ../../kubernetes/apps/rook-ceph-pve/samba
   - id: rook-import
     resource: ../../scripts/rook/import-external-cluster.sh
   - id: vfs-ceph-new
@@ -44,7 +44,7 @@ directories at the root.
 | Docker hosts `docker`, `komodo` | `client.docker` (shared) | The whole `apps` subvolume group, at `/mnt/app_data` | Private repo's `cephfs_client` role (not ported yet) |
 | Paperless stack | (via the Docker host) | Subvolume `apps/paperless`, by its UUID path | [`stacks/paperless`](../../stacks/paperless/docker-compose.yml) |
 | `nextcloud-aio` | `client.nextcloud` | Subvolume `apps/nextcloud`, at `/mnt/ncdata` (AIO's datadir, which can't move) | Private repo's `cephfs_client` role |
-| SMB gateway `samba` (Talos pod, not deployed until its one-time setup is done) | `client.smb` | Each share's subvolume in `share`, through libcephfs (no kernel mount) | [`kubernetes/apps/smb/samba`](../../kubernetes/apps/smb/samba) |
+| SMB gateway `samba` (Talos pod, not deployed until its one-time setup is done) | `client.smb` | Each share's subvolume in `share`, through libcephfs (no kernel mount) | [`kubernetes/apps/rook-ceph-pve/samba`](../../kubernetes/apps/rook-ceph-pve/samba) |
 | Rook / Ceph CSI on Talos (external cluster) | `client.csi-cephfs-*` | Whatever subvolume group the import script was given (default `csi`) | [`import-external-cluster.sh`](../../scripts/rook/import-external-cluster.sh), run by hand; no CephFS PVC is defined in git (Immich uses `ceph-rbd`) |
 | Old Docker Swarm data | `client.admin` (old) | `/docker` at the root (homepage, an older Paperless) | Private repo, `portainer_swarm` and `homepage` roles; probably unused |
 
@@ -91,7 +91,7 @@ cephfs:/
 
 ## SMB/NFS gateways
 
-SMB shares come from one gateway, the `samba` app on the Talos cluster ([README](../../kubernetes/apps/smb/samba/README.md)):
+SMB shares come from one gateway, the `samba` app on the Talos cluster ([README](../../kubernetes/apps/rook-ceph-pve/samba/README.md)):
 the Samba project's `samba-server` container, configured by sambacc on every start, as Ceph's `smb` mgr module does under
 cephadm. Shares are listed in its `config.json`, one per `share` subvolume; users are in its SOPS secret. Samba reaches
 each subvolume through `vfs_ceph_new` as `client.smb`, which can write anywhere in the `share` group and read the root's
