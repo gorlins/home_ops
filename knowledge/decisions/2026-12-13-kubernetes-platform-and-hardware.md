@@ -1,12 +1,12 @@
 ---
 type: Decision
-title: "Proposed: one Kubernetes cluster on Talos, managed from git without Omni"
-description: "Draft, not decided: converge on the Talos cluster, replace talhelper with talstomize + talosctl, retire the k3s cluster, and put the Optiplex back into Proxmox/Ceph."
+title: "Proposed: Talos clusters managed by Omni from a small management cluster"
+description: "Draft, not decided: a small management cluster runs Omni; Omni manages a Talos prod cluster and a Talos dev cluster on Proxmox; the k3s cluster shrinks to that management role."
 tags: [decision, kubernetes, talos, k3s, omni, hardware]
 status: draft
 x-home-ops-decided: 2026-12-13
 x-home-ops-confidence: inferred
-generated: { by: "process:claude-code", at: "2026-12-13T14:10:58Z" }
+generated: { by: "process:claude-code", at: "2026-12-13T14:21:50Z" }
 sources:
   - id: talos-topic
     resource: ../clusters/talos-cluster.md
@@ -16,6 +16,8 @@ sources:
     resource: ../hardware/nodes.md
   - id: proxmox
     resource: ../hardware/proxmox.md
+  - id: omni-stack
+    resource: ../../stacks/omni
   - id: talhelper-archived
     resource: https://github.com/budimanjojo/talhelper
     title: talhelper README (archived 2026-08-26, points to topf and talstomize)
@@ -29,6 +31,13 @@ sources:
     resource: https://docs.siderolabs.com/omni/self-hosted/production-vs-non-production
   - id: omni-pricing
     resource: https://www.siderolabs.com/pricing
+  - id: omni-import
+    resource: https://docs.siderolabs.com/omni/cluster-management/importing-talos-clusters
+  - id: omni-templates
+    resource: https://docs.siderolabs.com/omni/reference/cluster-templates
+  - id: capi-talos
+    resource: https://siderolabs.com/blog/talos-linux-capi-community-maintenance/
+    title: The Talos Linux Cluster API providers are moving to community maintenance
 ---
 
 > **Draft.** This record proposes a direction for the owner to accept, change or reject. Nothing in it is decided
@@ -52,15 +61,19 @@ What forces a choice now:
    [topf](https://github.com/postfinance/topf) and [talstomize](https://github.com/mirceanton/talstomize). Whatever
    generates and applies the Talos config has to change, and that choice was parked as "Omni, Terraform, or drop Talos
    for k3s" ([Talos cluster](../clusters/talos-cluster.md)).
-2. **Two clusters mean two of everything**: two OS toolchains (talhelper + Talos, Ansible + MicroOS), two Flux trees
-   (`kubernetes/` and `clusters/`), two ingress stacks, two monitoring stacks, with no stated reason for the second.
+2. **Two peer clusters mean two of everything**: two OS toolchains, two Flux trees (`kubernetes/` and `clusters/`), two
+   ingress stacks and two monitoring stacks. The owner does not want two main clusters (2026-12-13), but is open to a
+   **management cluster** for Omni (or Rancher) and anything else critical, plus the main cluster, plus a **dev
+   cluster** for CI/CD validation. Talos everywhere is preferred unless something else has a real benefit, such as a
+   small k3s management cluster.
 3. **Kernel versions now matter for Ceph.** Kernel RBD and CephFS clients need Linux 7.0+ to use the aes256k cephx keys
    the Proxmox Ceph cluster is moving to. Talos 1.13 and 1.14 ship Linux 6.18, so the Ceph CSI *node* keys can't be
    rotated yet. Talos 1.15 (rc.0 on 2026-12-09) ships Linux 7.3.8. Fedora CoreOS and MicroOS already ship 7.3; Flatcar
    still ships 6.18 in every channel.
 4. **Hardware:** the Mac mini can't run Talos today (it runs MicroOS for k3s), a Raspberry Pi 4 is spare, and the
-   Optiplex could go back to being a Proxmox/Ceph node (as `pve-opti`, its hostname when it was one) and host a VM. Ceph is
-   nearly full (osd.8, 12 and 15 nearfull), so more OSD capacity is worth something on its own.
+   Optiplex could go back to being a Proxmox/Ceph node, as it was under the hostname `pve-opti`, and host a VM. Ceph is
+   nearly full (osd.8, 12 and 15 nearfull), so more OSD capacity is worth something on its own. Home Assistant runs as
+   a Proxmox VM, not yet in Terraform.
 
 # Decision drivers
 
@@ -68,120 +81,130 @@ From the owner's stated preferences (see also [Proxmox](../hardware/proxmox.md) 
 
 - **Declarative, no host-local state.** Everything about a node comes from git; secrets from SOPS or Parameter Store.
 - **Few moving parts and few external dependencies.** The owner is moving off HCP Terraform for that reason, and keeps
-  the Proxmox UI independent of Kubernetes. A management plane the cluster can't run without counts against an option.
+  the Proxmox UI independent of Kubernetes. Whatever manages the clusters must not depend on the clusters it manages.
 - **Interchangeable Kubernetes nodes** (cattle), rebuilt rather than changed in place; stateful pets go on Ubuntu + Ansible.
 - **Kernel 7.0+ on any node that mounts Ceph** with the kernel client.
 - **Upgrades driven by Renovate**, one node at a time.
+- **A dev cluster for CI/CD validation** should be cheap to create, reset and throw away.
 - One person runs all of this in spare time, so every extra toolchain costs.
 
 # Considered options
 
-**Platform**
+**Workload clusters (prod and dev)**
 
-1. **Talos only.** Keep the Talos cluster as the one cluster; retire k3s.
-2. **k3s only**, on an immutable OS (Fedora CoreOS, MicroOS, or Flatcar); move the Talos apps over and retire Talos.
-3. **Keep both** clusters, each with a stated purpose.
+1. **Talos** for both.
+2. **k3s** on an immutable OS (Fedora CoreOS, MicroOS; Flatcar is out for its 6.18 kernel). Every Talos app would move.
 
-**How Talos is managed** (options 1 and 3)
+**What manages the Talos clusters**
 
-- a. **talstomize + talosctl**: the closest replacement for talhelper (a declarative node list, layered patches, SOPS
-  for the secrets bundle, `build`, `apply` and `diff`). Upgrades stay `talosctl upgrade`, driven by Renovate as now.
-- b. **topf**: bootstraps, applies and resets clusters from patch templates; larger user base (PostFinance), but its
-  README doesn't cover SOPS, diffs or upgrades.
-- c. **Terraform `siderolabs/talos` provider**: `modules/talos_cluster` exists but is commented out. Plan/apply gives a
-  diff, but Talos secrets land in Terraform state, whose backend is undecided, and VMs and their config would share a
-  plan that can replace VMs (see AGENTS.md on Terraform destroying data).
-- d. **Omni, self-hosted** (`stacks/omni`): declarative cluster templates (`omnictl cluster template sync`), rolling
-  upgrades, a UI, and a Proxmox infrastructure provider that can create the VMs. Free for a home lab under the BSL
-  (non-production use).
-- e. **Omni SaaS Hobby**: $10/month, up to 10 nodes, one user.
-- f. **Plain `talosctl` with patch files** and a Taskfile, no generator.
+- a. **Omni, self-hosted**, on a small management cluster. Declarative cluster templates (`omnictl cluster template
+  sync`), rolling upgrades, a UI, and a Proxmox infrastructure provider that creates the VMs from machine classes.
+  It can import an existing Talos cluster without rebuilding it (experimental since Omni 1.3). Free for personal
+  home-lab use under the BSL.
+- b. **Omni, self-hosted, as a Docker stack** on a pet VM (`stacks/omni` today), with no management cluster.
+- c. **Omni SaaS Hobby**: $10/month, up to 10 nodes, one user.
+- d. **Cluster API** on a management cluster: CAPMOX for Proxmox VMs, plus Sidero's Talos bootstrap and control-plane
+  providers, all reconciled by Flux.
+- e. **Rancher** on a management cluster.
+- f. **No management plane**: talstomize (or topf, or Terraform's `siderolabs/talos` provider) + `talosctl` from a
+  workstation, per cluster.
 
-**OS for k3s** (options 2 and 3)
+**What the management cluster runs on** (options a, d, e)
 
-- Fedora CoreOS: kernel 7.3, Ignition/Butane, Zincati auto-updates; `coreos.tf` and `butane/` already exist.
-- openSUSE MicroOS: kernel 7.3, what the k3s cluster runs today, configured by Ansible after install.
-- Flatcar: Ignition like CoreOS, but kernel 6.18 in every channel, so no aes256k (ruled out for the SMB gateway for the
-  same reason).
+- i. **k3s on the Mac mini**, bare metal, single node, outside Proxmox. MicroOS + the existing Ansible k3s roles.
+- ii. **Talos VMs on Proxmox** (1 or 3), configured with talstomize, since Omni can't manage the cluster it runs on.
 
 # Proposed outcome
 
-**Option 1 with management option a**, plus the hardware plan below. This is the agent's recommendation, not a decision.
+**Workload clusters on Talos (1), managed by self-hosted Omni (a), which runs on a single-node k3s management cluster on
+the Mac mini (i).** This is the agent's recommendation, not a decision.
 
-Why Talos over k3s:
+## Three clusters, each with one job
+
+| Cluster | Runs | Nodes | Managed by |
+|---|---|---|---|
+| `mgmt` | Omni, its Dex, Flux; only what is needed to repair the other clusters | Mac mini, k3s on MicroOS | Ansible (existing k3s roles) + Flux |
+| `prod` (today's `kubernetes`) | Every app | 3 control planes + workers, Talos VMs on Proxmox | Omni (imported, not rebuilt) |
+| `dev` | CI/CD validation of `clusters/` changes, Renovate PRs, Talos upgrades | 1–3 small Talos VMs, created and destroyed on demand | Omni + Proxmox infrastructure provider |
+
+## Why Talos for the workload clusters
 
 - Every app already runs on Talos. Moving to k3s means moving Authentik, Gitea, Immich, CloudNativePG, Ceph CSI and the
   rest, for a platform that is no more declarative: k3s nodes still need an OS toolchain (Butane or Ansible) and a host
   to patch, where Talos has neither.
 - The kernel gap closes with Talos 1.15, which Renovate will bring in once it is released.
 - The Secure Boot + TPM path (and disk encryption later) only exists on Talos.
-- What k3s would buy: running on the Mac mini, and choosing the kernel independently of Sidero's release schedule.
-  Neither outweighs migrating every app. The Mac mini can still contribute (see the hardware plan).
 
-Why not keep both: no purpose for the k3s cluster has been recorded, and "learning" or "a second failure domain" don't
-justify doubling every toolchain while it holds no apps. Retiring it frees `uk3s-1..3`'s resources on Proxmox and
-removes Ansible's k3s roles, the MicroOS template, and `clusters/k3s`. The `clusters/` layout it pioneered stays the
-target layout for the Talos cluster ([Flux and repo layout](../gitops/flux.md)), so a second cluster can be added again
-later without redesign. Following the owner's no-hanging-branches rule, what it taught (k3s roles, Cilium Gateway) is
-kept as knowledge, with the code disabled or archived rather than lost.
+## Why Omni, now that there are several clusters
 
-Why talstomize over Omni:
+An earlier version of this draft recommended talstomize and no Omni, because Omni's strengths pay off with several
+clusters. With a dev cluster, there are several:
 
-- **Omni self-hosted is another stateful service that owns the cluster.** Talos nodes connect to it over SideroLink, and
-  day-2 work goes through it. It needs its own backups, auth (Dex is already in `stacks/omni`) and a host outside the
-  cluster, i.e. another Docker pet. That is the opposite of fewer moving parts, for a cluster of seven nodes.
-- Omni's strengths (machine pools, auto-provisioning VMs, fleet upgrades, many clusters) pay off at a scale this lab
-  doesn't have. With one cluster, Renovate + `talosctl upgrade` already gives one-node-at-a-time upgrades.
-- The BSL allows personal home-lab use for free, but Sidero's guidance counts hosting or supporting any environment
-  your own operations depend on as production use. A home lab the household relies on sits in a grey zone that's worth
-  not having to think about.
-- **Omni SaaS** is an external dependency for managing a LAN-only cluster, against the direction of moving off HCP.
-- Omni stays the fallback if the lab grows to several clusters or wants VMs auto-provisioned.
+- **Dev clusters become cheap.** A cluster template plus a Proxmox machine class lets a dev cluster be created from git,
+  tested against and torn down, without Terraform VMs or hand-run `talosctl`. That is the CI/CD validation use case.
+- **One tool for every Talos cluster**: config patches, upgrades (Talos and Kubernetes), node replacement, and a UI,
+  instead of a generator plus Taskfile per cluster.
+- **Cluster templates live in git** and are applied with `omnictl cluster template sync`, which a CI job can run.
+- **No rebuild to adopt it**: Omni can import the running cluster, keeping its config as patches.
+- It is Sidero's supported path. The alternatives are weaker: Sidero has moved its Cluster API Talos providers to
+  community maintenance and points users to Omni (option d), and Rancher only imports Talos clusters as generic ones,
+  adding a heavy UI and Fleet, which overlaps Flux, without managing the nodes (option e).
 
-Why talstomize over the others:
+Costs accepted with it:
 
-- It is the closest to talhelper (node list + role and node patches + SOPS secrets), so the migration is mostly renaming
-  `talconfig.yaml` and keeping `talos/patches/` as they are. Its `diff` can run in CI to show drift between git and the
-  nodes, which talhelper never had.
-- topf is more mature, but doesn't handle SOPS or diffs. Terraform puts the Talos PKI in state and couples config with VM
-  lifecycle. Plain `talosctl` works but means writing a generator again.
-- Risk: talstomize is young (around 40 stars). If it is abandoned too, its output is plain Talos config, so falling back
-  to plain `talosctl` (option f) costs little. That is the reason to prefer it over a richer tool.
+- **Omni is a stateful service the clusters depend on for management** (not for running: workloads keep running if Omni
+  is down). Its etcd is backed up to S3 (Ceph RGW, or B2) and its private key and secrets come from SOPS, so it can be
+  rebuilt from git.
+- **Licensing:** the BSL allows personal home-lab use for free, but Sidero's guidance counts hosting or supporting any
+  environment your own operations depend on as production use. A home lab the household relies on sits in a grey zone.
+  Omni SaaS Hobby (option c) at $10/month removes the question but adds an internet dependency, against the move off HCP.
+- **Omni's login must not depend on the clusters it manages**: it gets its own Dex on `mgmt` (as `stacks/omni` has),
+  not Authentik on `prod`.
+
+## Why the management cluster is k3s on the Mac mini
+
+- It is **outside Proxmox**: Omni stays up when Proxmox or Ceph has trouble, which is when it is needed.
+- The Mac mini can't run Talos, but already runs MicroOS + k3s from the repo's Ansible roles, with a 7.3 kernel.
+- Omni can't manage the cluster it runs on, so `mgmt` needs some other toolchain anyway; on k3s that toolchain exists
+  already. On Talos (option ii) it would mean keeping talstomize for one cluster.
+- Kept small on purpose: Omni, Dex, Flux, cert-manager, and maybe uptime checks (Gatus) for the other clusters. Nothing
+  else goes there.
+- Single node is acceptable because losing it stops management, not workloads, and it rebuilds from git plus Omni's
+  etcd backup. The `uk3s-1..3` VMs are retired.
+
+Option b (Omni as a Docker stack on a pet VM) is the fallback if a management cluster is more than wanted: same Omni,
+but configured by Ansible + Komodo instead of Flux, and on Proxmox. Option f stays the fallback if Omni is dropped: Omni
+keeps each cluster's config as Talos patches, so moving to talstomize later costs little.
 
 ## Hardware plan
 
 | Machine | Today | Proposed | Why |
 |---|---|---|---|
-| `pve-1..3` | Proxmox + Ceph | Unchanged | Hosts the control planes and workers as VMs. |
-| Dell Optiplex | Bare-metal Talos worker `talos-opti` (iGPU, not used by any app in the repo) | **Back to Proxmox + Ceph as `pve-4`** (it was `pve-opti`), with its disks as OSDs, hosting a Talos worker VM | Adds OSD capacity while Ceph is nearfull, and one fewer bare-metal special case (no non-Secure-Boot node, no separate schematic). If an app needs the iGPU, pass it through to the VM. |
-| Mac mini (2018, T2) | k3s server on MicroOS | **Proxmox compute node** without OSDs, hosting a Talos worker VM, *if* Proxmox runs on it; otherwise a Docker/utility host | It can't run Talos on bare metal, but a VM on it can. Its only disk is the internal Apple SSD, so no OSD. |
-| Raspberry Pi 4 | Spare (a `rpi` host is in the Ansible inventory) | **Proxmox QDevice** (corosync quorum vote) if the Proxmox node count becomes even | Four Proxmox nodes split 2–2 lose quorum; a QDevice breaks the tie. Not a Kubernetes node: one arm64 node adds multi-arch images and little capacity. |
+| `pve-1..3` | Proxmox + Ceph | Unchanged | Host the `prod` and `dev` Talos VMs. |
+| Dell Optiplex | Bare-metal Talos worker `talos-opti` (iGPU, not used by any app in the repo) | **Back to Proxmox + Ceph as `pve-opti`**, with its disks as OSDs, hosting a `prod` worker VM | More OSD capacity while Ceph is nearfull, and one fewer bare-metal special case (no non-Secure-Boot node, no separate schematic). If an app needs the iGPU, pass it through to the VM. |
+| Mac mini (2018, T2) | k3s server on MicroOS | **The `mgmt` cluster**, single-node k3s | Outside Proxmox; already runs k3s; can't run Talos. |
+| Raspberry Pi 4 | Spare | **Proxmox QDevice** (corosync quorum vote) | With the Optiplex back, Proxmox has four nodes, which split 2–2 and lose quorum. A QDevice is the fifth vote. Not a Kubernetes node: one arm64 node adds multi-arch images and little capacity. |
 | `vault` (Protectli) | Proxmox Backup Server | Unchanged | |
-| Home Assistant | VM on Proxmox, not yet in Terraform | Unchanged; stays a VM outside Kubernetes | Not part of this decision. Importing it into Terraform, and what (if anything) Ansible should manage, is separate work. |
-
-With the Optiplex and the Mac mini both added, Proxmox has five nodes and needs no QDevice; with only the Optiplex,
-four nodes plus the Pi.
-
-The Talos cluster ends up as 3 control planes and 4–5 workers, all VMs, all Secure Boot, one image schematic.
+| Home Assistant | VM on Proxmox, not yet in Terraform | Unchanged; stays a VM outside Kubernetes | Importing it into Terraform, and what (if anything) Ansible should manage, is separate work. |
 
 # Consequences
 
-- Good: one platform, one OS toolchain for Kubernetes, one Flux tree to converge on. Every node is a VM that Terraform
-  builds and Proxmox can snapshot.
+- Good: one workload platform (Talos), and each cluster has one stated job.
+- Good: dev clusters on demand for CI/CD, and Talos/Kubernetes upgrades rehearsed on `dev` before `prod`.
 - Good: aes256k for every Ceph client once Talos 1.15 is in, so `--restrict-ciphers` becomes possible after the Docker
   hosts move too.
-- Good: more Ceph capacity from the Optiplex's disks.
-- Bad: the Talos cluster depends entirely on Proxmox (it already mostly does). A Proxmox-wide outage takes everything down.
-- Bad: Talos management stays a manual `apply` from a workstation, not reconciled by a controller (the same as now).
-- Bad: dependence on Sidero Labs for the OS and its kernel schedule, and on a young tool (talstomize).
-- Bad: re-installing the Optiplex as Proxmox means draining `talos-opti` and rebalancing Ceph. The Mac mini leaves k3s.
+- Good: more Ceph capacity from the Optiplex's disks; the Pi gets a job.
+- Bad: two node toolchains remain (Ansible + MicroOS + k3s for `mgmt`, Omni for Talos), though `mgmt` is one node.
+- Bad: Omni is new, stateful, BSL-licensed, and makes Sidero Labs a bigger dependency (OS, kernel schedule, management).
+- Bad: Talos config changes become Omni patches synced from git, not files applied by hand; the repo's `talos/` layout
+  changes to cluster templates.
+- Bad: re-installing the Optiplex as Proxmox means draining `talos-opti` and rebalancing Ceph.
 
 # Questions for the owner
 
-1. What stops the Mac mini running Talos: booting with the T2, the Apple NVMe, the 10 GbE NIC, or something else? And
-   would Proxmox run on it?
+1. What stops the Mac mini running Talos: booting with the T2, the Apple SSD, the 10 GbE NIC, or something else?
+   (Doesn't block this plan, since the Mac mini runs k3s.)
 2. Does any app need the Optiplex's iGPU (Immich ML or transcoding, Jellyfin, Frigate)? Nothing in the repo uses it.
-3. Was the k3s cluster for anything beyond trying k3s and the `clusters/` layout? Does anything live on it that isn't in git?
-4. Is the `rpi` in the Ansible inventory the spare Pi 4, and is it running anything (Home Assistant was in the old inventory)?
+3. Is the Omni licensing grey zone acceptable, or is Omni SaaS Hobby preferable?
+4. What else counts as "critical" for `mgmt`? The proposal keeps it to Omni and what Omni needs.
 5. How much data disk does the Optiplex have, and is it SSD? That decides whether it is worth an OSD.
-6. Is the Omni grey zone a concern, or is the bigger worry its being one more stateful service?

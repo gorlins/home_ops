@@ -23,7 +23,7 @@ How to add one: [Recording decisions](../okf/decision-records.md).
 
 # Proposed (not yet decided)
 
-* [Proposed: one Kubernetes cluster on Talos, managed from git without Omni](2026-12-13-kubernetes-platform-and-hardware.md) - Draft: converge on Talos, replace talhelper with talstomize + talosctl, retire the k3s cluster, Optiplex back to Proxmox/Ceph, Mac mini as a Proxmox compute node, Pi 4 as a QDevice.
+* [Proposed: Talos clusters managed by Omni from a small management cluster](2026-12-13-kubernetes-platform-and-hardware.md) - Draft: a single-node k3s management cluster on the Mac mini runs Omni, which manages a Talos prod cluster and an on-demand Talos dev cluster on Proxmox; Optiplex back to Proxmox/Ceph; Pi 4 as a QDevice.
 
 # Superseded and rejected
 
