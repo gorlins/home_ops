@@ -6,7 +6,7 @@ tags: [decision, kubernetes, talos, k3s, omni, hardware]
 status: draft
 x-home-ops-decided: 2026-12-13
 x-home-ops-confidence: inferred
-generated: { by: "process:claude-code", at: "2026-12-13T17:26:27Z" }
+generated: { by: "process:claude-code", at: "2026-12-13T23:12:12Z" }
 sources:
   - id: talos-topic
     resource: ../clusters/talos-cluster.md
@@ -221,8 +221,8 @@ keeps each cluster's config as Talos patches, so moving to talstomize later cost
 
 # Questions for the owner
 
-1. What stops the Mac mini running Talos: booting with the T2, the Apple SSD, the 10 GbE NIC, or something else?
-   And does Proxmox run on it? That decides whether it becomes a fifth Proxmox node.
+1. Does Proxmox run on the Mac mini? That decides whether it becomes a fifth Proxmox node. (Talos on it: the owner tried
+   and it didn't boot, matching reports online, 2026-12-13. The plan doesn't need it, since Talos runs in VMs.)
 2. (Answered 2026-12-13: nothing critical uses the iGPU now; Frigate is planned, ideally in Kubernetes, and the Optiplex
    also holds a dual Coral TPU card.)
 3. Is the Omni licensing grey zone acceptable, or is Omni SaaS Hobby preferable?
