@@ -3,7 +3,7 @@ type: Inventory
 title: Nodes
 description: Every machine in the Talos and k3s clusters, with IPs, roles, disks and boot settings.
 tags: [inventory, hardware, network]
-generated: { by: "process:claude-code", at: "2026-12-13T23:30:20Z" }
+generated: { by: "process:claude-code", at: "2026-12-13T23:37:49Z" }
 verified: { by: "human:gorlins", at: "2026-11-30T03:42:24Z" }
 sources:
   - id: talconfig
@@ -30,13 +30,30 @@ A proposed end state is in [Proposed: Talos clusters managed by Omni from a smal
 
 | Machine | Runs directly | Notes |
 |---|---|---|
-| `pve-1` | Proxmox VE + Ceph | Not x86-64-v3 (see the `racks_v3` HA rule in [`proxmox.tf`](../../proxmox.tf)) |
+| `pve-1` | Proxmox VE + Ceph | |
 | `pve-2` | Proxmox VE + Ceph | |
 | `pve-3` | Proxmox VE + Ceph | Builds the VM templates; preferred holder of the Proxmox VIP |
-| Dell Optiplex | Talos (`talos-opti`, worker in `kubernetes`) | Intel iGPU and a dual Coral Edge TPU PCIe card, unused. Was a Proxmox node as `pve-opti` |
+| Dell Optiplex 7040 | Talos (`talos-opti`, worker in `kubernetes`) | Intel iGPU and a dual Coral Edge TPU PCIe card, unused. Was a Proxmox node as `pve-opti` |
+| Dell Optiplex 7050 Micro | openSUSE MicroOS + k3s | Hostname to confirm; not in the Ansible inventory |
 | Mac mini (2018, T2) | openSUSE MicroOS + k3s (`mini`) | Talos doesn't boot on it |
 | Raspberry Pi 4 | Nothing (spare) | |
 | `vault` (Protectli Vault) | Proxmox Backup Server | |
+
+### Hardware
+
+What each machine is, for planning: model, CPU generation and the instruction-set level it allows, memory and disk
+capacity. Exact CPUs, installed RAM and disks are to be filled in from the hosts (owner, 2026-12-13); the rest follows
+from the model. Leave out anything that changes often (firmware, load, free space).
+
+| Machine | Model | CPU | Memory | Storage | Network / other |
+|---|---|---|---|---|---|
+| `pve-1` | Dell PowerEdge R720 (2U), 16 × 2.5" bays | 2 sockets, Xeon E5-2600 or E5-2600 v2 (Sandy/Ivy Bridge-EP); no AVX2, so **x86-64-v2** | DDR3, 24 DIMM slots | 16 × 2.5" SAS/SATA | Why the `racks_v3` HA rule in [`proxmox.tf`](../../proxmox.tf) keeps v3-only VMs off it |
+| `pve-2`, `pve-3` | Dell PowerEdge R630 (1U), 8 × 2.5" bays | 2 sockets, Xeon E5-2600 v3 or v4 (Haswell/Broadwell-EP); **x86-64-v3** | DDR4, 24 DIMM slots | 8 × 2.5" SAS/SATA | |
+| Optiplex 7040 | Dell Optiplex 7040 tower | 6th-gen Core (Skylake), Intel HD Graphics iGPU; x86-64-v3 | DDR4, 4 DIMM slots | | Holds the dual Coral Edge TPU PCIe card |
+| Optiplex 7050 Micro | Dell Optiplex 7050 Micro | 6th/7th-gen Core, T-series (35 W), iGPU; x86-64-v3 | DDR4 SO-DIMM, 2 slots | 1 × M.2 NVMe + 1 × 2.5" SATA | |
+| Mac mini | Apple Mac mini 2018 (Macmini8,1) | 8th-gen Core (Coffee Lake); x86-64-v3 | DDR4 SO-DIMM, 2 slots | Internal Apple NVMe behind the T2 only (`nvme-APPLE_SSD_AP1024M`, 1 TB) | 4 × Thunderbolt 3 |
+| Raspberry Pi 4 | Raspberry Pi 4 Model B | 4 × Cortex-A72, **arm64** | Soldered | microSD or USB | |
+| `vault` | Protectli Vault | | | | |
 
 ## Talos cluster `kubernetes`
 
