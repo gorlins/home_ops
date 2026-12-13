@@ -6,7 +6,7 @@ tags: [decision, kubernetes, talos, k3s, omni, hardware]
 status: draft
 x-home-ops-decided: 2026-12-13
 x-home-ops-confidence: inferred
-generated: { by: "process:claude-code", at: "2026-12-13T23:49:04Z" }
+generated: { by: "process:claude-code", at: "2026-12-13T23:49:56Z" }
 sources:
   - id: talos-topic
     resource: ../clusters/talos-cluster.md
@@ -222,7 +222,7 @@ placed by Proxmox HA or the scheduler, not tied to a machine. The current state 
 | `pve-1` | Proxmox VE + Ceph | Unchanged | Not x86-64-v3, so v3-only VMs avoid it (`racks_v3` HA rule). |
 | `pve-2` | Proxmox VE + Ceph | Unchanged | |
 | `pve-3` | Proxmox VE + Ceph | Unchanged | Builds the VM templates; preferred holder of the Proxmox VIP. |
-| Dell Optiplex 7040 | Talos (bare-metal worker `talos-opti`) | **Proxmox VE + Ceph OSDs**, as `pve-opti` again | More OSD capacity while Ceph is nearfull; no bare-metal Kubernetes node. Its iGPU and dual Coral Edge TPU card are passed through to one `prod` worker VM for Frigate (planned), defined by an Omni machine class. That VM can't move hosts, which is inherent to Frigate needing this hardware; nothing else in `prod` depends on it. Talos builds `i915` and `gasket-driver` for current kernels (checked 2026-12-13: Sidero patches Google's archived gasket driver for Linux 6.12, 6.13+ and 7.1+; on Ubuntu it would be an unmaintained DKMS package or a community fork). |
+| Dell Optiplex 7040 | Talos (bare-metal worker `talos-opti`) | **Proxmox VE** (maybe one OSD on its NVMe), as `pve-opti` again | No bare-metal Kubernetes node. It adds little Ceph capacity: its disks are a 500 GB NVMe and two small SATA SSDs (120 and 250 GB), so at most the NVMe is worth an OSD; it is mainly a compute node. Its iGPU and dual Coral Edge TPU card are passed through to one `prod` worker VM for Frigate (planned), defined by an Omni machine class. That VM can't move hosts, which is inherent to Frigate needing this hardware; nothing else in `prod` depends on it. Talos builds `i915` and `gasket-driver` for current kernels (checked 2026-12-13: Sidero patches Google's archived gasket driver for Linux 6.12, 6.13+ and 7.1+; on Ubuntu it would be an unmaintained DKMS package or a community fork). |
 | Dell Optiplex 7050 | openSUSE MicroOS + k3s | **Proxmox VE, compute only** | Same role as the Mac mini: runs Talos VMs. 4 cores and 8 GB today, so it needs more RAM to be worth a node. |
 | Mac mini (2018, T2) | openSUSE MicroOS + k3s server | **Proxmox VE, compute only** (no OSDs), if Proxmox runs on it; otherwise nothing | Its only disk is the internal Apple SSD, so no OSD. Talos didn't boot on it (owner, 2026-12-13). |
 | Raspberry Pi 4 | Nothing (spare) | **Corosync QDevice** if Proxmox has an even number of nodes; otherwise nothing | Corosync needs an odd number of votes to survive a split. `pve-1..3` plus both Optiplexes is five nodes (no QDevice); adding the Mac mini makes six, and the Pi becomes the seventh vote. |
@@ -237,7 +237,7 @@ Kubernetes node is a Talos VM.
 - Good: dev clusters on demand for CI/CD, and Talos/Kubernetes upgrades rehearsed on `dev` before `prod`.
 - Good: aes256k for every Ceph client once Talos 1.15 is in, so `--restrict-ciphers` becomes possible after the Docker
   hosts move too.
-- Good: more Ceph capacity from the Optiplex's disks; the Pi gets a job.
+- Good: every machine but the backup server runs one platform, Proxmox; the Pi gets a job if the node count is even.
 - Good: the k3s cluster, its MicroOS template and Ansible k3s roles retire; every Kubernetes node runs Talos.
 - Bad: `mgmt` is outside Omni, so one Talos node is still configured with talstomize.
 - Bad: `mgmt` depends on Proxmox and Ceph like everything else.
@@ -255,5 +255,4 @@ Kubernetes node is a Talos VM.
 3. What else counts as "critical" for `mgmt`? The proposal keeps it to Omni and what Omni needs.
 4. For Frigate: keep the Coral, or detect with OpenVINO on the iGPU (no Coral driver to carry)? Does the Optiplex's PCIe slot
    see both Edge TPUs on the dual card? Many slots only expose one.
-5. How much data disk does the Optiplex have, and is it SSD? That decides whether it is worth an OSD.
-6. Is the `rpi` host in the Ansible inventory the spare Pi 4, or another Pi?
+5. Is the `rpi` host in the Ansible inventory the spare Pi 4, or another Pi?
