@@ -4,7 +4,7 @@ title: k3s cluster
 description: A second cluster, still being built, running k3s on openSUSE MicroOS. Installed with Ansible and reconciled by Flux from clusters/k3s.
 tags: [kubernetes, k3s, microos, ansible]
 status: draft
-generated: { by: "process:claude-code", at: "2026-12-04T06:00:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-13T17:22:25Z" }
 sources:
   - id: ansible-inventory
     resource: ../../ansible/inventory/00-static.yml
@@ -37,6 +37,9 @@ to converge on. See [Flux and repo layout](../gitops/flux.md).
 **Why:** _To fill in: what is this cluster for (testing, a different failure domain, Mac mini hardware, learning k3s)?_
 
 **Trade-offs:** Two OS and install toolchains to maintain: Ansible + k3s, and talhelper + Talos.
+
+A draft record proposes retiring this cluster in favour of Talos management, prod and dev clusters:
+[Proposed: Talos clusters managed by Omni from a small management cluster](../decisions/2026-12-13-kubernetes-platform-and-hardware.md).
 
 ## Use Cilium Gateway API on k3s, Envoy Gateway on Talos
 

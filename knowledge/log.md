@@ -1,6 +1,8 @@
 # Directory Update Log
 
 ## 2026-12-13
+* **Creation**: Draft decision record [Proposed: Talos clusters managed by Omni from a small management cluster](decisions/2026-12-13-kubernetes-platform-and-hardware.md), weighing Talos (Omni, Cluster API, Rancher, talstomize, topf, Terraform) against k3s (CoreOS, MicroOS, Flatcar), with a management/prod/dev cluster split and a hardware plan. Not decided; linked from `clusters/talos-cluster` and `open-questions`.
+* **Update**: `hardware/nodes` lists every bare-metal machine, the platform it runs directly, its CPU, memory, disks and NICs, and how the Proxmox nodes use their disks.
 * **Update**: LAN DNS is split: the UniFi gateway answers its own records first and forwards the rest of the domain to k8s-gateway (added 2026-12-13, tested with `dig`), so Talos apps need no hand-made records. An earlier version of `networking/ingress-and-dns` described this before it existed (`networking/ingress-and-dns`).
 * **Verification**: The owner signed off on this text of `networking/ingress-and-dns` in a review of PR 354 (2026-12-13T05:48:02Z), before it moved to its own PR.
 
