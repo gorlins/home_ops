@@ -1,3 +1,21 @@
+# Longhorn recurring jobs for the Talos cluster.
+#
+# Backups to B2 are opt-in per volume: only the `backup` group writes volume data off the cluster.
+# Snapshots (local, on the volume's own replicas) run on the `default` group.
+#
+# How Longhorn picks volumes for a job:
+# - A volume with no recurring-job labels at all is put in the `default` group, so the snapshot
+#   jobs below reach every unlabelled volume. Nothing in `default` leaves the cluster.
+# - A job with no `groups` runs only on volumes labelled with the job's own name
+#   (`recurring-job.longhorn.io/<job>: enabled`).
+# - Once a volume has any recurring-job label it is no longer in `default`, so a volume that opts
+#   into backups should also opt back into `default` to keep its daily snapshots.
+#
+# To back up a volume, label its PVC (Longhorn copies recurring-job labels from a PVC that has
+# the source label):
+#   recurring-job.longhorn.io/source: enabled
+#   recurring-job-group.longhorn.io/backup: enabled
+#   recurring-job-group.longhorn.io/default: enabled
 apiVersion: longhorn.io/v1beta2
 kind: RecurringJob
 metadata:
@@ -32,7 +50,10 @@ spec:
   retain: 2  # These are full backups, so don't store many
   concurrency: 1
   parameters:
-    volume-backup-policy: if-not-present
+    # Back up Longhorn's own resources (volumes, settings, recurring jobs) but no volume data.
+    # `if-not-present` and `always` back up every volume, ignoring groups, which made every
+    # volume go to B2. Volume data comes from the `backup` group's job instead.
+    volume-backup-policy: disabled
 ---
 apiVersion: longhorn.io/v1beta2
 kind: RecurringJob
@@ -43,8 +64,6 @@ spec:
   cron: '0 0 * * *'
   retain: 12
   concurrency: 1
-  parameters:
-    volume-backup-policy: if-not-present
 ---
 apiVersion: longhorn.io/v1beta2
 kind: RecurringJob
