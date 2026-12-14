@@ -6,7 +6,7 @@ tags: [decision, kubernetes, talos, k3s, omni, hardware]
 status: draft
 x-home-ops-decided: 2026-12-13
 x-home-ops-confidence: inferred
-generated: { by: "process:claude-code", at: "2026-12-14T00:11:27Z" }
+generated: { by: "process:claude-code", at: "2026-12-14T00:12:48Z" }
 sources:
   - id: talos-topic
     resource: ../clusters/talos-cluster.md
@@ -143,6 +143,31 @@ machine classes Omni asks for. Sidero documents running it with Docker; it needs
 Deployment on `mgmt` next to Omni, reconciled by Flux, with its key and token from SOPS. Machine classes set the Proxmox
 storage, extra disks, Proxmox HA, and PCI passthrough through Proxmox resource mappings (used for the Frigate worker below).
 `mgmt`'s own VM is the one VM Omni doesn't create: Terraform builds it, as it builds the Talos VMs today.
+
+## Node layout: control planes and workers
+
+**`prod` keeps control planes and workers on separate VMs**, as today: 3 small control-plane VMs that run no workloads,
+plus workers. Running workloads on the control planes (Talos `allowSchedulingOnControlPlanes`) would save the control
+planes' few GB each, but a misbehaving pod could then starve etcd and the API server, and a control-plane VM could no
+longer be moved freely. With about 300 GB of RAM across the Proxmox nodes, separation is affordable. `mgmt` and `dev` are
+small and disposable, so each runs as combined nodes (control plane that also schedules workloads).
+
+The two kinds of VM are placed differently:
+
+- **Movable**: the control planes and `mgmt`. Small disks on Ceph RBD, under Proxmox HA, so a host failure restarts them
+  elsewhere. Proxmox HA affinity rules keep the three `prod` control planes on different hosts, so etcd keeps quorum
+  when one host fails.
+- **Pinned**: workers that use a host's own hardware (its NVMe for Longhorn and local-path, or the 7040's iGPU and Coral).
+  They can't move; losing one host loses that worker, and Kubernetes reschedules its pods on the others.
+
+| Machine | Runs (in `prod` unless noted) |
+|---|---|
+| `pve-1` (R720, 64 GB) | One control plane (movable) + one worker with its NVMe (pinned) |
+| `pve-2` (R630, 64 GB) | One control plane (movable) + one worker with its NVMe (pinned) |
+| `pve-3` (R630, 128 GB) | One control plane (movable) + one worker with its NVMe (pinned); preferred host for `mgmt` (movable) and for `dev` VMs (created on demand) |
+| Optiplex 7040 (40 GB) | One worker only, with the iGPU and Coral (pinned), tainted for Frigate. No control plane: three control planes, one per server, is enough for quorum, and keeping them off the desktop machines keeps etcd on the hosts with the most headroom |
+| Optiplex 7050 Micro (8 GB) | Bare-metal worker only |
+| Mac mini (32 GB), if it runs Proxmox | One extra worker (pinned to its SSD), or room for `dev` |
 
 ## Why Talos for the workload clusters
 
