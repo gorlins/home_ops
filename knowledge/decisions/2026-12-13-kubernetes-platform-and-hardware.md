@@ -6,7 +6,7 @@ tags: [decision, kubernetes, talos, k3s, omni, hardware]
 status: draft
 x-home-ops-decided: 2026-12-13
 x-home-ops-confidence: inferred
-generated: { by: "process:claude-code", at: "2026-12-14T00:05:09Z" }
+generated: { by: "process:claude-code", at: "2026-12-14T00:11:27Z" }
 sources:
   - id: talos-topic
     resource: ../clusters/talos-cluster.md
@@ -222,20 +222,24 @@ What each physical machine would run directly. Which machines exist, their specs
 [Nodes](../hardware/nodes.md); this lists only the proposed changes and why.
 
 - **`pve-1..3`, `vault`**: unchanged.
-- **Optiplex 7040 → Proxmox VE + Ceph** (`pve-opti` again), so no Kubernetes node is bare metal. With 1 TB SSDs in its two
+- **Optiplex 7040 → Proxmox VE + Ceph** (`pve-opti` again), so its disks can join Ceph and its iGPU and Coral can go to a VM. With 1 TB SSDs in its two
   free SATA bays it is a small Ceph node laid out like the others. Its iGPU and Coral card go to one `prod` worker VM for
   Frigate (planned) through an Omni machine class; that VM can't move hosts, which is inherent to Frigate needing this
   hardware, and nothing else in `prod` depends on it. Talos builds the needed `i915` and `gasket-driver` extensions for
   current kernels (checked 2026-12-13: Sidero patches Google's archived gasket driver for Linux 6.12, 6.13+ and 7.1+;
   on Ubuntu it would be an unmaintained DKMS package or a community fork).
-- **Optiplex 7050 Micro → Proxmox VE, compute only**, running Talos VMs. It needs more than its 8 GB to be worth a node.
+- **Optiplex 7050 Micro → bare-metal Talos worker in `prod`**, registered with Omni like the VMs. With 8 GB (2 SO-DIMM
+  slots, 32 GB max) it can't usefully host Proxmox plus a Talos VM: Proxmox and its Ceph client take a few GB, leaving one
+  small VM for the price of a hypervisor. As a bare-metal worker all 8 GB go to pods, its HD 630 iGPU is available for
+  Quick Sync transcoding, and losing it only reschedules pods. Proxmox VE becomes worth it only with a RAM upgrade to
+  32 GB, and even then it would host one or two workers that can't move (local disk), so bare metal stays simpler.
 - **Mac mini → Proxmox VE, compute only**, if Proxmox runs on it; otherwise no role. Talos didn't boot on it (owner,
   2026-12-13), and its only disk is the internal SSD, so no OSD.
-- **Raspberry Pi 4 → corosync QDevice** only if Proxmox ends up with an even number of nodes. `pve-1..3` plus both
-  Optiplexes is five; adding the Mac mini makes six, and the Pi is the seventh vote.
+- **Raspberry Pi 4 → corosync QDevice** if Proxmox ends up with an even number of nodes. `pve-1..3` plus the 7040 is
+  four, so the Pi is the fifth vote; with the Mac mini as a fifth node it isn't needed.
 
-So every physical machine but the backup server (and possibly the Pi) runs Proxmox VE, and every Kubernetes node is a
-Talos VM.
+So every physical machine but the backup server, the 7050 Micro and possibly the Pi runs Proxmox VE. Every Kubernetes
+node runs Talos: VMs on Proxmox, plus the 7050 Micro on bare metal as a worker (never a single-node cluster).
 
 # Consequences
 
@@ -256,7 +260,7 @@ Talos VM.
 
 1. Does Proxmox run on the Mac mini? That decides whether it becomes a fifth Proxmox node. (Talos on it: the owner tried
    and it didn't boot, matching reports online, 2026-12-13. The plan doesn't need it, since Talos runs in VMs.) The Mac mini
-   (6 cores, 32 GB) is the stronger of the two small machines; the Optiplex 7050 Micro (4 cores, 8 GB) needs more RAM to be useful.
+   (6 cores, 32 GB) has room for Proxmox plus a Talos worker VM.
 2. Is the Omni licensing grey zone acceptable, or is Omni SaaS Hobby preferable?
 3. What else counts as "critical" for `mgmt`? The proposal keeps it to Omni and what Omni needs.
 4. For Frigate: keep the Coral, or detect with OpenVINO on the iGPU (no Coral driver to carry)? Does the Optiplex's PCIe slot
