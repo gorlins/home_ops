@@ -6,7 +6,7 @@ tags: [decision, kubernetes, talos, k3s, omni, hardware]
 status: draft
 x-home-ops-decided: 2026-12-13
 x-home-ops-confidence: inferred
-generated: { by: "process:claude-code", at: "2026-12-13T23:58:49Z" }
+generated: { by: "process:claude-code", at: "2026-12-14T00:05:09Z" }
 sources:
   - id: talos-topic
     resource: ../clusters/talos-cluster.md
@@ -216,24 +216,26 @@ Option b (Omni as a Docker stack on a pet VM) is the fallback if a management cl
 but configured by Ansible + Komodo instead of Flux, and on Proxmox. Option f stays the fallback if Omni is dropped: Omni
 keeps each cluster's config as Talos patches, so moving to talstomize later costs little.
 
-## Bare-metal inventory
+## Hardware plan
 
-Every physical machine, and the one platform it runs directly. VMs, and apps on Kubernetes, are not listed: they are
-placed by Proxmox HA or the scheduler, not tied to a machine. The current state is also in [Nodes](../hardware/nodes.md).
+What each physical machine would run directly. Which machines exist, their specs and what they run today are in
+[Nodes](../hardware/nodes.md); this lists only the proposed changes and why.
 
-| Machine | Runs directly today | Runs directly in this proposal | Why |
-|---|---|---|---|
-| `pve-1` | Proxmox VE + Ceph | Unchanged | Not x86-64-v3, so v3-only VMs avoid it (`racks_v3` HA rule). |
-| `pve-2` | Proxmox VE + Ceph | Unchanged | |
-| `pve-3` | Proxmox VE + Ceph | Unchanged | Builds the VM templates; preferred holder of the Proxmox VIP. |
-| Dell Optiplex 7040 | Talos (bare-metal worker `talos-opti`) | **Proxmox VE + Ceph**, as `pve-opti` again | No bare-metal Kubernetes node. Today it adds little Ceph capacity (a 500 GB NVMe and 120 and 250 GB SATA SSDs), but it has four SATA bays, two free: with 1 TB SSDs in them it becomes a small Ceph node like the others (ZFS mirror for boot, 1 TB SSDs as OSDs). Its iGPU and dual Coral Edge TPU card are passed through to one `prod` worker VM for Frigate (planned), defined by an Omni machine class. That VM can't move hosts, which is inherent to Frigate needing this hardware; nothing else in `prod` depends on it. Talos builds `i915` and `gasket-driver` for current kernels (checked 2026-12-13: Sidero patches Google's archived gasket driver for Linux 6.12, 6.13+ and 7.1+; on Ubuntu it would be an unmaintained DKMS package or a community fork). |
-| Dell Optiplex 7050 Micro | openSUSE MicroOS + k3s | **Proxmox VE, compute only** | Same role as the Mac mini: runs Talos VMs. 4 cores and 8 GB today, so it needs more RAM to be worth a node. |
-| Mac mini (2018, T2) | openSUSE MicroOS + k3s server | **Proxmox VE, compute only** (no OSDs), if Proxmox runs on it; otherwise nothing | Its only disk is the internal Apple SSD, so no OSD. Talos didn't boot on it (owner, 2026-12-13). |
-| Raspberry Pi 4 | Nothing (spare) | **Corosync QDevice** if Proxmox has an even number of nodes; otherwise nothing | Corosync needs an odd number of votes to survive a split. `pve-1..3` plus both Optiplexes is five nodes (no QDevice); adding the Mac mini makes six, and the Pi becomes the seventh vote. |
-| `vault` (Protectli Vault) | Proxmox Backup Server | Unchanged | |
+- **`pve-1..3`, `vault`**: unchanged.
+- **Optiplex 7040 → Proxmox VE + Ceph** (`pve-opti` again), so no Kubernetes node is bare metal. With 1 TB SSDs in its two
+  free SATA bays it is a small Ceph node laid out like the others. Its iGPU and Coral card go to one `prod` worker VM for
+  Frigate (planned) through an Omni machine class; that VM can't move hosts, which is inherent to Frigate needing this
+  hardware, and nothing else in `prod` depends on it. Talos builds the needed `i915` and `gasket-driver` extensions for
+  current kernels (checked 2026-12-13: Sidero patches Google's archived gasket driver for Linux 6.12, 6.13+ and 7.1+;
+  on Ubuntu it would be an unmaintained DKMS package or a community fork).
+- **Optiplex 7050 Micro → Proxmox VE, compute only**, running Talos VMs. It needs more than its 8 GB to be worth a node.
+- **Mac mini → Proxmox VE, compute only**, if Proxmox runs on it; otherwise no role. Talos didn't boot on it (owner,
+  2026-12-13), and its only disk is the internal SSD, so no OSD.
+- **Raspberry Pi 4 → corosync QDevice** only if Proxmox ends up with an even number of nodes. `pve-1..3` plus both
+  Optiplexes is five; adding the Mac mini makes six, and the Pi is the seventh vote.
 
-So in the proposal every physical machine runs Proxmox VE, except the backup server and possibly the Pi, and every
-Kubernetes node is a Talos VM.
+So every physical machine but the backup server (and possibly the Pi) runs Proxmox VE, and every Kubernetes node is a
+Talos VM.
 
 # Consequences
 
