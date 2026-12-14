@@ -1,5 +1,9 @@
 # Directory Update Log
 
+## 2026-12-14
+* **Decision**: Longhorn backs up only volumes that opt in to the `backup` group. The monthly system backup had `volume-backup-policy: if-not-present`, which sent every volume to B2; it is now `disabled` ([Longhorn backs up only volumes that opt in](decisions/2026-12-14-longhorn-backups-opt-in.md)).
+* **Update**: `storage/storage-classes` says Longhorn backups are opt-in and points to `jobs.yaml` for how to label a PVC.
+
 ## 2026-12-13
 * **Update**: LAN DNS is split: the UniFi gateway answers its own records first and forwards the rest of the domain to k8s-gateway (added 2026-12-13, tested with `dig`), so Talos apps need no hand-made records. An earlier version of `networking/ingress-and-dns` described this before it existed (`networking/ingress-and-dns`).
 * **Verification**: The owner signed off on this text of `networking/ingress-and-dns` in a review of PR 354 (2026-12-13T05:48:02Z), before it moved to its own PR.

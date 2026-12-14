@@ -3,7 +3,7 @@ type: Platform Component
 title: Storage classes
 description: The storage classes on the Talos cluster (ceph-rbd from Proxmox Ceph, Longhorn, local-path), the principles for choosing between them, and the known gaps.
 tags: [storage, ceph, rook, longhorn]
-generated: { by: "process:claude-code", at: "2026-12-12T05:22:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-14T22:40:00Z" }
 verified:
   - { by: "human:gorlins", at: "2026-12-12T05:33:56Z", x-home-ops-via: pr }
   - { by: "human:gorlins", at: "2026-12-12T03:47:43Z", x-home-ops-via: pr }
@@ -16,6 +16,8 @@ sources:
     resource: ../../kubernetes/apps/rook-ceph/ceph-csi-drivers/image-set.yaml
   - id: longhorn
     resource: ../../kubernetes/apps/longhorn-system/longhorn/helmrelease.yaml
+  - id: longhorn-jobs
+    resource: ../../kubernetes/apps/longhorn-system/longhorn/jobs.yaml
   - id: local-path
     resource: ../../kubernetes/apps/local-path-storage/local-path-storage/helmrelease.yaml
   - id: immich-pvc
@@ -36,9 +38,14 @@ sources:
 
 | Class | Backend | Use for | Examples |
 |-------|---------|---------|----------|
-| `longhorn` | Longhorn on worker disks, backups to B2 | In-cluster state, especially data that can be rebuilt | gitea-runner `/data` |
+| `longhorn` | Longhorn on worker disks, opt-in backups to B2 | In-cluster state, especially data that can be rebuilt | gitea-runner `/data` |
 | `local-path` | `/var/mnt/data` on each worker | Apps that replicate their own data | CloudNativePG Postgres |
 | `ceph-rbd` | Proxmox's Ceph cluster, consumed by **Rook in external mode** (`rook-ceph-pve`) | Large or important data | Immich library |
+
+**Longhorn backups are opt-in.** Every volume gets daily and monthly local snapshots (the `default` recurring-job
+group). Only volumes whose PVC opts into the `backup` group are backed up to B2; the monthly system backup holds
+Longhorn's own resources but no volume data. How to opt a volume in is in
+[`jobs.yaml`](../../kubernetes/apps/longhorn-system/longhorn/jobs.yaml).
 
 The Talos VMs' own disks are on **local Proxmox storage**, not on Ceph. Only PVs using `ceph-rbd` touch Ceph.
 
@@ -56,6 +63,8 @@ To move a PVC between classes, use `korb` (see [`NOTES.md`](../../NOTES.md)).
 - There is **no cohesive storage plan** yet. See [open questions](../open-questions.md).
 
 # Decisions
+
+- [Longhorn backs up only volumes that opt in](../decisions/2026-12-14-longhorn-backups-opt-in.md) (2026-12-14)
 
 ## Use the hypervisor's Ceph instead of running Ceph in the cluster
 
