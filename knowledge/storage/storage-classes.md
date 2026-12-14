@@ -5,8 +5,8 @@ description: The storage classes on the Talos cluster (ceph-rbd from Proxmox Cep
 tags: [storage, ceph, rook, longhorn]
 generated: { by: "process:claude-code", at: "2026-12-14T22:40:00Z" }
 verified:
+  - { by: "human:gorlins", at: "2026-12-14T22:41:48Z", x-home-ops-via: pr }
   - { by: "human:gorlins", at: "2026-12-12T05:33:56Z", x-home-ops-via: pr }
-  - { by: "human:gorlins", at: "2026-12-12T03:47:43Z", x-home-ops-via: pr }
 sources:
   - id: rook-ceph-pve
     resource: ../../kubernetes/apps/rook-ceph-pve/rook-ceph-pve/helmrelease.yaml

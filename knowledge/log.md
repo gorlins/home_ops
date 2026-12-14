@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-12-14
+* **Verification**: The owner signed off on PR 359 (review, 2026-12-14T22:41:48Z): `storage/storage-classes` and [Longhorn backs up only volumes that opt in](decisions/2026-12-14-longhorn-backups-opt-in.md).
 * **Decision**: Longhorn backs up only volumes that opt in to the `backup` group. The monthly system backup had `volume-backup-policy: if-not-present`, which sent every volume to B2; it is now `disabled` ([Longhorn backs up only volumes that opt in](decisions/2026-12-14-longhorn-backups-opt-in.md)).
 * **Update**: `storage/storage-classes` says Longhorn backups are opt-in and points to `jobs.yaml` for how to label a PVC.
 

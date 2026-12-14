@@ -7,6 +7,8 @@ status: stable
 x-home-ops-decided: 2026-12-14
 x-home-ops-confidence: confirmed
 generated: { by: "process:claude-code", at: "2026-12-14T22:40:00Z" }
+verified:
+  - { by: "human:gorlins", at: "2026-12-14T22:41:48Z", x-home-ops-via: pr }
 sources:
   - id: topic
     resource: ../storage/storage-classes.md
