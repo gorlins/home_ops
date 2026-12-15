@@ -17,6 +17,9 @@
 # jobs never deletes the last good backup. Cleanup jobs (snapshot-cleanup, filesystem-trim)
 # keep nothing, so they take no retention settings.
 #
+# Cron times are UTC (Longhorn runs each job as a Kubernetes CronJob). Order on a normal day:
+# trim at 00:00, snapshot at 06:40, backup at 09:00, cleanup at 23:50.
+#
 # To back up a volume, label its PVC (Longhorn copies recurring-job labels from a PVC that has
 # the source label):
 #   recurring-job.longhorn.io/source: enabled
@@ -71,6 +74,11 @@ metadata:
 spec:
   task: filesystem-trim
   cron: '0 0 * * *'
+  # Without groups this job ran on no volume (only on volumes labelled with its own name).
+  # `backup` too, so a volume that opts into backups is trimmed even without the `default` label.
+  groups:
+  - default
+  - backup
   concurrency: 1
 ---
 apiVersion: longhorn.io/v1beta2
@@ -82,6 +90,7 @@ spec:
   task: "snapshot-cleanup"
   groups:
   - default
+  - backup
   concurrency: 1
 ---
 apiVersion: longhorn.io/v1beta2
