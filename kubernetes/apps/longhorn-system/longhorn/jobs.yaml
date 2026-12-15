@@ -48,7 +48,7 @@ spec:
   groups:
   - default
   retentionPolicy: age-based
-  retainAge: 4392h  # 183 days, about 6 months
+  retainAge: 1488h  # 62 days, about 2 months: local undo points only; B2 backups cover longer-term restores
   concurrency: 1
 ---
 apiVersion: longhorn.io/v1beta2
