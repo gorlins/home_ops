@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-12-16
+* **Verification**: The owner signed off on PR 362 (review, 2026-12-16T01:16:14Z).
 * **Update**: `security/secret-inventory` is now "Where secrets go": which kind of secret goes in which store, and only the secrets kept by hand outside code. Each secret's grant, revocation and scope belong in a comment where it is defined.
 
 ## 2026-12-14
