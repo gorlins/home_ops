@@ -120,6 +120,3 @@ sops ansible/inventory/host_vars/komodo.sops.yaml   # check it, then commit
 For a new Core, write the file with `sops` and fill in random values. For the agents, create a privileged onboarding
 key in the Komodo UI (Settings > Onboarding) and save it as `komodo_periphery_onboarding_key` in
 `group_vars/tag_komodo_agent.sops.yaml`.
-
-All are LAN-only. To revoke: change the JWT and webhook secrets and restart Core; delete the onboarding key in the
-Komodo UI; change the database password in Mongo first, then here.

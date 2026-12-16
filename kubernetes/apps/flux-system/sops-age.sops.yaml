@@ -1,6 +1,3 @@
-# The Flux age private key (encrypted to itself, so it is also loaded by hand at bootstrap; knowledge/gitops/secrets.md).
-# Decrypts every Flux-key *.sops.yaml in the repo, including git history. Can't be revoked, only replaced, and history
-# stays readable with the old key. Never put the infra key here.
 apiVersion: v1
 kind: Secret
 metadata:
