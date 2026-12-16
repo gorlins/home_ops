@@ -1,14 +1,8 @@
-# secrets.enc.yaml (infra key): Proxmox API token for Terraform. LAN-only. Revoke: delete the token in Proxmox.
-# Target scope: a dedicated user with a privilege-separated token and only the roles Terraform needs.
-# Its history before 2026-12-04 is encrypted to the Flux key, so the token should be rotated once.
 ephemeral "sops_file" "secrets" {
   source_file = "secrets.enc.yaml"
   input_type  = "yaml"
 }
 
-# terraform_data_secrets.enc.yaml (infra key): the cloud-init user for templated VMs. LAN-only.
-# Revoke: change the password on every VM built since. Target: SSH keys only, no password login over SSH.
-# Its history before 2026-12-04 is encrypted to the Flux key, so the password should be rotated once.
 data "sops_file" "secrets" {
   # ephemeral should be used where possible, but this file is used for everything else
   source_file = "terraform_data_secrets.enc.yaml"
