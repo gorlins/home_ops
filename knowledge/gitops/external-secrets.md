@@ -3,7 +3,7 @@ type: Guide
 title: External Secrets with AWS Parameter Store
 description: How to load External Secrets' AWS key into a cluster, add a parameter, and read it from an app.
 tags: [secrets, external-secrets, aws, runbook]
-generated: { by: "process:claude-code", at: "2026-12-12T04:38:33Z" }
+generated: { by: "process:claude-code", at: "2026-12-16T02:11:30Z" }
 verified:
   - { by: "human:gorlins", at: "2026-12-12T04:43:41Z", x-home-ops-via: pr }
 sources:
@@ -41,9 +41,12 @@ kubectl get clustersecretstore aws-ssm
 In the AWS console: [Systems Manager > Parameter Store > Create parameter](https://us-east-1.console.aws.amazon.com/systems-manager/parameters/create?region=us-east-1)
 (region `us-east-1`, matching [`aws.tf`](../../aws.tf)).
 
-- **Name:** `/home-ops/kubernetes/<name>`, e.g. `/home-ops/kubernetes/cloudflare-tunnel`.
+- **Name:** `/home-ops/kubernetes/<name>`, where `<name>` is the name of the Kubernetes Secret it becomes,
+  e.g. `/home-ops/kubernetes/cloudflare-tunnel-secret`. The `ExternalSecret` has that name too, so all three match.
 - **Tier:** Standard (free, up to 4 KB). **Type:** `SecureString`, **KMS key source:** My current account, `alias/aws/ssm` (the default).
-- **Value:** one secret as plain text, or several keys of one app as JSON, e.g. `{"TUNNEL_TOKEN": "..."}`.
+- **Data type:** `text`, also for JSON. The console's JSON data type needs the paid Advanced tier; External Secrets parses
+  the JSON itself.
+- **Value:** the Secret's keys as JSON, e.g. `{"TUNNEL_TOKEN": "..."}`.
 
 Or from the CLI, without the value landing in shell history:
 
@@ -52,19 +55,17 @@ read -rs VALUE && aws ssm put-parameter --region us-east-1 --type SecureString \
   --name /home-ops/kubernetes/<name> --value "$VALUE" # add --overwrite to change an existing one
 ```
 
-Then an `ExternalSecret` in the app reads it (the store adds the `/home-ops/kubernetes/` prefix), and the app's Flux
-Kustomization gets `dependsOn: [{name: external-secrets-stores, namespace: external-secrets}]`:
+Then an `ExternalSecret` in the app reads it (the store adds the `/home-ops/kubernetes/` prefix). A YAML anchor keeps the
+three names equal; the Secret takes the `ExternalSecret`'s name when `target` is left out. The app's Flux Kustomization gets `dependsOn: [{name: external-secrets-stores, namespace: external-secrets}]`:
 
 ```yaml
 apiVersion: external-secrets.io/v1
 kind: ExternalSecret
 metadata:
-  name: cloudflare-tunnel
+  name: &name cloudflare-tunnel-secret # ExternalSecret, Secret and parameter share this name
 spec:
   secretStoreRef: {kind: ClusterSecretStore, name: aws-ssm}
-  target:
-    name: cloudflare-tunnel-secret
   dataFrom:
     - extract:
-        key: cloudflare-tunnel # JSON value: each key becomes a key of the Secret
+        key: *name # JSON value: each key becomes a key of the Secret
 ```

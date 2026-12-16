@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-12-16
+* **Update**: `gitops/external-secrets`: a parameter is named after the Kubernetes Secret it becomes (the `ExternalSecret` shares the name through a YAML anchor), and its Data type is `text`, also for JSON.
 * **Verification**: The owner signed off on PR 362 (review, 2026-12-16T01:16:14Z).
 * **Update**: `security/secret-inventory` is now "Where secrets go": which kind of secret goes in which store, and only the secrets kept by hand outside code. Each secret's grant, revocation and scope belong in a comment where it is defined.
 
