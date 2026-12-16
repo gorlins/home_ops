@@ -63,6 +63,27 @@
         dest: /etc/apt/sources.list.d/ceph.sources
         mode: "0644"
 
+# Ubuntu 26.04 (resolute) ships ceph-common 20.2.0 in -updates, too old for aes256k; 20.2.4 is only in -proposed so far,
+# and download.ceph.com has no resolute builds. Take just the Ceph client packages from -proposed.
+# TODO: remove this block (and delete both files from hosts) once ceph 20.2.4+ is in resolute-updates
+# (https://bugs.launchpad.net/ubuntu/+source/ceph/+bug/2166817).
+- name: Take Ceph from -proposed (Ubuntu resolute)
+  when: ansible_facts['distribution_release'] == 'resolute'
+  block:
+    - name: Add the -proposed apt source
+      become: true
+      ansible.builtin.template:
+        src: ubuntu-proposed-ceph.sources
+        dest: /etc/apt/sources.list.d/ubuntu-proposed-ceph.sources
+        mode: "0644"
+
+    - name: Pin the Ceph client packages to -proposed
+      become: true
+      ansible.builtin.template:
+        src: ceph-proposed.pref
+        dest: /etc/apt/preferences.d/ceph-proposed
+        mode: "0644"
+
 # latest, not present: a host that already has the distribution's older ceph-common must be upgraded.
 - name: Install ceph-common
   become: true
