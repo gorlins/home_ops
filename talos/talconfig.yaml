@@ -1,8 +1,5 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/budimanjojo/talhelper/master/pkg/config/schemas/talconfig.json
 ---
-# talsecret.sops.yaml: the Talos machine secrets (cluster CAs, signing keys, bootstrap tokens). LAN-only: the Talos and
-# Kubernetes APIs aren't public. Can't be revoked: needs CA rotation (`talosctl rotate-ca`), and the etcd CA can't be
-# rotated in place. Still encrypted to the Flux key until talos/ gets an infra-key rule (knowledge/gitops/secrets.md).
 clusterName: kubernetes
 
 talosVersion: "${talosVersion}"
