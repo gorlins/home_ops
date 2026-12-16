@@ -5,6 +5,7 @@ description: How to load External Secrets' AWS key into a cluster, add a paramet
 tags: [secrets, external-secrets, aws, runbook]
 generated: { by: "process:claude-code", at: "2026-12-16T02:11:30Z" }
 verified:
+  - { by: "human:gorlins", at: "2026-12-16T02:13:28Z", x-home-ops-via: pr }
   - { by: "human:gorlins", at: "2026-12-12T04:43:41Z", x-home-ops-via: pr }
 sources:
   - id: aws-tf
