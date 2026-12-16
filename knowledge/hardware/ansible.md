@@ -4,6 +4,8 @@ title: Ansible
 description: How non-Talos hosts are configured with Ansible, and how the inventory combines static bare metal with Proxmox VMs discovered by tag.
 tags: [ansible, inventory, proxmox, iac]
 generated: { by: "process:claude-code", at: "2026-12-11T05:00:00Z" }
+verified:
+  - { by: "human:gorlins", at: "2026-12-16T01:16:14Z", x-home-ops-via: pr }
 sources:
   - id: ansible-dir
     resource: ../../ansible
@@ -74,7 +76,7 @@ Keeping `ansible.cfg` at the root means `ansible-playbook ansible/playbooks/...`
 **Why:** One encryption tool for the whole repo. Vault ciphertext depends on a password, and is weaker than age once public.
 Ansible secrets use the infra age key, so the Flux key in the cluster can't read them (see [Secrets](../gitops/secrets.md)).
 The `community.sops` vars plugin decrypts `*.sops.yaml` in `group_vars/` and `host_vars/`. Credentials that work from the
-internet stay out of git entirely (see [Secret inventory](../security/secret-inventory.md)).
+internet stay out of git entirely (see [Where secrets go](../security/secret-inventory.md)).
 
 **Previously:** Ansible Vault, in the private repo.
 
