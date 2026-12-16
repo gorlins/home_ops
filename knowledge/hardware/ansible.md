@@ -4,6 +4,8 @@ title: Ansible
 description: How non-Talos hosts are configured with Ansible, and how the inventory combines static bare metal with Proxmox VMs discovered by tag.
 tags: [ansible, inventory, proxmox, iac]
 generated: { by: "process:claude-code", at: "2026-12-11T05:00:00Z" }
+verified:
+  - { by: "human:gorlins", at: "2026-12-16T01:16:14Z", x-home-ops-via: pr }
 sources:
   - id: ansible-dir
     resource: ../../ansible
