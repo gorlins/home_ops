@@ -1,7 +1,3 @@
-# Traefik ACME DNS-01 Cloudflare credentials. CF_API_EMAIL suggests a Global API Key; a scoped CF_DNS_API_TOKEN
-# alone is enough.
-# Works from the internet, so it breaks the repo rule and moves to AWS Parameter Store (knowledge/security/secret-inventory.md).
-# Revoke: delete the key or token in Cloudflare. Scope: Zone:DNS:Edit on one zone.
 apiVersion: v1
 kind: Secret
 metadata:
