@@ -5,7 +5,7 @@ description: How secrets are kept in git (SOPS, two age keys) and, for credentia
 tags: [security, secrets, sops]
 generated: { by: "process:claude-code", at: "2026-12-16T01:10:21Z" }
 verified:
-  - { by: "human:gorlins", at: "2026-11-30T03:28:29Z" }
+  - { by: "human:gorlins", at: "2026-12-16T01:16:14Z", x-home-ops-via: pr }
   - { by: "human:gorlins", at: "2026-12-12T04:36:06Z" }
 sources:
   - id: sops-config

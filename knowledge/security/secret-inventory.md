@@ -5,8 +5,8 @@ description: Which kind of secret goes in which store, how each secret is docume
 tags: [security, secrets, sops, external-secrets]
 generated: { by: "process:claude-code", at: "2026-12-16T01:13:42Z" }
 verified:
+  - { by: "human:gorlins", at: "2026-12-16T01:16:14Z", x-home-ops-via: pr }
   - { by: "human:gorlins", at: "2026-12-12T05:33:56Z", x-home-ops-via: pr }
-  - { by: "human:gorlins", at: "2026-12-12T04:43:41Z", x-home-ops-via: pr }
 sources:
   - id: sops-config
     resource: ../../.sops.yaml
