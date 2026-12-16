@@ -24,3 +24,5 @@ brew "sops"
 tap "beryju/tap" # korb
 # Move Kubernetes PVCs between Storage Classes and Namespaces
 cask "korb"
+# Official Amazon AWS command-line interface
+brew "awscli"
