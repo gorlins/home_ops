@@ -3,7 +3,7 @@ type: Platform Component
 title: Secrets
 description: How secrets are kept in git (SOPS, two age keys) and, for credentials that work from the internet, in AWS SSM Parameter Store via External Secrets.
 tags: [security, secrets, sops]
-generated: { by: "process:claude-code", at: "2026-12-12T04:32:35Z" }
+generated: { by: "process:claude-code", at: "2026-12-16T00:48:13Z" }
 verified:
   - { by: "human:gorlins", at: "2026-11-30T03:28:29Z" }
   - { by: "human:gorlins", at: "2026-12-12T04:36:06Z" }
@@ -49,7 +49,8 @@ with `key: <name>` and a Flux `dependsOn: external-secrets-stores`.
   ([External Secrets with AWS Parameter Store](external-secrets.md)). Terraform itself uses the admin's own AWS session.
 - **If AWS or the internet is unreachable,** existing Kubernetes Secrets stay as they are; only new or changed ones wait.
 - **Needed on the LAN is fine:** the Secret External Secrets writes stays in the cluster, so an outage only delays a cluster built from scratch.
-- Not yet used: no secret has moved yet, and the k3s cluster and Ansible don't read the store yet. The commented-out
+- In use for the Talos cluster's tunnel token, Cloudflare tokens, B2 key and Authentik's key (the list is in the
+  [Secret inventory](../security/secret-inventory.md)). The k3s cluster and Ansible don't read the store yet. The commented-out
   `externalsecret.yaml` files under `observability/` are template leftovers pointing at a `onepassword` store that never existed.
 
 # Decisions

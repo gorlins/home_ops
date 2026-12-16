@@ -4,7 +4,7 @@ title: Secret inventory
 description: Every credential committed to this public repo, whether it works from the internet, how to revoke it, and the scope it should have.
 tags: [security, secrets, sops, inventory]
 status: draft
-generated: { by: "process:claude-code", at: "2026-12-12T05:22:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-16T00:48:13Z" }
 verified:
   - { by: "human:gorlins", at: "2026-12-12T05:33:56Z", x-home-ops-via: pr }
   - { by: "human:gorlins", at: "2026-12-12T04:43:41Z", x-home-ops-via: pr }
@@ -36,12 +36,7 @@ Key names are readable in the repo because SOPS only encrypts `data` / `stringDa
 
 | File | What it is | From the internet? | How to revoke | Target scope |
 |------|------------|--------------------|---------------|--------------|
-| [`network/cloudflare-tunnel`](../../kubernetes/apps/network/cloudflare-tunnel/secret.sops.yaml) | Cluster tunnel token | **Yes.** Anyone can run a connector and answer requests for the public hostnames | Refresh the tunnel token in Cloudflare | **Move out of the repo** |
-| [`network/cloudflare-dns`](../../kubernetes/apps/network/cloudflare-dns/secret.sops.yaml) | external-dns API token | **Yes, unless IP-restricted** | Revoke the API token | `Zone:DNS:Edit` on one zone, limited to the home IP, **or move out** |
-| [`cert-manager`](../../kubernetes/apps/cert-manager/cert-manager/secret.sops.yaml), [`clusters/infra/cert-manager`](../../clusters/infra/cert-manager/secret.sops.yaml) | DNS-01 API tokens (Talos, k3s) | **Yes, unless IP-restricted** | Revoke the API token | As above, one per cluster |
-| [`traefik/cloudflare.sops.yaml`](../../kubernetes/apps/traefik/traefik/cloudflare.sops.yaml) | Traefik ACME. The `CF_API_EMAIL` key suggests a Global API Key, which can't be IP-restricted | **Yes** | Revoke the key or token | As above, or retire with Traefik |
-| [`components/cnpg-backup/backblaze`](../../kubernetes/components/cnpg-backup/backblaze/backup-creds.sops.yaml) | B2 key for CNPG and Longhorn backups | **Yes.** B2 is a public service | Delete the key in B2 | **Move out of the repo.** One bucket, no `deleteFiles`, Object Lock or versioning on the bucket |
-| [`authentik/secret.sops.yaml`](../../kubernetes/apps/authentik/authentik/secret.sops.yaml) | Authentik secret key | **Yes, while Authentik is public.** It signs cookies, and Authentik's API accepts it as the embedded outpost's token, which can read signing keys and provider settings | Change it and restart (all sessions end) | **Move out of the repo** to Parameter Store and rotate ([decision](../decisions/2026-12-12-internet-credentials-in-aws-parameter-store.md)) |
+| [`clusters/infra/cert-manager`](../../clusters/infra/cert-manager/secret.sops.yaml) | DNS-01 API token (k3s) | **Yes.** The home IP isn't static, so it can't be IP-restricted | Revoke the API token | **Move out** once the k3s cluster runs External Secrets |
 | [`gitea/authentik.sops.yaml`](../../kubernetes/apps/gitea/gitea/authentik.sops.yaml), [`headlamp/oidc.sops.yaml`](../../kubernetes/apps/kube-system/headlamp/oidc.sops.yaml) | OIDC client credentials | Only alongside a user's login, and only while Authentik is public | Regenerate in Authentik | One client. Resolved if Authentik goes internal |
 | [`flux-instance`](../../kubernetes/apps/flux-system/flux-instance/secret.sops.yaml) | GitHub webhook HMAC secret | Yes, but it can only trigger a reconcile of the public repo | Change it in GitHub and the repo | Proposed exception (see below) |
 | [`talos/talsecret.sops.yaml`](../../talos/talsecret.sops.yaml) | Talos machine secrets (cluster CAs, signing keys, bootstrap tokens) | No. The Talos and Kubernetes APIs are LAN-only | Can't be revoked. Needs CA rotation (`talosctl rotate-ca`); the etcd CA can't be rotated in place | Usable only from the management network |
@@ -56,6 +51,21 @@ Key names are readable in the repo because SOPS only encrypts `data` / `stringDa
 
 The Omni Dex client secret is a plaintext placeholder in [`stacks/omni/dex.yaml`](../../stacks/omni/dex.yaml) (see the findings in
 [Exposure and threat model](exposure.md)).
+
+## In AWS Parameter Store (External Secrets)
+
+These work from the internet, so they are not in git. Each app reads `/home-ops/kubernetes/<parameter>` through an
+`ExternalSecret` ([decision](../decisions/2026-12-12-internet-credentials-in-aws-parameter-store.md)). Their old values are still in git history (encrypted to the Flux key), so each was replaced
+with a new credential when it moved, and the old one revoked.
+
+| Parameter | What it is | How to revoke | Target scope |
+|-----------|------------|---------------|--------------|
+| `cloudflare-tunnel` ([`network/cloudflare-tunnel`](../../kubernetes/apps/network/cloudflare-tunnel/externalsecret.yaml)) | Cluster tunnel token. Anyone holding it can run a connector and answer requests for the public hostnames | Refresh the tunnel token in Cloudflare | One tunnel |
+| `cloudflare-dns` ([`network/cloudflare-dns`](../../kubernetes/apps/network/cloudflare-dns/externalsecret.yaml)) | external-dns API token | Revoke the API token | `Zone:DNS:Edit` on one zone |
+| `cert-manager` ([`cert-manager`](../../kubernetes/apps/cert-manager/cert-manager/externalsecret.yaml)) | DNS-01 API token (Talos cluster) | Revoke the API token | `Zone:DNS:Edit` on one zone |
+| `traefik-cloudflare` ([`traefik`](../../kubernetes/apps/traefik/traefik/externalsecret.yaml)) | Traefik ACME DNS-01 | Revoke the token | A scoped `CF_DNS_API_TOKEN`, not a Global API Key; or retire with Traefik |
+| `backblaze` ([`components/cnpg-backup/backblaze`](../../kubernetes/components/cnpg-backup/backblaze/externalsecret.yaml)) | B2 key for CNPG and Longhorn backups | Delete the key in B2 | One bucket, no `deleteFiles`, Object Lock or versioning on the bucket |
+| `authentik` ([`authentik`](../../kubernetes/apps/authentik/authentik/externalsecret.yaml)) | Authentik secret key. It signs cookies, and Authentik's API accepts it as the embedded outpost's token, which can read signing keys and provider settings | Change it and restart (all sessions end) | n/a |
 
 Not committed: CloudNativePG app credentials, Longhorn and Rook internals (generated in-cluster), the secrets the Compose stacks
 keep on their hosts, cephx keys (Ansible reads each host's key from the Ceph cluster at run time), and S3 keys for Ceph RGW users (generated by RGW,
