@@ -49,7 +49,7 @@ description: How this homelab is built and why. Covers hardware, clusters, GitOp
 # Security
 
 * [Exposure and threat model](security/exposure.md) - What is reachable from where, security principles, findings from config
-* [Secret inventory](security/secret-inventory.md) - Every credential, what it grants, how to revoke it
+* [Where secrets go](security/secret-inventory.md) - Which kind of secret goes in which store, and the few kept by hand
 * [Identity and SSO](security/identity.md) - Authentik, Dex
 
 # Observability

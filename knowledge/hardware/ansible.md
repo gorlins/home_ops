@@ -74,7 +74,7 @@ Keeping `ansible.cfg` at the root means `ansible-playbook ansible/playbooks/...`
 **Why:** One encryption tool for the whole repo. Vault ciphertext depends on a password, and is weaker than age once public.
 Ansible secrets use the infra age key, so the Flux key in the cluster can't read them (see [Secrets](../gitops/secrets.md)).
 The `community.sops` vars plugin decrypts `*.sops.yaml` in `group_vars/` and `host_vars/`. Credentials that work from the
-internet stay out of git entirely (see [Secret inventory](../security/secret-inventory.md)).
+internet stay out of git entirely (see [Where secrets go](../security/secret-inventory.md)).
 
 **Previously:** Ansible Vault, in the private repo.
 
