@@ -3,7 +3,7 @@ type: Guide
 title: Where secrets go
 description: Which kind of secret goes in which store, how each secret is documented, and the few kept by hand outside code.
 tags: [security, secrets, sops, external-secrets]
-generated: { by: "process:claude-code", at: "2026-12-16T00:55:23Z" }
+generated: { by: "process:claude-code", at: "2026-12-16T01:10:21Z" }
 verified:
   - { by: "human:gorlins", at: "2026-12-12T05:33:56Z", x-home-ops-via: pr }
   - { by: "human:gorlins", at: "2026-12-12T04:43:41Z", x-home-ops-via: pr }
@@ -53,8 +53,9 @@ These have no definition in the repo, so they need upkeep by hand:
 
 # Known gaps
 
-- The k3s cluster's Cloudflare token ([`clusters/infra/cert-manager`](../../clusters/infra/cert-manager/secret.sops.yaml)) works from
-  the internet but stays in SOPS until that cluster runs External Secrets.
+- Committed secrets that still work from the internet. Each says `Works from the internet` in its header comment, so
+  `grep -rl 'Works from the internet' --include='*.sops.yaml' .` lists them. Each moves to Parameter Store, and is rotated,
+  in a PR of its own (one app per PR); the k3s cluster's token waits until that cluster runs External Secrets.
 - The Flux webhook HMAC secret works from the internet; it is a proposed exception (below).
 - The Omni Dex client secret is a plaintext placeholder in [`stacks/omni/dex.yaml`](../../stacks/omni/dex.yaml)
   (see [Exposure and threat model](exposure.md)).

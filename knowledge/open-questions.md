@@ -3,7 +3,7 @@ type: Backlog
 title: Open questions and loose ends
 description: Migrations in progress, decisions still to make, and the few facts worth recording.
 tags: [backlog]
-generated: { by: "process:claude-code", at: "2026-12-16T00:48:13Z" }
+generated: { by: "process:claude-code", at: "2026-12-16T01:10:21Z" }
 verified:
   - { by: "human:gorlins", at: "2026-12-12T04:43:41Z", x-home-ops-via: pr }
   - { by: "human:gorlins", at: "2026-12-12T03:47:43Z", x-home-ops-via: pr }
@@ -67,9 +67,9 @@ Questions about live state (ports, token scopes, firewall rules) are tracked in 
 - [ ] Cloudflare Access in front of public hostnames, and/or Authentik moved internal. ([Identity](security/identity.md))
 - [ ] Finish the age key split: move the Talos PKI to the infra key, and rotate the Proxmox token and cloud-init password. ([Secrets](gitops/secrets.md))
 - [ ] Allow only labelled namespaces on `envoy-external`, and default-deny NetworkPolicies where apps are public.
-- [ ] Move the k3s cluster's Cloudflare token out of the repo: the Talos cluster's internet credentials are in AWS Parameter Store,
-      but the k3s cluster and Ansible don't read the store yet. ([Where secrets go](security/secret-inventory.md), [Secrets](gitops/secrets.md))
-- [ ] **CRDs on a fresh cluster.** `cluster-apps` applies the `cnpg-backup` component's `ObjectStore` and `ExternalSecret` directly,
+- [ ] Move credentials that work from the internet (tunnel token, B2, Cloudflare tokens, Authentik's key) out of the repo into
+      AWS Parameter Store and rotate them, one app per PR. The k3s cluster and Ansible don't read the store yet. ([Where secrets go](security/secret-inventory.md), [Secrets](gitops/secrets.md))
+- [ ] **CRDs on a fresh cluster.** `cluster-apps` applies the `cnpg-backup` component's `ObjectStore` (and, once B2 moves, its `ExternalSecret`) directly,
       before the charts that define them are installed, so a cluster built from scratch would fail that apply. Add their CRDs to
       `bootstrap/helmfile.d/00-crds.yaml`, or move the component into a Flux Kustomization with `dependsOn`.
 - [ ] Replace the encrypted `SECRET_DOMAIN` (inherited from the template) with a plain variable. The domain isn't secret.

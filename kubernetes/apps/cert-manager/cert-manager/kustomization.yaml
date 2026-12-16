@@ -6,4 +6,4 @@ resources:
   - ./clusterissuer.yaml
   - ./helmrelease.yaml
   - ./ocirepository.yaml
-  - ./externalsecret.yaml
+  - ./secret.sops.yaml
