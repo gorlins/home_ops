@@ -1,3 +1,5 @@
+# Gitea's OIDC client credentials in Authentik. Useful only alongside a user's login, and only while Authentik is public.
+# Revoke: regenerate the client secret in Authentik. Scope: this one client.
 apiVersion: v1
 kind: Secret
 metadata:
