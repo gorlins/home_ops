@@ -1,6 +1,8 @@
 # Directory Update Log
 
 ## 2026-12-17
+* **Verification**: The owner signed off on PR 374 (review, 2026-12-17T02:34:58Z): `gitops/external-secrets`.
+* **Update**: `gitops/external-secrets`: a single value goes under a logical group: the namespace by default, or e.g. the provider when several apps use its credentials (`cloudflare/TUNNEL_TOKEN`).
 * **Verification**: The owner signed off on PR 372 (review, 2026-12-17T02:01:28Z): `gitops/external-secrets`.
 * **Update**: `gitops/external-secrets`: a secret with one value is a plain parameter named `<namespace>/<ENV_VAR_NAME>`, read with `data`; JSON only for values a provider issues together (such as a B2 key), named after its Secret.
 
