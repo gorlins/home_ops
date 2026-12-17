@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-12-17
+* **Verification**: The owner signed off on PR 376 (review, 2026-12-17T05:10:37Z): `gitops/external-secrets`.
 * **Update**: `gitops/external-secrets`: the example single-value name is now the shared `cloudflare/CF_DNS_API_TOKEN`; the Secret's key uses the same NAME, mapped with `env` when an app reads another variable.
 * **Verification**: The owner signed off on PR 374 (review, 2026-12-17T02:34:58Z): `gitops/external-secrets`.
 * **Update**: `gitops/external-secrets`: a single value goes under a logical group: the namespace by default, or e.g. the provider when several apps use its credentials (`cloudflare/TUNNEL_TOKEN`).
