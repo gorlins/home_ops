@@ -3,7 +3,7 @@ type: Guide
 title: External Secrets with AWS Parameter Store
 description: How to load External Secrets' AWS key into a cluster, add a parameter, and read it from an app.
 tags: [secrets, external-secrets, aws, runbook]
-generated: { by: "process:claude-code", at: "2026-12-17T02:32:16Z" }
+generated: { by: "process:claude-code", at: "2026-12-17T02:34:30Z" }
 verified:
   - { by: "human:gorlins", at: "2026-12-17T02:01:28Z", x-home-ops-via: pr }
   - { by: "human:gorlins", at: "2026-12-16T02:13:28Z", x-home-ops-via: pr }
@@ -43,10 +43,11 @@ In the AWS console: [Systems Manager > Parameter Store > Create parameter](https
 (region `us-east-1`, matching [`aws.tf`](../../aws.tf)).
 
 - **Name:** `/home-ops/kubernetes/<name>`, where `<name>` is:
-  - for one value, `<group>/<NAME>`: the provider that issued it when it is a third-party credential (e.g.
-    `cloudflare/TUNNEL_TOKEN`), otherwise the app's namespace (e.g. `authentik/AUTHENTIK_SECRET_KEY`). NAME is the
-    environment variable the app reads, or, when one provider issues several, an upper-case name that says which app
-    uses it (e.g. `cloudflare/EXTERNAL_DNS_API_TOKEN`);
+  - for one value, `<group>/<NAME>`. The group is a logical one: the app's namespace by default
+    (e.g. `authentik/AUTHENTIK_SECRET_KEY`), or something that doesn't say how the secret is used when that isn't one
+    app, such as the provider for credentials several apps get from it (e.g. `cloudflare/TUNNEL_TOKEN`). NAME is the
+    environment variable the app reads, or an upper-case name that tells it apart within its group
+    (e.g. `cloudflare/EXTERNAL_DNS_API_TOKEN`);
   - for values a provider issues together (JSON, below), the name of the Kubernetes Secret it becomes, with the
     namespace in front when only one namespace uses it, e.g. `backblaze-credentials`, which five namespaces share.
 - **Tier:** Standard (free, up to 4 KB). **Type:** `SecureString`, **KMS key source:** My current account, `alias/aws/ssm` (the default).
