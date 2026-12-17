@@ -3,7 +3,7 @@ type: Guide
 title: External Secrets with AWS Parameter Store
 description: How to load External Secrets' AWS key into a cluster, add a parameter, and read it from an app.
 tags: [secrets, external-secrets, aws, runbook]
-generated: { by: "process:claude-code", at: "2026-12-17T05:10:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-17T05:09:50Z" }
 verified:
   - { by: "human:gorlins", at: "2026-12-17T02:34:58Z", x-home-ops-via: pr }
   - { by: "human:gorlins", at: "2026-12-17T02:01:28Z", x-home-ops-via: pr }
