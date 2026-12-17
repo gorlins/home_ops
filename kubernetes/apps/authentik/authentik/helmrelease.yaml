@@ -14,15 +14,16 @@ spec:
         kind: HelmRepository
         name: authentik
   values:
-    authentik:
-      secret_key: env://AUTHENTIK_SECRET_KEY
+    global:
+      # The chart has no env under `authentik:` (every key there becomes an AUTHENTIK_* variable), and
+      # `authentik.secret_key` would set AUTHENTIK_SECRET_KEY itself, so the key comes in here for server and worker.
       env:
-        AUTHENTIK_SECRET_KEY:
+        - name: AUTHENTIK_SECRET_KEY
           valueFrom:
             secretKeyRef:
-              name: authentik
-              namespace: authentik
+              name: authentik # ExternalSecret (externalsecret.yaml)
               key: secret_key
+    authentik:
 
       # Not working yet - ideally could get certs
 #      volumes:
