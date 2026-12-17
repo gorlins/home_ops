@@ -21,6 +21,7 @@ How to add one: [Recording decisions](../okf/decision-records.md).
 * [One CephFS file system, and Proxmox keeps its defaults](2026-12-11-one-cephfs-proxmox-keeps-defaults.md) - Keep the single Proxmox-made CephFS with Proxmox's storage at its root; everything else goes under /volumes; no dedicated file system for Proxmox.
 * [Every CephFS mount is a subvolume, grouped by data type](2026-12-11-cephfs-mounts-are-subvolumes-grouped-by-data-type.md) - Each non-Proxmox CephFS mount is one subvolume; groups are kinds of data (share, apps, csi), not consumers; access is granted per subvolume.
 * [Serve CephFS shares over SMB from a samba-container pod on Kubernetes](2026-12-12-smb-gateway-samba-container-on-kubernetes.md) - SMB shares of `share` subvolumes come from samba-server + sambacc in Kubernetes (the Talos worker VMs today), through vfs_ceph_new as client.smb (rw on the `share` group); no NAS VM.
+* Draft: [Proposed: one Ansible-managed Ubuntu VM is the NAS](2026-12-17-nas-on-one-ansible-managed-vm.md) - would supersede the pod record: kingsley as an Ubuntu 26.04 VM with kernel CephFS mounts, sambacc Samba, Backrest (restic to S3) and Cockpit; replaces omv. Awaiting the owner's choice.
 
 # Superseded and rejected
 
