@@ -3,7 +3,7 @@ type: Guide
 title: External Secrets with AWS Parameter Store
 description: How to load External Secrets' AWS key into a cluster, add a parameter, and read it from an app.
 tags: [secrets, external-secrets, aws, runbook]
-generated: { by: "process:claude-code", at: "2026-12-16T02:11:30Z" }
+generated: { by: "process:claude-code", at: "2026-12-17T00:50:46Z" }
 verified:
   - { by: "human:gorlins", at: "2026-12-16T02:13:28Z", x-home-ops-via: pr }
   - { by: "human:gorlins", at: "2026-12-12T04:43:41Z", x-home-ops-via: pr }
@@ -47,7 +47,8 @@ In the AWS console: [Systems Manager > Parameter Store > Create parameter](https
 - **Tier:** Standard (free, up to 4 KB). **Type:** `SecureString`, **KMS key source:** My current account, `alias/aws/ssm` (the default).
 - **Data type:** `text`, also for JSON. The console's JSON data type needs the paid Advanced tier; External Secrets parses
   the JSON itself.
-- **Value:** the Secret's keys as JSON, e.g. `{"TUNNEL_TOKEN": "..."}`.
+- **Value:** for a secret with one key, just the value (e.g. the tunnel token). Use JSON only when the provider issues
+  several values together, e.g. `{"ACCESS_KEY_ID": "...", "ACCESS_SECRET_KEY": "..."}` for a B2 key.
 
 Or from the CLI, without the value landing in shell history:
 
@@ -66,7 +67,12 @@ metadata:
   name: &name cloudflare-tunnel-secret # ExternalSecret, Secret and parameter share this name
 spec:
   secretStoreRef: {kind: ClusterSecretStore, name: aws-ssm}
-  dataFrom:
-    - extract:
-        key: *name # JSON value: each key becomes a key of the Secret
+  data: # one plain value
+    - secretKey: TUNNEL_TOKEN
+      remoteRef:
+        key: *name
+  # or, for a JSON value, each of its keys becomes a key of the Secret:
+  # dataFrom:
+  #   - extract:
+  #       key: *name
 ```

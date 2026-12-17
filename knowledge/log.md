@@ -1,5 +1,8 @@
 # Directory Update Log
 
+## 2026-12-17
+* **Update**: `gitops/external-secrets`: a secret with one key is a plain parameter read with `data`; JSON only for values a provider issues together (such as a B2 key).
+
 ## 2026-12-16
 * **Verification**: The owner signed off on PR 371 (review, 2026-12-16T02:13:28Z): `gitops/external-secrets`.
 * **Update**: `gitops/external-secrets`: a parameter is named after the Kubernetes Secret it becomes (the `ExternalSecret` shares the name through a YAML anchor), and its Data type is `text`, also for JSON.
