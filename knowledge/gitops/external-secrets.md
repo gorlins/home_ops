@@ -3,7 +3,7 @@ type: Guide
 title: External Secrets with AWS Parameter Store
 description: How to load External Secrets' AWS key into a cluster, add a parameter, and read it from an app.
 tags: [secrets, external-secrets, aws, runbook]
-generated: { by: "process:claude-code", at: "2026-12-17T02:34:30Z" }
+generated: { by: "process:claude-code", at: "2026-12-17T05:10:00Z" }
 verified:
   - { by: "human:gorlins", at: "2026-12-17T02:34:58Z", x-home-ops-via: pr }
   - { by: "human:gorlins", at: "2026-12-17T02:01:28Z", x-home-ops-via: pr }
@@ -46,8 +46,9 @@ In the AWS console: [Systems Manager > Parameter Store > Create parameter](https
   - for one value, `<group>/<NAME>`. The group is a logical one: the app's namespace by default
     (e.g. `authentik/AUTHENTIK_SECRET_KEY`), or something that doesn't say how the secret is used when that isn't one
     app, such as the provider for credentials several apps get from it (e.g. `cloudflare/TUNNEL_TOKEN`). NAME is the
-    environment variable the app reads, or an upper-case name that tells it apart within its group
-    (e.g. `cloudflare/EXTERNAL_DNS_API_TOKEN`);
+    usual environment variable name for the value, e.g. `cloudflare/CF_DNS_API_TOKEN`, one token that cert-manager,
+    Traefik and external-dns share. The Secret's key has the same NAME, loaded with `envFrom` where the app reads that
+    variable; an app that reads another name maps it with `env`;
   - for values a provider issues together (JSON, below), the name of the Kubernetes Secret it becomes, with the
     namespace in front when only one namespace uses it, e.g. `backblaze-credentials`, which five namespaces share.
 - **Tier:** Standard (free, up to 4 KB). **Type:** `SecureString`, **KMS key source:** My current account, `alias/aws/ssm` (the default).
