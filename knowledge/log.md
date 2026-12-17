@@ -1,7 +1,7 @@
 # Directory Update Log
 
 ## 2026-12-17
-* **Decision (draft)**: The owner is reconsidering the NAS as a whole. A draft record compares OMV, Cockpit with 45Drives modules, ansible-nas, TrueNAS, the Kubernetes Samba pod and one Ansible-managed Ubuntu VM, and proposes the VM ([Proposed: one Ansible-managed Ubuntu VM is the NAS](decisions/2026-12-17-nas-on-one-ansible-managed-vm.md)).
+* **Decision (draft)**: The owner is reconsidering the NAS as a whole. A draft record compares OMV, Cockpit with 45Drives modules, ansible-nas, TrueNAS, the Kubernetes Samba pod and one Ansible-managed Ubuntu VM, and proposes rebuilding `alexandria` as that VM, with the host's own Samba and restic backups to B2 ([Proposed: one Ansible-managed Ubuntu VM is the NAS](decisions/2026-12-17-nas-on-one-ansible-managed-vm.md)).
 
 ## 2026-12-13
 * **Verification**: The owner signed off on PR 354 (review, 2026-12-13T05:48:02Z): `storage/cephfs`, `security/secret-inventory`, and [Serve CephFS shares over SMB from a samba-container pod on Kubernetes](decisions/2026-12-12-smb-gateway-samba-container-on-kubernetes.md).
