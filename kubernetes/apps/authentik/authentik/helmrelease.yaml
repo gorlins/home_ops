@@ -15,16 +15,15 @@ spec:
         name: authentik
   values:
     global:
-      # The chart has no env under `authentik:` (every key there becomes an AUTHENTIK_* variable), and
-      # `authentik.secret_key` would set AUTHENTIK_SECRET_KEY itself, so the key comes in here for server and worker.
+      # Secret key for server and worker, from the ExternalSecret. Not under `authentik:`: the chart writes every key
+      # there into its own config Secret as an AUTHENTIK_* variable, so it can't read from another Secret.
       env:
         - name: AUTHENTIK_SECRET_KEY
           valueFrom:
             secretKeyRef:
               name: authentik-secret-key # ExternalSecret (externalsecret.yaml)
               key: secret_key
-    authentik:
-
+    authentik: # the rest of authentik's config; the chart renders it into its `authentik` Secret
       # Not working yet - ideally could get certs
 #      volumes:
 #        - name: tls-cert
