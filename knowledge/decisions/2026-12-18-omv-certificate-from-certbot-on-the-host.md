@@ -3,10 +3,10 @@ type: Decision
 title: OMV's web UI certificate comes from certbot on the NAS, imported through OMV's RPC
 description: Certbot on the OMV host renews a Let's Encrypt certificate by Cloudflare DNS-01 and a deploy hook imports it into OMV; no reverse proxy in front of OMV. First Ansible role to read AWS Parameter Store.
 tags: [decision, nas, tls, ansible, secrets]
-status: draft
+status: stable
 x-home-ops-decided: 2026-12-18
-x-home-ops-confidence: inferred
-generated: { by: "process:claude-code", at: "2026-12-18T03:38:22Z" }
+x-home-ops-confidence: confirmed
+generated: { by: "process:claude-code", at: "2026-12-18T03:50:51Z" }
 verified:
   - { by: "human:gorlins", at: "2026-12-18T03:48:12Z", x-home-ops-via: pr }
 sources:
