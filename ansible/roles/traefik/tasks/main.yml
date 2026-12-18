@@ -45,10 +45,15 @@
     dest: /etc/traefik/dynamic/host-routes.yml
     mode: "0644"
 
+# The Docker SDK for Python, which community.docker's modules use on the host.
+- name: Install the Docker SDK for Python
+  become: true
+  ansible.builtin.apt:
+    pkg: python3-docker
+
 # Stacks that Traefik routes join this network (as external: true). Traefik itself uses the host's network, so no
 # stack creates it.
 - name: Create the public network
   become: true
-  ansible.builtin.shell: docker network inspect public >/dev/null 2>&1 || { docker network create public && echo created; }
-  register: traefik_network
-  changed_when: "'created' in traefik_network.stdout"
+  community.docker.docker_network:
+    name: public
