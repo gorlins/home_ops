@@ -4,7 +4,9 @@ title: Compose stacks
 description: Services that run as Docker Compose stacks outside Kubernetes (Omni + Dex, Nextcloud AIO, Paperless, Traefik, Backrest, cloudflared), deployed with Komodo, and why.
 tags: [docker, services]
 generated: { by: "process:claude-code", at: "2026-12-18T22:14:00Z" }
-verified: { by: "human:gorlins", at: "2026-11-30T03:22:35Z" }
+verified:
+  - { by: "human:gorlins", at: "2026-12-18T22:22:25Z", x-home-ops-via: pr }
+  - { by: "human:gorlins", at: "2026-11-30T03:22:35Z" }
 sources:
   - id: stacks
     resource: ../../stacks
