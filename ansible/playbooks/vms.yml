@@ -14,14 +14,16 @@
 
 # The OpenMediaVault NAS, named here rather than by a Proxmox tag: tags are for broad categories (OS, cephfs-client),
 # machine-specific roles are assigned by host name. certbot gets a Let's Encrypt certificate, and the omv role hooks it
-# into OMV's web UI. certbot needs an AWS session on the controller (aws CLI) to read the Cloudflare token; see
-# roles/certbot/defaults/main.yml.
+# into OMV's web UI. backrest writes the B2 key for the Backrest stack, which Komodo deploys (playbooks/komodo.yml).
+# certbot and backrest need an AWS session on the controller (aws CLI) to read Parameter Store; see their
+# defaults/main.yml.
 - name: OpenMediaVault
   hosts: omv
   roles:
     - certbot
     - cephfs_client
     - omv
+    - backrest
 
 # Docker's data directory on its own disk (roles/docker_data_disk) on VMs tagged docker-data. Adding the disk and
 # moving existing data are manual: NOTES.md, "Move Docker's data directory to its own disk".

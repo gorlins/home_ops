@@ -26,8 +26,8 @@ ansible-playbook ansible/playbooks/k3s/site.yml
 | `playbooks/proxmox.yml` | Proxmox nodes (`pve`) and the backup server (`pbs`) |
 | `playbooks/ceph.yml` | Ceph extras on the Proxmox nodes (`pve_ceph`): the dashboard and RGW. Run after `proxmox.yml`, which sets up nginx |
 | `playbooks/update_all.yml` | `apt full-upgrade` one host at a time, rebooting where needed. Proxmox nodes go first (`pve_upgrade`) and wait for Ceph |
-| `playbooks/vms.yml` | Debian/Ubuntu VMs (`qemu_vm`, `common`), Nextcloud AIO's Caddy, OpenMediaVault and its web UI certificate (`certbot`, `omv`, on `omv`), CephFS mounts, and Docker data disks (`docker_data_disk`, hosts tagged `docker-data`) |
-| `playbooks/komodo.yml` | Komodo Core on `komodo`; Periphery as a systemd service on `tag_komodo_agent` VMs (both pull in `docker`) |
+| `playbooks/vms.yml` | Debian/Ubuntu VMs (`qemu_vm`, `common`), Nextcloud AIO's Caddy, OpenMediaVault, its web UI certificate and the Backrest stack's B2 key (`certbot`, `omv`, `backrest`, on `omv`), CephFS mounts, and Docker data disks (`docker_data_disk`, hosts tagged `docker-data`) |
+| `playbooks/komodo.yml` | Komodo Core on `komodo`; Periphery as a systemd service on `komodo_agents` (VMs tagged `komodo-agent`, plus `omv`). Both pull in `docker`, except on `omv`, whose Docker comes from OMV |
 | `playbooks/k3s/` | The k3s cluster |
 
 VMs that Terraform builds log in with the cloud-init user and password from `terraform_data_secrets.enc.yaml`
@@ -123,7 +123,7 @@ so on trixie the role installs it from Proxmox's `ceph-tentacle` repository, and
 ## Komodo secrets
 
 Core's secrets live in `inventory/host_vars/komodo.sops.yaml`. The agents' privileged onboarding key lives in
-`inventory/group_vars/tag_komodo_agent.sops.yaml`. Both use the infra key. The variables are listed in each role's
+`inventory/group_vars/komodo_agents.sops.yaml`. Both use the infra key. The variables are listed in each role's
 `defaults/main.yml`. Nothing under `/etc/komodo` is generated on the host, so a rebuilt VM gets the same files.
 
 To carry over an existing Core's secrets, which Mongo needs (they're in `/etc/komodo/compose.env` before this role
@@ -140,7 +140,7 @@ sops ansible/inventory/host_vars/komodo.sops.yaml   # check it, then commit
 
 For a new Core, write the file with `sops` and fill in random values. For the agents, create a privileged onboarding
 key in the Komodo UI (Settings > Onboarding) and save it as `komodo_periphery_onboarding_key` in
-`group_vars/tag_komodo_agent.sops.yaml`.
+`group_vars/komodo_agents.sops.yaml`.
 
 All are LAN-only. To revoke: change the JWT and webhook secrets and restart Core; delete the onboarding key in the
 Komodo UI; change the database password in Mongo first, then here.

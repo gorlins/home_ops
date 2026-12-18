@@ -1,6 +1,8 @@
 # Directory Update Log
 
 ## 2026-12-18
+* **Decision**: Backrest runs on `omv` as a Komodo stack in git (`stacks/backrest`), not through OMV's compose plugin or Kubernetes, and reads whole `share` and `apps` subvolume groups read-only as `client.backup`, separate from OMV's shares (an explicit exception to one-subvolume-per-mount). Replaces the Backrest part of the NAS record ([decision](decisions/2026-12-18-backrest-komodo-stack-with-its-own-mounts.md)).
+* **Update**: `cephfs_client` takes a cephx user and mount options per mount; new `backrest` role writes the B2 key from Parameter Store; `omv` joins the Komodo Periphery agents (`komodo_agents` group, which replaces `tag_komodo_agent` in `komodo.yml`), keeping OMV's own Docker.
 * **Verification**: The owner signed off on PR 378 (review, 2026-12-18T13:00:24Z): [OMV's certificate](decisions/2026-12-18-omv-certificate-from-certbot-on-the-host.md).
 * **Decision**: [OMV's certificate](decisions/2026-12-18-omv-certificate-from-certbot-on-the-host.md) is decided (was a draft): the owner reviewed and merged PR 377.
 * **Verification**: The owner signed off on PR 377 (review, 2026-12-18T03:48:12Z): `hardware/ansible`, `open-questions`, [Machine-specific roles by host name; Proxmox tags for categories](decisions/2026-12-18-machine-roles-by-name-tags-for-categories.md) and [OMV's certificate](decisions/2026-12-18-omv-certificate-from-certbot-on-the-host.md).

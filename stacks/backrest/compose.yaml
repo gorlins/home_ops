@@ -1,0 +1,44 @@
+# Backrest (restic with a web UI) on the NAS, omv, deployed by Komodo
+# (knowledge/decisions/2026-12-18-backrest-komodo-stack-with-its-own-mounts.md). Setup and restore notes: README.md.
+#
+# What it backs up is whatever is mounted under /mnt/backup: Ansible mounts whole CephFS subvolume groups there
+# read-only as client.backup (ansible/inventory/host_vars/omv.yaml), separate from the mounts OMV shares over SMB.
+# Plans, repositories, schedules and retention are set in Backrest's UI and kept in its config volume.
+services:
+  backrest:
+    # TODO: pin by digest once Renovate covers stacks/ (it doesn't yet: knowledge/apps/compose-stacks.md).
+    image: ghcr.io/garethgeorge/backrest:v1.15.1
+    container_name: backrest
+    hostname: backrest  # restic records it on every snapshot; keep it stable across rebuilds
+    restart: unless-stopped
+    environment:
+      BACKREST_DATA: /data
+      BACKREST_CONFIG: /config/config.json
+      BACKREST_PORT: 0.0.0.0:9898
+      XDG_CACHE_HOME: /cache
+      TMPDIR: /tmp
+      TZ: America/New_York
+    volumes:
+      # Backrest's own state: config (plans, repos, users), its operation log, restic's cache.
+      - config:/config
+      - data:/data
+      - cache:/cache
+      - tmp:/tmp
+      # The B2 key, written by the backrest Ansible role from AWS Parameter Store.
+      - /etc/backrest/secrets:/secrets:ro
+      # The data to back up, at the same path as on the host. rslave so a CephFS mount that Ansible (re)mounts after
+      # the container started still shows up inside it.
+      - type: bind
+        source: /mnt/backup
+        target: /mnt/backup
+        read_only: true
+        bind:
+          propagation: rslave
+    ports:
+      - "9898:9898"
+
+volumes:
+  config:
+  data:
+  cache:
+  tmp:

@@ -5,25 +5,37 @@
 #     osd 'allow rw tag cephfs data=cephfs' --key-type=aes256k
 # For a host that mounts subvolumes only, list each one instead of the root (the dashboard's Users page can edit caps):
 #   mds 'allow rw fsname=cephfs path=/volumes/share/photos/<uuid>, allow rw fsname=cephfs path=/volumes/...'
+# A read-only user (mounts with opts "ro"), such as omv's client.backup for Backrest, gets r instead of rw:
+#   ceph auth get-or-create client.backup mon 'allow r fsname=cephfs' \
+#     mds 'allow r fsname=cephfs path=/volumes/share, allow r fsname=cephfs path=/volumes/apps' \
+#     osd 'allow r tag cephfs data=cephfs' --key-type=aes256k
 # These are the caps `ceph fs authorize cephfs client.omv / rw` grants, but that command would make a key
 # with the cluster's preferred cipher, which is still the old aes. aes256k needs Linux 7.0+ on the client
 # for the kernel mount; an older kernel needs an aes key until it is upgraded.
-# Each entry with its state filled in ("mounted" unless given), and the ones that should be mounted.
+# Each entry with its defaults filled in (state "mounted", the host's user, options "defaults"), the ones that should
+# be mounted, and the cephx users those need.
 - name: List the mounts
+  vars:
+    cephfs_client_mount_defaults: {state: mounted, user: "{{ cephfs_client_user }}", opts: defaults}
   ansible.builtin.set_fact:
-    cephfs_client_mounts_full: "{{ [{'state': 'mounted'}] | product(cephfs_client_mounts) | map('combine') | list }}"
+    cephfs_client_mounts_full: "{{ [cephfs_client_mount_defaults] | product(cephfs_client_mounts) | map('combine') | list }}"
     cephfs_client_mounts_active: >-
-      {{ [{'state': 'mounted'}] | product(cephfs_client_mounts) | map('combine')
+      {{ [cephfs_client_mount_defaults] | product(cephfs_client_mounts) | map('combine')
          | rejectattr('state', 'eq', 'absent') | list }}
+
+- name: List the cephx users
+  ansible.builtin.set_fact:
+    cephfs_client_users: "{{ cephfs_client_mounts_active | map(attribute='user') | unique | list }}"
 
 - name: Refuse to mount as client.admin
   ansible.builtin.assert:
     that:
       - cephfs_client_user | length > 0
       - cephfs_client_user != 'admin'
+      - "'admin' not in cephfs_client_users"
     fail_msg: >-
-      cephfs_client_user must name a CephFS-only cephx user (ceph fs authorize), not client.admin,
-      whose key controls the whole Ceph cluster.
+      cephfs_client_user and each mount's user must name a CephFS-only cephx user (ceph fs authorize), not
+      client.admin, whose key controls the whole Ceph cluster.
 
 # The kernel client reads aes256k keys from Linux 7.0. Debian 13's stock kernel (6.12) is older; on omv the trixie-backports
 # kernel provides it (knowledge/decisions/2026-12-17-one-nas-vm-for-shares-and-backups.md).
@@ -118,27 +130,37 @@
   changed_when: false
   register: cephfs_client_conf
 
-- name: Read the client key from the cluster
-  ansible.builtin.command: ceph auth print-key client.{{ cephfs_client_user }}
+# cephfs_client_key, if set, stands in for cephfs_client_user's key only.
+- name: Read the client keys from the cluster
+  ansible.builtin.command: ceph auth print-key client.{{ item }}
   delegate_to: "{{ cephfs_client_ceph_host }}"
-  when: cephfs_client_key is not defined
+  when: cephfs_client_key is not defined or item != cephfs_client_user
   changed_when: false
   failed_when: false
   register: cephfs_client_key_read
+  loop: "{{ cephfs_client_users }}"
   no_log: true
 
-- name: Check that the cephx user exists
+# A user whose mounts are all "ro" is shown read-only caps.
+- name: Check that the cephx users exist
+  vars:
+    cephfs_client_user_mounts: "{{ cephfs_client_mounts_active | selectattr('user', 'eq', item.item) | list }}"
+    cephfs_client_user_ro: "{{ cephfs_client_user_mounts | rejectattr('opts', 'search', '(^|,)ro(,|$)') | list | length == 0 }}"
+    cephfs_client_user_perm: "{{ 'r' if cephfs_client_user_ro else 'rw' }}"
   ansible.builtin.assert:
-    that: cephfs_client_key is defined or cephfs_client_key_read.rc == 0
+    that: item is skipped or item.rc == 0
     fail_msg: >-
-      Couldn't read the key for client.{{ cephfs_client_user }} on {{ cephfs_client_ceph_host }}.
+      Couldn't read the key for client.{{ item.item }} on {{ cephfs_client_ceph_host }}.
       Create it there with:
-      ceph auth get-or-create client.{{ cephfs_client_user }} mon 'allow r fsname={{ cephfs_client_fs }}'
-      mds '{{ cephfs_client_mounts_active | map(attribute='target')
-              | map('regex_replace', '^/$', '') | map('regex_replace', '^(.+)$', ' path=\\1')
-              | map('regex_replace', '^', 'allow rw fsname=' ~ cephfs_client_fs) | join(', ') }}'
-      osd 'allow rw tag cephfs data={{ cephfs_client_fs }}' --key-type=aes256k
+      ceph auth get-or-create client.{{ item.item }} mon 'allow r fsname={{ cephfs_client_fs }}'
+      mds '{{ cephfs_client_user_mounts | map(attribute='target')
+              | map('regex_replace', '^/$', '') | map('regex_replace', '^(.+)$', ' path=\1')
+              | map('regex_replace', '^', 'allow ' ~ cephfs_client_user_perm ~ ' fsname=' ~ cephfs_client_fs) | join(', ') }}'
+      osd 'allow {{ cephfs_client_user_perm }} tag cephfs data={{ cephfs_client_fs }}' --key-type=aes256k
       (aes256k needs Linux 7.0+ on this host; this host runs {{ ansible_facts['kernel'] | default('an unknown kernel') }}).
+  loop: "{{ cephfs_client_key_read.results }}"
+  loop_control:
+    label: client.{{ item.item }}
 
 - name: Create /etc/ceph
   become: true
@@ -154,14 +176,15 @@
     dest: /etc/ceph/ceph.conf
     mode: "0644"
 
-- name: Write the client keyring
+- name: Write the client keyrings
   become: true
   ansible.builtin.copy:
     content: |
-      [client.{{ cephfs_client_user }}]
-              key = {{ cephfs_client_key | default(cephfs_client_key_read.stdout) }}
-    dest: /etc/ceph/ceph.client.{{ cephfs_client_user }}.keyring
+      [client.{{ item.item }}]
+              key = {{ item.stdout if item is not skipped else cephfs_client_key }}
+    dest: /etc/ceph/ceph.client.{{ item.item }}.keyring
     mode: "0600"
+  loop: "{{ cephfs_client_key_read.results }}"
   no_log: true
 
 - name: Create the mount points
@@ -175,13 +198,14 @@
     label: "{{ item.path }}"
 
 # New-style device string (user@.fs=/path); mount.ceph finds the keyring and monitors in /etc/ceph.
-# A changed user or target remounts the path.
+# A changed user, target or options remounts the path.
 - name: Mount CephFS
   become: true
   ansible.posix.mount:
-    src: "{{ cephfs_client_user }}@.{{ cephfs_client_fs }}={{ item.target }}"
+    src: "{{ item.user }}@.{{ cephfs_client_fs }}={{ item.target }}"
     path: "{{ item.path }}"
     fstype: ceph
+    opts: "{{ item.opts }}"
     state: "{{ item.state }}"
   loop: "{{ cephfs_client_mounts_full }}"
   loop_control:
