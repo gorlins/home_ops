@@ -12,6 +12,11 @@ How to add one: [Recording decisions](../okf/decision-records.md).
 
 * [One Flux Kustomization per app, shared settings set once](2026-12-12-flux-kustomization-per-app.md) - The Talos cluster keeps one Flux Kustomization per app (ks.yaml beside the app's manifests); settings every app shares are patched in once by cluster-apps; everything else stays at Flux's defaults.
 
+# Hosts
+
+* [Machine-specific roles by host name; Proxmox tags for categories](2026-12-18-machine-roles-by-name-tags-for-categories.md) - A role for one particular VM is assigned by naming the host in the playbook; Proxmox tags only mark broad categories many VMs share (OS, cephfs-client, docker-data).
+* [OMV's web UI certificate comes from certbot on the NAS, imported through OMV's RPC](2026-12-18-omv-certificate-from-certbot-on-the-host.md) - Certbot on the OMV host renews a Let's Encrypt certificate by Cloudflare DNS-01 and a deploy hook imports it into OMV; no reverse proxy in front of OMV. First Ansible role to read AWS Parameter Store.
+
 # Security
 
 * [Credentials that work from the internet live in AWS SSM Parameter Store](2026-12-12-internet-credentials-in-aws-parameter-store.md) - External Secrets reads every credential that works from the internet (Authentik's key too) from AWS SSM Parameter Store; its IAM key is loaded by hand.
@@ -21,7 +26,8 @@ How to add one: [Recording decisions](../okf/decision-records.md).
 * [Longhorn backs up only volumes that opt in](2026-12-14-longhorn-backups-opt-in.md) - Only Longhorn volumes labelled into the backup recurring-job group go to B2; the monthly system backup keeps Longhorn's resources but no volume data; local snapshots still cover every volume.
 * [One CephFS file system, and Proxmox keeps its defaults](2026-12-11-one-cephfs-proxmox-keeps-defaults.md) - Keep the single Proxmox-made CephFS with Proxmox's storage at its root; everything else goes under /volumes; no dedicated file system for Proxmox.
 * [Every CephFS mount is a subvolume, grouped by data type](2026-12-11-cephfs-mounts-are-subvolumes-grouped-by-data-type.md) - Each non-Proxmox CephFS mount is one subvolume; groups are kinds of data (share, apps, csi), not consumers; access is granted per subvolume.
+* [OpenMediaVault on one VM is the NAS](2026-12-17-one-nas-vm-for-shares-and-backups.md) - One OMV VM serves CephFS share subvolumes over SMB from its UI, with the trixie-backports kernel for aes256k mounts, subvolume mounts from Ansible and Backrest (restic to B2); supersedes the Kubernetes Samba pod.
 
 # Superseded and rejected
 
-None yet.
+* [Superseded: Serve CephFS shares over SMB from a samba-container pod on Kubernetes](2026-12-12-smb-gateway-samba-container-on-kubernetes.md) - replaced by [OpenMediaVault on one VM is the NAS](2026-12-17-one-nas-vm-for-shares-and-backups.md) before it was deployed.

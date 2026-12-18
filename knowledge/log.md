@@ -1,7 +1,31 @@
 # Directory Update Log
 
+## 2026-12-18
+* **Verification**: The owner signed off on PR 378 (review, 2026-12-18T13:00:24Z): [OMV's certificate](decisions/2026-12-18-omv-certificate-from-certbot-on-the-host.md).
+* **Decision**: [OMV's certificate](decisions/2026-12-18-omv-certificate-from-certbot-on-the-host.md) is decided (was a draft): the owner reviewed and merged PR 377.
+* **Verification**: The owner signed off on PR 377 (review, 2026-12-18T03:48:12Z): `hardware/ansible`, `open-questions`, [Machine-specific roles by host name; Proxmox tags for categories](decisions/2026-12-18-machine-roles-by-name-tags-for-categories.md) and [OMV's certificate](decisions/2026-12-18-omv-certificate-from-certbot-on-the-host.md).
+* **Decision**: Proxmox tags assign only broad categories of VM (OS, `cephfs-client`); a role for one particular machine is assigned by naming the host in the playbook ([decision](decisions/2026-12-18-machine-roles-by-name-tags-for-categories.md)).
+* **Decision (draft)**: OMV's web UI certificate comes from certbot on the NAS, with a deploy hook that imports each renewal into OMV through its RPC, instead of a reverse proxy. The old snap certbot never updated OMV, so the certificate expired ([OMV's certificate](decisions/2026-12-18-omv-certificate-from-certbot-on-the-host.md)).
+* **Update**: New `certbot` role (Let's Encrypt by Cloudflare DNS-01) and `omv` role (the hook into OMV), run together in `vms.yml` on `omv`, named in the playbook. `certbot` is the first Ansible role to read AWS Parameter Store, for the shared Cloudflare DNS token (`hardware/ansible`).
+
+## 2026-12-17
+* **Verification**: The owner signed off on PR 354 (review, 2026-12-18T03:49:08Z): `storage/cephfs`, [OpenMediaVault on one VM is the NAS](decisions/2026-12-17-one-nas-vm-for-shares-and-backups.md) and the superseded pod record.
+* **Decision**: The NAS is one OpenMediaVault VM: a 7.0+ kernel from trixie-backports for aes256k mounts, `share` subvolumes mounted by Ansible, shares and users in OMV's UI, Backrest (restic to B2) beside it. Settings in a dedicated NAS UI may stay on the host. Supersedes the Kubernetes Samba pod, which stays in git switched off ([OpenMediaVault on one VM is the NAS](decisions/2026-12-17-one-nas-vm-for-shares-and-backups.md)).
+* **Update**: `storage/cephfs`: SMB comes from the OMV VM; migration step 3 moves shares onto it.
+* **Update**: `cephfs_client` mounts a list of paths per host (`cephfs_client_mounts`, root by default) and fails early on a kernel older than 7.0; `omv` keeps its root mount until its shares move (`storage/cephfs` migration step 1).
+* **Verification**: The owner signed off on PR 376 (review, 2026-12-17T05:10:37Z): `gitops/external-secrets`.
+* **Update**: `gitops/external-secrets`: the example single-value name is now the shared `cloudflare/CF_DNS_API_TOKEN`; the Secret's key uses the same NAME, mapped with `env` when an app reads another variable.
+* **Verification**: The owner signed off on PR 374 (review, 2026-12-17T02:34:58Z): `gitops/external-secrets`.
+* **Update**: `gitops/external-secrets`: a single value goes under a logical group: the namespace by default, or e.g. the provider when several apps use its credentials (`cloudflare/TUNNEL_TOKEN`).
+* **Verification**: The owner signed off on PR 372 (review, 2026-12-17T02:01:28Z): `gitops/external-secrets`.
+* **Update**: `gitops/external-secrets`: a secret with one value is a plain parameter named `<namespace>/<ENV_VAR_NAME>`, read with `data`; JSON only for values a provider issues together (such as a B2 key), named after its Secret.
+
 ## 2026-12-16
 * **Update**: `cephfs_client` pins the Ceph client packages to `resolute-proposed` on Ubuntu 26.04, whose `-updates` still has ceph-common 20.2.0 (no aes256k). Temporary, until 20.2.4 is released there (`hardware/ansible`).
+* **Verification**: The owner signed off on PR 371 (review, 2026-12-16T02:13:28Z): `gitops/external-secrets`.
+* **Update**: `gitops/external-secrets`: a parameter is named after the Kubernetes Secret it becomes (the `ExternalSecret` shares the name through a YAML anchor), and its Data type is `text`, also for JSON.
+* **Verification**: The owner signed off on PR 362 (review, 2026-12-16T01:16:14Z).
+* **Update**: `security/secret-inventory` is now "Where secrets go": which kind of secret goes in which store, and only the secrets kept by hand outside code. Each secret's grant, revocation and scope belong in a comment where it is defined.
 
 ## 2026-12-14
 * **Verification**: The owner signed off on PR 359 (review, 2026-12-14T22:41:48Z): `storage/storage-classes` and [Longhorn backs up only volumes that opt in](decisions/2026-12-14-longhorn-backups-opt-in.md).
@@ -9,10 +33,13 @@
 * **Update**: `storage/storage-classes` says Longhorn backups are opt-in and points to `jobs.yaml` for how to label a PVC.
 
 ## 2026-12-13
+* **Verification**: The owner signed off on PR 354 (review, 2026-12-13T05:48:02Z): `storage/cephfs`, `security/secret-inventory`, and [Serve CephFS shares over SMB from a samba-container pod on Kubernetes](decisions/2026-12-12-smb-gateway-samba-container-on-kubernetes.md).
 * **Update**: LAN DNS is split: the UniFi gateway answers its own records first and forwards the rest of the domain to k8s-gateway (added 2026-12-13, tested with `dig`), so Talos apps need no hand-made records. An earlier version of `networking/ingress-and-dns` described this before it existed (`networking/ingress-and-dns`).
 * **Verification**: The owner signed off on this text of `networking/ingress-and-dns` in a review of PR 354 (2026-12-13T05:48:02Z), before it moved to its own PR.
 
 ## 2026-12-12
+* **Decision**: SMB shares of CephFS come from the Samba project's samba-server container with sambacc, deployed by Flux in Kubernetes (the Talos worker VMs today) and reaching CephFS through `vfs_ceph_new` as `client.smb`, the way Ceph's smb mgr module does under cephadm. Flatcar was ruled out because no channel's kernel reads aes256k keys ([Serve CephFS shares over SMB from a samba-container pod on Kubernetes](decisions/2026-12-12-smb-gateway-samba-container-on-kubernetes.md)).
+* **Update**: Added the `rook-ceph-pve/samba` app, switched off until its one-time setup is done (`storage/cephfs`, `security/secret-inventory`).
 * **Verification**: The owner signed off on PR 352 (review, 2026-12-12T05:33:56Z): `gitops/flux`, `overview`, `conventions`, `networking/cilium`, `networking/ingress-and-dns`, `networking/lan`, `security/exposure`, `security/identity`, `security/secret-inventory`, `storage/storage-classes`, `hardware/external-services`.
 * **Verification**: The owner verified [One Flux Kustomization per app, shared settings set once](decisions/2026-12-12-flux-kustomization-per-app.md) with a file comment on PR 352 (2026-12-12T05:32:28Z).
 * **Decision**: Keep one Flux Kustomization per app in the Talos cluster, with settings every app shares patched in once by `cluster-apps` ([One Flux Kustomization per app, shared settings set once](decisions/2026-12-12-flux-kustomization-per-app.md)).

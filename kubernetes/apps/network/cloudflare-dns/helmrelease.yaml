@@ -12,12 +12,13 @@ spec:
   values:
     fullnameOverride: *app
     provider: cloudflare
+    # Not envFrom: external-dns reads only CF_API_TOKEN (not CF_DNS_API_TOKEN), and the chart has no envFrom setting.
     env:
       - name: CF_API_TOKEN
         valueFrom:
           secretKeyRef:
-            name: &secret cloudflare-dns-secret
-            key: api-token
+            name: &secret cloudflare-dns-secret # externalsecret.yaml
+            key: CF_DNS_API_TOKEN
     extraArgs:
       - --cloudflare-dns-records-per-page=1000
       - --cloudflare-proxied

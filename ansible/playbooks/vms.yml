@@ -12,12 +12,16 @@
   roles:
     - nextcloud_aio
 
-# Tag a VM cephfs-client in Proxmox to mount CephFS. Each host mounts as its own cephx user
-# (client.<hostname>) unless its vars say otherwise; see roles/cephfs_client/defaults/main.yml.
-- name: CephFS clients
-  hosts: tag_cephfs_client
+# The OpenMediaVault NAS, named here rather than by a Proxmox tag: tags are for broad categories (OS, cephfs-client),
+# machine-specific roles are assigned by host name. certbot gets a Let's Encrypt certificate, and the omv role hooks it
+# into OMV's web UI. certbot needs an AWS session on the controller (aws CLI) to read the Cloudflare token; see
+# roles/certbot/defaults/main.yml.
+- name: OpenMediaVault
+  hosts: omv
   roles:
+    - certbot
     - cephfs_client
+    - omv
 
 # Docker's data directory on its own disk (roles/docker_data_disk) on VMs tagged docker-data. Adding the disk and
 # moving existing data are manual: NOTES.md, "Move Docker's data directory to its own disk".

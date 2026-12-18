@@ -26,7 +26,7 @@ ansible-playbook ansible/playbooks/k3s/site.yml
 | `playbooks/proxmox.yml` | Proxmox nodes (`pve`) and the backup server (`pbs`) |
 | `playbooks/ceph.yml` | Ceph extras on the Proxmox nodes (`pve_ceph`): the dashboard and RGW. Run after `proxmox.yml`, which sets up nginx |
 | `playbooks/update_all.yml` | `apt full-upgrade` one host at a time, rebooting where needed. Proxmox nodes go first (`pve_upgrade`) and wait for Ceph |
-| `playbooks/vms.yml` | Debian/Ubuntu VMs (`qemu_vm`, `common`), Nextcloud AIO's Caddy, CephFS mounts, and Docker data disks (`docker_data_disk`, hosts tagged `docker-data`) |
+| `playbooks/vms.yml` | Debian/Ubuntu VMs (`qemu_vm`, `common`), Nextcloud AIO's Caddy, OpenMediaVault and its web UI certificate (`certbot`, `omv`, on `omv`), CephFS mounts, and Docker data disks (`docker_data_disk`, hosts tagged `docker-data`) |
 | `playbooks/komodo.yml` | Komodo Core on `komodo`; Periphery as a systemd service on `tag_komodo_agent` VMs (both pull in `docker`) |
 | `playbooks/k3s/` | The k3s cluster |
 
@@ -44,7 +44,9 @@ Ansible reads `inventory/` in file-name order and merges it. A host that appears
   `tag_<tag>` (`-` becomes `_`), and all VMs are in `pve_vms`. `ansible_host` comes from the guest agent's LAN IPv4,
   or the VM is reached by name if there's no agent.
 
-To put a VM in a group, tag it in Proxmox: in `proxmox.tf` for VMs Terraform builds, in the UI for the rest.
+Tags are for broad categories that many VMs share (the OS, `cephfs-client`, `docker-data`): tag the VM in Proxmox, in `proxmox.tf`
+for VMs Terraform builds, in the UI for the rest. A role for one particular machine (e.g. `omv`) is assigned by naming the host
+in the playbook ([decision](../knowledge/decisions/2026-12-18-machine-roles-by-name-tags-for-categories.md)).
 
 Without `proxmox.sops.yaml`, or while Proxmox is down, Ansible warns that it can't parse `10-pve.proxmox.yml` and
 carries on with the static hosts. Lookups use paths relative to the repo root, so commands must run from there.
@@ -80,6 +82,20 @@ sops encrypt --filename-override ansible/proxmox.sops.yaml /tmp/p.yaml > ansible
 
 `roles/pve_ceph` runs Ceph RGW on the Proxmox nodes (`ceph.yml`). S3 users and buckets aren't managed by it. See [`roles/pve_ceph/README.md`](roles/pve_ceph/README.md).
 
+## Credentials from AWS Parameter Store
+
+Credentials that work from the internet live in AWS SSM Parameter Store, not in SOPS
+([Where secrets go](../knowledge/security/secret-inventory.md)). A role that needs one reads it on the controller with the
+`aws` CLI (Brewfile) and your own AWS session, so sign in first (`aws sso login`, or `AWS_PROFILE`). Today only
+`certbot` does, for the Cloudflare DNS token.
+
+## OpenMediaVault certificate
+
+`roles/certbot` gets a Let's Encrypt certificate by Cloudflare DNS-01 and renews it on certbot's own timer. On the NAS
+(`omv`, named in `vms.yml`), `roles/omv` adds a deploy hook that imports each new certificate into OMV
+([why](../knowledge/decisions/2026-12-18-omv-certificate-from-certbot-on-the-host.md)). After the first run, pick it once in
+OMV: System > Workbench, enable Secure connection, certificate `certbot <host>.<domain>`.
+
 ## CephFS mounts
 
 `roles/cephfs_client` mounts CephFS from the Proxmox Ceph cluster on VMs tagged `cephfs-client` (`vms.yml`).
@@ -93,7 +109,12 @@ ceph auth get-or-create client.omv mon 'allow r fsname=cephfs' mds 'allow rw fsn
   osd 'allow rw tag cephfs data=cephfs' --key-type=aes256k
 ```
 
-The kernel mount needs Linux 7.0+ on the client for an `aes256k` key. A host on an older kernel keeps an `aes` key until it's upgraded.
+A host mounts the root by default. To mount subvolumes instead, list them in `cephfs_client_mounts` (target path in the
+file system, mount point, and optionally `state: absent` to remove an old mount), and give the user caps for those paths
+only; [`inventory/host_vars/omv.yaml`](inventory/host_vars/omv.yaml) has an example.
+
+The kernel mount needs Linux 7.0+ on the client for an `aes256k` key, and the role fails early on an older kernel. A host on an
+older kernel keeps an `aes` key until it's upgraded. On `omv` (Debian 13), the trixie-backports kernel provides it.
 
 The keyring is read by `mount.ceph` in userspace too, so `ceph-common` must be 19.2.6+ or 20.2.4+. Debian trixie's own is Reef (18.2),
 so on trixie the role installs it from Proxmox's `ceph-tentacle` repository, and it fails early if the installed version is too old.
@@ -122,3 +143,6 @@ sops ansible/inventory/host_vars/komodo.sops.yaml   # check it, then commit
 For a new Core, write the file with `sops` and fill in random values. For the agents, create a privileged onboarding
 key in the Komodo UI (Settings > Onboarding) and save it as `komodo_periphery_onboarding_key` in
 `group_vars/tag_komodo_agent.sops.yaml`.
+
+All are LAN-only. To revoke: change the JWT and webhook secrets and restart Core; delete the onboarding key in the
+Komodo UI; change the database password in Mongo first, then here.

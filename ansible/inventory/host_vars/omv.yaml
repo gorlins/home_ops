@@ -1,1 +1,10 @@
 ansible_user: root
+
+# The NAS (knowledge/decisions/2026-12-17-one-nas-vm-for-shares-and-backups.md). It mounts the whole file system
+# until its shares move into `share` subvolumes (knowledge/storage/cephfs.md, migration step 3). Then list each
+# subvolume, mark the root mount absent, and narrow client.omv's caps to those paths in the Ceph dashboard:
+cephfs_client_mounts:
+  - target: /volumes/share/shoebox/e16f366f-2754-4fb1-81b1-9ccc187ea621
+    path: /var/mnt/shoebox
+  - target: /volumes/apps/paperless/f94e44e6-525a-404e-95f7-e43cabe3dedc
+    path: /var/mnt/paperless

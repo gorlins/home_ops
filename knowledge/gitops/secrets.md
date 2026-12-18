@@ -3,9 +3,9 @@ type: Platform Component
 title: Secrets
 description: How secrets are kept in git (SOPS, two age keys) and, for credentials that work from the internet, in AWS SSM Parameter Store via External Secrets.
 tags: [security, secrets, sops]
-generated: { by: "process:claude-code", at: "2026-12-12T04:32:35Z" }
+generated: { by: "process:claude-code", at: "2026-12-16T01:10:21Z" }
 verified:
-  - { by: "human:gorlins", at: "2026-11-30T03:28:29Z" }
+  - { by: "human:gorlins", at: "2026-12-16T01:16:14Z", x-home-ops-via: pr }
   - { by: "human:gorlins", at: "2026-12-12T04:36:06Z" }
 sources:
   - id: sops-config
@@ -34,7 +34,8 @@ The infra key never goes into a cluster. **Exception still to fix:** [`talos/tal
 Locally, the Flux key alone is in the gitignored `age.flux.key`, and `age.key` (the file `SOPS_AGE_KEY_FILE` points at) holds both
 private keys. Both are backed up offline. Only `age.flux.key` may be loaded into a cluster (see [`NOTES.md`](../../NOTES.md)).
 
-What each secret grants and how to revoke it is in [Secret inventory](../security/secret-inventory.md).
+Which kind of secret goes where is in [Where secrets go](../security/secret-inventory.md). What each secret grants and how to
+revoke it is in a comment where it is defined.
 
 ## Credentials that work from the internet: AWS SSM Parameter Store
 
@@ -49,7 +50,8 @@ with `key: <name>` and a Flux `dependsOn: external-secrets-stores`.
   ([External Secrets with AWS Parameter Store](external-secrets.md)). Terraform itself uses the admin's own AWS session.
 - **If AWS or the internet is unreachable,** existing Kubernetes Secrets stay as they are; only new or changed ones wait.
 - **Needed on the LAN is fine:** the Secret External Secrets writes stays in the cluster, so an outage only delays a cluster built from scratch.
-- Not yet used: no secret has moved yet, and the k3s cluster and Ansible don't read the store yet. The commented-out
+- The committed internet credentials move here one app per PR; see the known gaps in
+  [Where secrets go](../security/secret-inventory.md). The k3s cluster and Ansible don't read the store yet. The commented-out
   `externalsecret.yaml` files under `observability/` are template leftovers pointing at a `onepassword` store that never existed.
 
 # Decisions
