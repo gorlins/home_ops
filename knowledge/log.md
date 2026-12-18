@@ -7,6 +7,10 @@
 * **Update**: New `certbot` role (Let's Encrypt by Cloudflare DNS-01) and `omv` role (the hook into OMV), run together in `vms.yml` on `omv`, named in the playbook. `certbot` is the first Ansible role to read AWS Parameter Store, for the shared Cloudflare DNS token (`hardware/ansible`).
 
 ## 2026-12-17
+* **Verification**: The owner signed off on PR 354 (review, 2026-12-18T03:49:08Z): `storage/cephfs`, [OpenMediaVault on one VM is the NAS](decisions/2026-12-17-one-nas-vm-for-shares-and-backups.md) and the superseded pod record.
+* **Decision**: The NAS is one OpenMediaVault VM: a 7.0+ kernel from trixie-backports for aes256k mounts, `share` subvolumes mounted by Ansible, shares and users in OMV's UI, Backrest (restic to B2) beside it. Settings in a dedicated NAS UI may stay on the host. Supersedes the Kubernetes Samba pod, which stays in git switched off ([OpenMediaVault on one VM is the NAS](decisions/2026-12-17-one-nas-vm-for-shares-and-backups.md)).
+* **Update**: `storage/cephfs`: SMB comes from the OMV VM; migration step 3 moves shares onto it.
+* **Update**: `cephfs_client` mounts a list of paths per host (`cephfs_client_mounts`, root by default) and fails early on a kernel older than 7.0; `omv` keeps its root mount until its shares move (`storage/cephfs` migration step 1).
 * **Verification**: The owner signed off on PR 376 (review, 2026-12-17T05:10:37Z): `gitops/external-secrets`.
 * **Update**: `gitops/external-secrets`: the example single-value name is now the shared `cloudflare/CF_DNS_API_TOKEN`; the Secret's key uses the same NAME, mapped with `env` when an app reads another variable.
 * **Verification**: The owner signed off on PR 374 (review, 2026-12-17T02:34:58Z): `gitops/external-secrets`.
@@ -26,10 +30,13 @@
 * **Update**: `storage/storage-classes` says Longhorn backups are opt-in and points to `jobs.yaml` for how to label a PVC.
 
 ## 2026-12-13
+* **Verification**: The owner signed off on PR 354 (review, 2026-12-13T05:48:02Z): `storage/cephfs`, `security/secret-inventory`, and [Serve CephFS shares over SMB from a samba-container pod on Kubernetes](decisions/2026-12-12-smb-gateway-samba-container-on-kubernetes.md).
 * **Update**: LAN DNS is split: the UniFi gateway answers its own records first and forwards the rest of the domain to k8s-gateway (added 2026-12-13, tested with `dig`), so Talos apps need no hand-made records. An earlier version of `networking/ingress-and-dns` described this before it existed (`networking/ingress-and-dns`).
 * **Verification**: The owner signed off on this text of `networking/ingress-and-dns` in a review of PR 354 (2026-12-13T05:48:02Z), before it moved to its own PR.
 
 ## 2026-12-12
+* **Decision**: SMB shares of CephFS come from the Samba project's samba-server container with sambacc, deployed by Flux in Kubernetes (the Talos worker VMs today) and reaching CephFS through `vfs_ceph_new` as `client.smb`, the way Ceph's smb mgr module does under cephadm. Flatcar was ruled out because no channel's kernel reads aes256k keys ([Serve CephFS shares over SMB from a samba-container pod on Kubernetes](decisions/2026-12-12-smb-gateway-samba-container-on-kubernetes.md)).
+* **Update**: Added the `rook-ceph-pve/samba` app, switched off until its one-time setup is done (`storage/cephfs`, `security/secret-inventory`).
 * **Verification**: The owner signed off on PR 352 (review, 2026-12-12T05:33:56Z): `gitops/flux`, `overview`, `conventions`, `networking/cilium`, `networking/ingress-and-dns`, `networking/lan`, `security/exposure`, `security/identity`, `security/secret-inventory`, `storage/storage-classes`, `hardware/external-services`.
 * **Verification**: The owner verified [One Flux Kustomization per app, shared settings set once](decisions/2026-12-12-flux-kustomization-per-app.md) with a file comment on PR 352 (2026-12-12T05:32:28Z).
 * **Decision**: Keep one Flux Kustomization per app in the Talos cluster, with settings every app shares patched in once by `cluster-apps` ([One Flux Kustomization per app, shared settings set once](decisions/2026-12-12-flux-kustomization-per-app.md)).

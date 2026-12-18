@@ -1,0 +1,16 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ./secret.sops.yaml
+  - ./ocirepository.yaml
+  - ./helmrelease.yaml
+configMapGenerator:
+  # Shares and Samba settings, read by sambacc on every start (README.md).
+  - name: samba-config
+    files:
+      - ./config.json
+generatorOptions:
+  # The HelmRelease mounts these by name, and Reloader restarts Samba when they change.
+  disableNameSuffixHash: true

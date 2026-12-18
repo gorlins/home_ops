@@ -12,11 +12,24 @@ cephfs_client_user: "{{ inventory_hostname }}"
 cephfs_client_ceph_host: "{{ groups['proxmox'] | first }}"
 
 cephfs_client_fs: cephfs
-# Directory in the file system to mount, and where to mount it on this host.
+# What this host mounts: a list of {target, path, state}. target is the directory in the file system (a subvolume's
+# path, UUID included, as `ceph fs subvolume getpath` or the dashboard shows it), path is where it is mounted here, and
+# state is an ansible.posix.mount state ("mounted" by default; "absent" removes a mount and its fstab line).
+# The cephx user's caps must cover every target (see tasks/main.yml).
+#   cephfs_client_mounts:
+#     - target: /volumes/share/photos/<uuid>
+#       path: /srv/share/photos
+#     - target: /
+#       path: /mnt/cephfs
+#       state: absent
+# The default is the single mount below, which hosts set before the role took a list.
 cephfs_client_target: /
 cephfs_client_path: /mnt/cephfs
-# "mounted", "unmounted" or "absent" (ansible.posix.mount states).
 cephfs_client_mount_state: mounted
+cephfs_client_mounts:
+  - target: "{{ cephfs_client_target }}"
+    path: "{{ cephfs_client_path }}"
+    state: "{{ cephfs_client_mount_state }}"
 
 # Proxmox's Ceph repository for trixie hosts; keep it on the release the Proxmox nodes run.
 cephfs_client_proxmox_ceph_release: ceph-tentacle
