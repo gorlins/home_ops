@@ -19,12 +19,13 @@ services:
       TMPDIR: /tmp
       TZ: America/New_York
     volumes:
-      # Backrest's own state (config: plans, repos, users; data: its operation log; cache: restic's) on the CephFS
-      # subvolume apps/backrest, mounted by Ansible (host_vars/omv.yaml), not in Docker volumes: nothing here needs
-      # RBD's speed, and the state survives a rebuild of the VM. /tmp stays in the container.
+      # Backrest's persistent state (config: plans, repos, users; data: its operation log) on the CephFS subvolume
+      # apps/backrest, mounted by Ansible (host_vars/omv.yaml), so it survives a rebuild of the VM.
       - /var/mnt/backrest/config:/config
       - /var/mnt/backrest/data:/data
-      - /var/mnt/backrest/cache:/cache
+      # restic's cache is rebuilt from the repo when missing, so it is a Docker volume on the VM's own disk.
+      # /tmp stays in the container.
+      - cache:/cache
       # The B2 key, written by the backrest Ansible role from AWS Parameter Store.
       - /etc/backrest/secrets:/secrets:ro
       # The data to back up, at the same path as on the host. rslave so a CephFS mount that Ansible (re)mounts after
@@ -48,3 +49,6 @@ services:
 networks:
   public:
     external: true  # created by the traefik Ansible role
+
+volumes:
+  cache:

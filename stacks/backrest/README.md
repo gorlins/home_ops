@@ -16,7 +16,7 @@ Backblaze B2. Why it runs here and like this:
 
 1. **Docker on OMV:** in OMV's UI, install omv-extras, then the compose plugin, and install Docker from it.
 2. **Backrest's own subvolume:** create `backrest` in the `apps` group (dashboard), add its path to `client.omv`'s
-   caps (rw), and put the path in `host_vars/omv.yaml` (Docker creates the `config`, `data` and `cache` folders).
+   caps (rw), and put the path in `host_vars/omv.yaml` (Docker creates the `config` and `data` folders).
 3. **The cephx user:** create `client.backup` on a Proxmox node with read-only caps on the `share` and `apps`
    subvolume groups (the command is in the `cephfs_client` role's
    [tasks](../../ansible/roles/cephfs_client/tasks/main.yml); the role prints it if the user is missing).
