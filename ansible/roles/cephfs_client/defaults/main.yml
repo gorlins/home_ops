@@ -16,9 +16,8 @@ cephfs_client_fs: cephfs
 # What this host mounts: a list of {target, path, state, user, opts}. target is the directory in the file system (a
 # subvolume's path, UUID included, as `ceph fs subvolume getpath` or the dashboard shows it), path is where it is
 # mounted here, and state is an ansible.posix.mount state ("mounted" by default; "absent" removes a mount and its fstab
-# line). user is the cephx user for this mount (default cephfs_client_user), so one host can mount some paths as a
-# second, narrower user, e.g. a read-only one for backups. opts are mount options ("defaults" unless given; "ro" for
-# read-only). Each user's caps must cover its targets (see tasks/main.yml).
+# line). user is the cephx user for this mount (default cephfs_client_user); opts are mount options (default
+# "defaults"). Each user's caps must cover its targets (see tasks/main.yml).
 #   cephfs_client_mounts:
 #     - target: /volumes/share/photos/<uuid>
 #       path: /srv/share/photos

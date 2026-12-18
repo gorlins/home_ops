@@ -5,10 +5,6 @@
 #     osd 'allow rw tag cephfs data=cephfs' --key-type=aes256k
 # For a host that mounts subvolumes only, list each one instead of the root (the dashboard's Users page can edit caps):
 #   mds 'allow rw fsname=cephfs path=/volumes/share/photos/<uuid>, allow rw fsname=cephfs path=/volumes/...'
-# A read-only user (mounts with opts "ro"), such as omv's client.backup for Backrest, gets r instead of rw:
-#   ceph auth get-or-create client.backup mon 'allow r fsname=cephfs' \
-#     mds 'allow r fsname=cephfs path=/volumes/share, allow r fsname=cephfs path=/volumes/apps' \
-#     osd 'allow r tag cephfs data=cephfs' --key-type=aes256k
 # These are the caps `ceph fs authorize cephfs client.omv / rw` grants, but that command would make a key
 # with the cluster's preferred cipher, which is still the old aes. aes256k needs Linux 7.0+ on the client
 # for the kernel mount; an older kernel needs an aes key until it is upgraded.

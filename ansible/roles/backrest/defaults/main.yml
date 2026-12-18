@@ -1,14 +1,7 @@
-# Host side of the Backrest stack (stacks/backrest), which Komodo deploys. Backrest's plans and repositories are set
-# in its own UI; this role only puts the B2 key where the stack can read it.
-
-# Where the key files go. The stack mounts this directory read-only at /secrets, and each Backrest repository reads
-# the files with ${file:...} references in its environment (stacks/backrest/README.md).
+# Mounted read-only at /secrets by stacks/backrest; repositories read the files with ${file:...}.
 backrest_secrets_dir: /etc/backrest/secrets
 
-# The B2 application key restic uses through B2's S3 API, read on the controller from AWS SSM Parameter Store with
-# the admin's own AWS session (`aws` CLI), as the traefik role does. B2 keys work from the internet, so they live in
-# Parameter Store, not SOPS (knowledge/decisions/2026-12-12-internet-credentials-in-aws-parameter-store.md).
-# Enter both as SecureString parameters in the AWS console. Revoke the key in B2's console.
+# B2 application key (restic uses B2's S3 API), as SecureString parameters.
 backrest_b2_key_id_parameter: /home-ops/omv/B2_KEY_ID
 backrest_b2_application_key_parameter: /home-ops/omv/B2_APPLICATION_KEY
 backrest_aws_region: us-east-1  # keep in sync with aws.tf

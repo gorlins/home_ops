@@ -8,12 +8,10 @@ cephfs_client_mounts:
     path: /var/mnt/shoebox
   - target: /volumes/apps/paperless/f94e44e6-525a-404e-95f7-e43cabe3dedc
     path: /var/mnt/paperless
-  # Backrest's own state (stacks/backrest). client.omv's caps need rw on this path too.
-  # TODO: uncomment with the subvolume's path once apps/backrest is created.
+  # TODO: uncomment with the subvolume's path once apps/backrest is created (client.omv needs rw on it).
   # - target: /volumes/apps/backrest/<uuid>
   #   path: /var/mnt/backrest
-  # Read-only, as client.backup, for Backrest (stacks/backrest): whole subvolume groups, so a new subvolume is
-  # covered without a change here, and a separate key from the shares' client.omv
+  # Whole groups, so a new subvolume is backed up without a change here
   # (knowledge/decisions/2026-12-18-backrest-komodo-stack-with-its-own-mounts.md).
   - target: /volumes/share
     path: /mnt/backup/share

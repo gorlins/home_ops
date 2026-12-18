@@ -1,5 +1,4 @@
-# Writes the B2 key for the Backrest stack (stacks/backrest) from AWS SSM Parameter Store. A rotated key reaches
-# the host on the next run; restart the stack in Komodo afterwards only if Backrest has cached a failed repo.
+# Restart the stack after a key rotation only if Backrest has cached a failed repo.
 
 - name: Create the secrets directory
   become: true

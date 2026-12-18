@@ -6,7 +6,7 @@ tags: [decision, storage, cephfs, backup, docker, komodo]
 status: stable
 x-home-ops-decided: 2026-12-18
 x-home-ops-confidence: confirmed
-generated: { by: "process:claude-code", at: "2026-12-18T22:24:17Z" }
+generated: { by: "process:claude-code", at: "2026-12-18T23:57:37Z" }
 sources:
   - id: topic
     resource: ../storage/cephfs.md
@@ -30,20 +30,14 @@ backed up differently from how it is exposed over SMB.
 This record replaces only the Backrest part of the NAS record (where it runs, how it is deployed, what it reads). The
 rest of that record (OMV as the NAS, shares and users in its UI, Ansible mounts, B2 as the only target) stands.
 
-What was true then:
-
-- Talos 1.14 runs Linux 6.18, which can't kernel-mount CephFS with this cluster's aes256k keys; Talos 1.15 will.
-- The Kubernetes platform itself is still being decided (Talos or k3s), and Longhorn already backs up Kubernetes volumes.
-- `cephfs_client` mounted every path on a host as one cephx user.
-- Komodo deploys the other Docker stacks from `stacks/` in git. OMV's compose plugin keeps a stack's file in OMV's
-  database.
+Talos 1.14 runs Linux 6.18, which can't kernel-mount CephFS with this cluster's aes256k keys (Talos 1.15 will), and
+the Kubernetes platform itself is still being decided.
 
 # Decision drivers
 
 - Backups keep running when a cluster is down.
 - What gets backed up is chosen independently of what OMV shares, with its own key.
-- Settings in a UI built for the job (Backrest's plans and repos) may live on the host; the rest is in git.
-- Credentials that work from the internet (the B2 key) live in AWS Parameter Store.
+- Deployed from git like the other stacks.
 
 # Considered options
 
@@ -56,22 +50,14 @@ What was true then:
 
 **Option 3** (the owner, 2026-12-18).
 
-- **Deploy:** [`stacks/backrest`](../../stacks/backrest) in git, deployed by Komodo like the other stacks. `omv` joins
-  the Periphery agents by name (`komodo_agents` in the static inventory: it isn't built by Terraform, so it has no
-  tag). Its Docker stays OMV's (compose plugin); `komodo_periphery` skips its own Docker install there.
-- **What it reads:** Ansible mounts the whole `share` and `apps` subvolume groups **read-only** under `/mnt/backup` as
-  `client.backup`, a cephx user with `r` caps on those two paths only. `cephfs_client` now takes a user and mount
-  options per mount. Plans in Backrest pick paths under those mounts, so a new subvolume is backed up without an Ansible
-  change, and nothing about SMB users or OMV's shared folders applies: Backrest runs as root in its container.
-- **Exception to [every mount is a subvolume](2026-12-11-cephfs-mounts-are-subvolumes-grouped-by-data-type.md):** these
-  two mounts are whole groups. They are read-only and for backups only; listing every subvolume would make each new
-  one an Ansible change before it is backed up.
+- **Own read-only mounts:** Backrest reads the whole `share` and `apps` groups read-only as `client.backup`, so
+  what is backed up doesn't depend on OMV's shares or SMB users, and a new subvolume is covered without a change.
+  This is an exception to [every mount is a subvolume](2026-12-11-cephfs-mounts-are-subvolumes-grouped-by-data-type.md):
+  listing each subvolume would make every new one an Ansible change before it is backed up.
 - **Live paths, not snapshots:** the NAS record said to back up from CephFS `.snap`. Snapshot names change with each
-  schedule run, which defeats restic's change detection, and a read-only user can't make its own. Plans read live
-  paths; databases are backed up from their apps' own dumps.
-- **Secrets:** the `backrest` Ansible role writes the B2 key from Parameter Store to `/etc/backrest/secrets` on `omv`,
-  mounted read-only in the container. Backrest's repo settings read it with `${file:/secrets/...}`, so the key isn't
-  in its config. The restic repo password stays in Backrest's config and is backed up offline.
+  run, which defeats restic's change detection, and a read-only user can't make its own.
+- **State on CephFS:** Backrest's config and operation log live on the subvolume `apps/backrest`, which survives a
+  rebuilt VM and is itself backed up; restic's cache is ephemeral and stays in a Docker volume.
 
 Why not the others:
 
@@ -84,16 +70,10 @@ Why not the others:
 
 # Consequences
 
-- Good: the stack is in git and deployed like every other. Its persistent state (UI settings, operation log) lives on
-  the CephFS subvolume `apps/backrest`, so a rebuilt VM picks it up and the read-only `apps` mount backs it up too.
-  The owner keeps persistent data on CephFS, which is more portable than an RBD disk; ephemeral data such as restic's
-  cache stays in a Docker volume.
-- Good: backup scope is independent of SMB, with its own read-only key; new subvolumes are covered automatically.
-- Bad: `omv` now runs Komodo Periphery beside OMV, and Docker there is installed by OMV, not Ansible.
+- Good: deployed from git like every other stack, independent of any cluster.
+- Bad: `omv` runs Komodo Periphery beside OMV, with Docker installed by OMV rather than Ansible.
 - Bad: read-only sources mean restores go to a download or a scratch path, not in place.
-- The UI is served at `backrest.<domain>` by the host's Traefik ([decision](2026-12-18-traefik-on-each-docker-host.md)).
 
 # Confirmation
 
-`stacks/backrest` runs on `omv` through Komodo, its sources are the read-only `client.backup` mounts under
-`/mnt/backup`, and no B2 key appears in git or in Backrest's config.
+Backrest runs on `omv` through Komodo and its sources are the read-only `client.backup` mounts.
