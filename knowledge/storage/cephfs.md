@@ -3,7 +3,7 @@ type: Platform Component
 title: CephFS layout
 description: How the Proxmox CephFS file system is shared between Proxmox, the NAS, Docker hosts and Kubernetes, and the plan to put every non-Proxmox mount in a subvolume grouped by data type.
 tags: [storage, ceph, cephfs, proxmox, migration]
-generated: { by: "process:claude-code", at: "2026-12-18T22:14:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-18T22:24:17Z" }
 verified:
   - { by: "human:gorlins", at: "2026-12-18T03:49:08Z", x-home-ops-via: pr }
   - { by: "human:gorlins", at: "2026-12-13T05:48:02Z", x-home-ops-via: pr }

@@ -3,7 +3,7 @@ type: Backlog
 title: Open questions and loose ends
 description: Migrations in progress, decisions still to make, and the few facts worth recording.
 tags: [backlog]
-generated: { by: "process:claude-code", at: "2026-12-18T22:14:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-18T22:24:17Z" }
 verified:
   - { by: "human:gorlins", at: "2026-12-18T22:22:25Z", x-home-ops-via: pr }
   - { by: "human:gorlins", at: "2026-12-18T03:48:12Z", x-home-ops-via: pr }

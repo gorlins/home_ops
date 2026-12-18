@@ -6,7 +6,7 @@ tags: [decision, storage, cephfs, backup, docker, komodo]
 status: stable
 x-home-ops-decided: 2026-12-18
 x-home-ops-confidence: confirmed
-generated: { by: "process:claude-code", at: "2026-12-18T22:14:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-18T22:24:17Z" }
 sources:
   - id: topic
     resource: ../storage/cephfs.md
