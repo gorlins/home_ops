@@ -6,7 +6,7 @@ tags: [decision, storage, ceph, cephfs, smb, backup, nas]
 status: draft
 x-home-ops-decided: 2026-12-17
 x-home-ops-confidence: inferred
-generated: { by: "process:claude-code", at: "2026-12-18T01:01:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-18T01:06:00Z" }
 sources:
   - id: topic
     resource: ../storage/cephfs.md
@@ -79,6 +79,7 @@ What earlier work established (December 2026):
 4. **ansible-nas** (an Ansible playbook of NAS and homelab containers on Ubuntu).
 5. **TrueNAS SCALE.**
 6. **Stateless Samba pod on Kubernetes** (PR 354), with backups as Kubernetes CronJobs.
+7. **An immutable OS + Cockpit** on a dedicated VM: Fedora CoreOS, openSUSE MicroOS, Flatcar or Ubuntu Core.
 
 # Outcome
 
@@ -107,6 +108,14 @@ Why not the others:
 - **3, 45Drives modules:** the share UI option 2 lacks, but no support for current Ubuntu releases.
 - **4, ansible-nas:** a large catalogue of apps built around local disks; a second, unfamiliar Ansible layout.
 - **5, TrueNAS SCALE:** an appliance built on local ZFS pools; no supported way to add a Ceph client.
+- **7, an immutable OS:** checked for the komodo rebuild in December 2026
+  (`apps/compose-stacks.md`). Flatcar's kernel (6.18) can't
+  mount with aes256k keys. Fedora CoreOS has a new enough kernel but no `ceph-common`, Samba or Cockpit in the base
+  image; each would be layered with `rpm-ostree` or run as a container, and config applies only on first boot, so a
+  change means a rebuild. MicroOS ships Cockpit and a new kernel, but its `ceph-common` is too old for aes256k keys.
+  Ubuntu Core runs only snaps, with no Samba or Cockpit snaps to build a NAS from. None of them has a share UI. An
+  immutable host suits interchangeable nodes, not a NAS whose value is a UI that keeps settings on the host; the
+  owner reversed the same choice for komodo for the same reason.
 - **6, the pod:** clean, but SMB fails with the cluster, no Home VLAN NIC, root-read caps until Talos 1.15, and no
   place for backups or a UI.
 
