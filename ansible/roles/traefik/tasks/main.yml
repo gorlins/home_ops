@@ -51,6 +51,33 @@
   ansible.builtin.apt:
     pkg: python3-docker
 
+# TODO: remove these tasks once no host still runs the Traefik that gorlins/home_server's `traefik` role deployed.
+# That role ran a compose project from /etc/traefik (docker-compose.yml, .env with the Cloudflare token, traefik.yml)
+# outside Komodo. It holds ports 80 and 443, so it has to stop before the Komodo stack can start. Its `traefik_certs`
+# volume is left in place; delete it by hand once the new stack has issued its certificate.
+- name: Look for the Traefik compose project from home_server
+  become: true
+  ansible.builtin.stat:
+    path: /etc/traefik/docker-compose.yml
+  register: traefik_legacy_compose
+
+- name: Stop the Traefik compose project from home_server
+  become: true
+  community.docker.docker_compose_v2:
+    project_src: /etc/traefik
+    state: absent
+  when: traefik_legacy_compose.stat.exists
+
+- name: Remove the files of the Traefik compose project from home_server
+  become: true
+  ansible.builtin.file:
+    path: "/etc/traefik/{{ item }}"
+    state: absent
+  loop:
+    - docker-compose.yml
+    - .env
+    - traefik.yml
+
 # Stacks that Traefik routes join this network (as external: true). Traefik itself uses the host's network, so no
 # stack creates it.
 - name: Create the public network
