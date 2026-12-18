@@ -4,5 +4,8 @@ ansible_user: root
 # until its shares move into `share` subvolumes (knowledge/storage/cephfs.md, migration step 3). Then list each
 # subvolume, mark the root mount absent, and narrow client.omv's caps to those paths in the Ceph dashboard:
 # cephfs_client_mounts:
-#   - { target: /volumes/share/<name>/<uuid>, path: /srv/share/<name> }
-#   - { target: /, path: /mnt/cephfs, state: absent }
+#   - target: /volumes/share/<name>/<uuid>
+#     path: /srv/share/<name>
+#   - target: /
+#     path: /mnt/cephfs
+#     state: absent

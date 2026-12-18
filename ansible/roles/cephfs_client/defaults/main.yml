@@ -17,8 +17,11 @@ cephfs_client_fs: cephfs
 # state is an ansible.posix.mount state ("mounted" by default; "absent" removes a mount and its fstab line).
 # The cephx user's caps must cover every target (see tasks/main.yml).
 #   cephfs_client_mounts:
-#     - { target: /volumes/share/photos/<uuid>, path: /srv/share/photos }
-#     - { target: /, path: /mnt/cephfs, state: absent }
+#     - target: /volumes/share/photos/<uuid>
+#       path: /srv/share/photos
+#     - target: /
+#       path: /mnt/cephfs
+#       state: absent
 # The default is the single mount below, which hosts set before the role took a list.
 cephfs_client_target: /
 cephfs_client_path: /mnt/cephfs
