@@ -15,7 +15,7 @@
 # The OpenMediaVault NAS, named here rather than by a Proxmox tag: tags are for broad categories (OS, cephfs-client),
 # machine-specific roles are assigned by host name. backrest writes the B2 key for the Backrest stack, which Komodo
 # deploys (playbooks/komodo.yml); it needs an AWS session on the controller (aws CLI) to read Parameter Store.
-# OMV's web UI certificate now comes from Traefik (playbooks/traefik.yml). certbot and the omv role's hook into OMV's
+# OMV's web UI certificate now comes from Traefik (stacks/traefik, playbooks/traefik.yml). certbot and the omv role's hook into OMV's
 # RPC are off but kept as a reference for importing a certificate into OMV
 # (knowledge/decisions/2026-12-18-traefik-on-each-docker-host.md). Once Traefik serves the UI, disable the certbot
 # timer on omv (`systemctl disable --now certbot.timer`) so renewals stop calling the hook.

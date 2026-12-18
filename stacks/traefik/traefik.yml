@@ -1,4 +1,4 @@
-# {{ ansible_managed }} (ansible/roles/traefik). Traefik's static config.
+# Traefik's static config, the same on every host (compose.yaml).
 entryPoints:
   web:
     address: ":80"
@@ -13,11 +13,11 @@ entryPoints:
       tls:
         certResolver: leresolver
         domains:
-          - main: "{{ home_domain }}"
-            sans: ["*.{{ home_domain }}"]
+          - main: "soybagel.com"
+            sans: ["*.soybagel.com"]
 
 log:
-  level: "{{ traefik_log_level }}"
+  level: ERROR
 
 # No dashboard: it has no login of its own (see knowledge/security/exposure.md for the cluster's).
 api:
@@ -27,8 +27,9 @@ providers:
   docker:
     exposedByDefault: false
     network: public
+  # Routes to services on the host outside Docker, written by Ansible (traefik_host_routes).
   file:
-    filename: /etc/traefik/dynamic.yml
+    directory: /etc/traefik/dynamic
     watch: true
 
 certificatesResolvers:

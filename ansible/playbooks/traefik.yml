@@ -1,9 +1,10 @@
-# Traefik on each Docker host (roles/traefik; knowledge/decisions/2026-12-18-traefik-on-each-docker-host.md).
+# Per-host files for the Traefik stack (roles/traefik; stacks/traefik, deployed by Komodo;
+# knowledge/decisions/2026-12-18-traefik-on-each-docker-host.md).
 #   ansible-playbook ansible/playbooks/traefik.yml [--limit <host>]
 # Needs an AWS session on the controller (aws CLI) to read the Cloudflare token from Parameter Store.
 
 # TODO: widen to komodo_agents:komodo once docker and komodo move off the private repo's Traefik role, which runs
-# the same project in /etc/traefik (its stacks' labels already match: network `public`, resolver `leresolver`).
+# its own Traefik from /etc/traefik (its stacks' labels already match: network `public`, resolver `leresolver`).
 - name: Traefik
   hosts: omv
   roles:

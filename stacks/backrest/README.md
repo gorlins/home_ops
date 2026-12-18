@@ -7,7 +7,7 @@ Backblaze B2. Why it runs here and like this:
 | Piece | Where it is set |
 |-------|-----------------|
 | The container | [`compose.yaml`](compose.yaml), deployed by Komodo to the `omv` server |
-| HTTPS | The host's Traefik ([`traefik`](../../ansible/roles/traefik) role), by the labels in `compose.yaml` |
+| HTTPS | The host's Traefik ([`stacks/traefik`](../traefik)), by the labels in `compose.yaml` |
 | What it can read | Read-only CephFS mounts under `/mnt/backup`, as `client.backup` ([`host_vars/omv.yaml`](../../ansible/inventory/host_vars/omv.yaml), [`cephfs_client`](../../ansible/roles/cephfs_client)) |
 | The B2 key | AWS Parameter Store, written to `/etc/backrest/secrets` by the [`backrest`](../../ansible/roles/backrest) role |
 | Plans, repositories, schedules, retention, UI users | Backrest's UI, kept in its `config` volume |
@@ -26,7 +26,7 @@ Backblaze B2. Why it runs here and like this:
    ansible-playbook ansible/playbooks/komodo.yml --limit omv   # Komodo Periphery on omv
    ```
 5. **Komodo:** create a Stack on server `omv` from this repo, run directory `stacks/backrest`, and deploy it.
-6. **Backrest** (`https://backrest.<domain>`, through the host's Traefik: run `playbooks/traefik.yml` first and add a
+6. **Backrest** (`https://backrest.<domain>`, through the host's Traefik: set it up first ([`stacks/traefik`](../traefik/README.md)) and add a
    LAN DNS record for `backrest` pointing at omv): create the admin user, then add the repository:
    - URI: `s3:https://s3.<region>.backblazeb2.com/<bucket>/<path>` (restic recommends B2's S3 API over its native
      B2 backend)

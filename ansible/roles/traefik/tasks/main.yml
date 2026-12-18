@@ -1,4 +1,4 @@
-# Traefik as a compose project in /etc/traefik. Ansible, not Komodo, deploys it: Komodo's own UI is routed through it.
+# Per-host files for the Traefik stack (stacks/traefik), which Komodo deploys. Run before the stack's first deploy.
 
 - name: Check that Docker is installed
   ansible.builtin.stat:
@@ -10,13 +10,17 @@
     that: traefik_docker.stat.exists
     fail_msg: "{{ inventory_hostname }} has no Docker; install it first (the docker role, or OMV's compose plugin on omv)."
 
-- name: Create /etc/traefik
+- name: Create /etc/traefik and its routes directory
   become: true
   ansible.builtin.file:
-    path: /etc/traefik
+    path: "{{ item }}"
     state: directory
     mode: "0755"
+  loop:
+    - /etc/traefik
+    - /etc/traefik/dynamic
 
+# Traefik reads it only at start: after a change, redeploy the stack in Komodo.
 - name: Write the Cloudflare token
   become: true
   vars:
@@ -32,36 +36,19 @@
     group: root
     mode: "0600"
   no_log: true
-  notify: Restart traefik
 
-- name: Write the static config
+# Watched by Traefik: changes apply without a redeploy.
+- name: Write the routes to services outside Docker
   become: true
   ansible.builtin.template:
-    src: traefik.yml
-    dest: /etc/traefik/traefik.yml
+    src: dynamic.yml
+    dest: /etc/traefik/dynamic/host-routes.yml
     mode: "0644"
-  notify: Restart traefik
 
-# dynamic.yml is watched, so its changes apply without a restart.
-- name: Write the routes and the compose file
-  become: true
-  ansible.builtin.template:
-    src: "{{ item }}"
-    dest: /etc/traefik/{{ item }}
-    mode: "0644"
-  loop:
-    - dynamic.yml
-    - compose.yaml
-
-# Stacks that Traefik routes join this network (as external: true). Traefik itself uses the host's network, so its
-# compose project can't create it.
+# Stacks that Traefik routes join this network (as external: true). Traefik itself uses the host's network, so no
+# stack creates it.
 - name: Create the public network
   become: true
   ansible.builtin.shell: docker network inspect public >/dev/null 2>&1 || { docker network create public && echo created; }
   register: traefik_network
   changed_when: "'created' in traefik_network.stdout"
-
-- name: Start Traefik
-  become: true
-  community.docker.docker_compose_v2:
-    project_src: /etc/traefik

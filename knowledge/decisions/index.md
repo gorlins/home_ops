@@ -15,7 +15,7 @@ How to add one: [Recording decisions](../okf/decision-records.md).
 # Hosts
 
 * [Machine-specific roles by host name; Proxmox tags for categories](2026-12-18-machine-roles-by-name-tags-for-categories.md) - A role for one particular VM is assigned by naming the host in the playbook; Proxmox tags only mark broad categories many VMs share (OS, cephfs-client, docker-data).
-* [Traefik on each Docker host, in front of OMV's UI and plugins too](2026-12-18-traefik-on-each-docker-host.md) - Every Docker host runs its own Traefik from one Ansible role (wildcard certificate by DNS-01, label routes plus host services); on omv it serves OMV's UI, its plugins and Backrest; supersedes certbot plus the OMV RPC hook.
+* [Traefik on each Docker host, in front of OMV's UI and plugins too](2026-12-18-traefik-on-each-docker-host.md) - Every Docker host runs its own Traefik from one Komodo stack in git, with per-host files (token, host routes) from Ansible; on omv it serves OMV's UI, its plugins and Backrest; supersedes certbot plus the OMV RPC hook.
 
 # Security
 

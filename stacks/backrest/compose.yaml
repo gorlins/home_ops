@@ -34,7 +34,7 @@ services:
         read_only: true
         bind:
           propagation: rslave
-    # The UI is served by the host's Traefik (ansible/roles/traefik) at backrest.<domain>, with no port of its own.
+    # The UI is served by the host's Traefik (stacks/traefik) at backrest.<domain>, with no port of its own.
     networks:
       - public
     labels:

@@ -1,18 +1,20 @@
 ---
 type: Decision
 title: Traefik on each Docker host, in front of OMV's UI and plugins too
-description: "Every Docker host runs its own Traefik from one Ansible role (wildcard certificate by Cloudflare DNS-01, routes from container labels and a list of host services); on omv it takes 443 and serves OMV's UI, its plugins and Backrest; supersedes certbot plus the OMV RPC hook."
+description: "Every Docker host runs its own Traefik from one Komodo stack in git, with per-host files (Cloudflare token, routes to host services) from Ansible; on omv it takes 443 and serves OMV's UI, its plugins and Backrest; supersedes certbot plus the OMV RPC hook."
 tags: [decision, networking, tls, docker, nas, ansible]
 status: stable
 x-home-ops-decided: 2026-12-18
 x-home-ops-confidence: confirmed
 x-home-ops-supersedes: [2026-12-18-omv-certificate-from-certbot-on-the-host.md]
-generated: { by: "process:claude-code", at: "2026-12-18T13:20:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-18T14:22:00Z" }
 sources:
   - id: role
     resource: ../../ansible/roles/traefik
   - id: playbook
     resource: ../../ansible/playbooks/traefik.yml
+  - id: stack
+    resource: ../../stacks/traefik
   - id: topic
     resource: ../hardware/ansible.md
   - id: omv-filebrowser
@@ -45,12 +47,17 @@ own labels expect it.
 depend on another host being up. It is also the pattern the other Docker hosts already follow, so porting the private
 repo's role covers them too.
 
-- The [`traefik`](../../ansible/roles/traefik) role runs Traefik as a compose project in `/etc/traefik`, deployed by
-  Ansible rather than Komodo (Komodo's own UI is behind it). The Cloudflare token comes from Parameter Store, as certbot's
-  did. No dashboard (no login of its own); HTTP redirects to HTTPS; the wildcard certificate is the default for every
+- **Split between Komodo and Ansible** (the owner): what is the same on every host, the compose file and Traefik's
+  static config, is one stack in git ([`stacks/traefik`](../../stacks/traefik)) that Komodo deploys as one Stack per
+  host. What differs per host is written by the [`traefik`](../../ansible/roles/traefik) role under `/etc/traefik`: the
+  Cloudflare token from Parameter Store (as certbot's was), the routes to services outside Docker, and the `public`
+  network. Komodo's own UI is behind the komodo host's Traefik, but Core's local Periphery doesn't go through it, so
+  Komodo can still redeploy a broken Traefik there; other agents reconnect once it is back.
+- No dashboard (no login of its own); HTTP redirects to HTTPS; the wildcard certificate is the default for every
   router.
 - Traefik uses the host's network, so services on the host outside Docker (OMV's nginx, its podman plugins) are at
-  `localhost`; containers are reached on the `public` network.
+  `localhost`; containers are reached on the `public` network. Host routes are in a watched directory, so a change
+  applies without a redeploy.
 - Services on a host outside Docker are listed in `traefik_host_routes` and served through the file provider. On `omv`:
   OMV's UI (moved to plain HTTP on 8081) and the File Browser plugin (3670). More plugins are one list entry each, after
   they are enabled in OMV's UI on a free port without a certificate.
@@ -75,7 +82,7 @@ Why not the others:
 - Bad: the Cloudflare token stays on the NAS's disk, as with certbot.
 - Bad: each new name needs a LAN DNS record pointing at its host (k8s-gateway answers only for the Talos cluster).
 - Moving OMV over is a one-time sequence: set OMV's UI to port 8081 with secure connection off (System > Workbench),
-  run `playbooks/traefik.yml --limit omv`, then disable the certbot timer on `omv`.
+  run `playbooks/traefik.yml --limit omv`, deploy the Stack from Komodo, then disable the certbot timer on `omv`.
 
 # Confirmation
 
