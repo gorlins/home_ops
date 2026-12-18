@@ -1,9 +1,9 @@
 ---
 type: Platform Component
 title: CephFS layout
-description: How the Proxmox CephFS file system is shared between Proxmox, NAS gateways, Docker hosts and Kubernetes, and the plan to put every non-Proxmox mount in a subvolume grouped by data type.
+description: How the Proxmox CephFS file system is shared between Proxmox, the NAS, Docker hosts and Kubernetes, and the plan to put every non-Proxmox mount in a subvolume grouped by data type.
 tags: [storage, ceph, cephfs, proxmox, migration]
-generated: { by: "process:claude-code", at: "2026-12-13T04:47:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-18T01:09:00Z" }
 verified:
   - { by: "human:gorlins", at: "2026-12-13T05:48:02Z", x-home-ops-via: pr }
   - { by: "human:gorlins", at: "2026-12-12T03:47:43Z", x-home-ops-via: pr }
@@ -45,7 +45,6 @@ directories at the root.
 | Docker hosts `docker`, `komodo` | `client.docker` (shared) | The whole `apps` subvolume group, at `/mnt/app_data` | Private repo's `cephfs_client` role (not ported yet) |
 | Paperless stack | (via the Docker host) | Subvolume `apps/paperless`, by its UUID path | [`stacks/paperless`](../../stacks/paperless/docker-compose.yml) |
 | `nextcloud-aio` | `client.nextcloud` | Subvolume `apps/nextcloud`, at `/mnt/ncdata` (AIO's datadir, which can't move) | Private repo's `cephfs_client` role |
-| SMB gateway `samba` (Talos pod, not deployed until its one-time setup is done) | `client.smb` | Each share's subvolume in `share`, through libcephfs (no kernel mount) | [`kubernetes/apps/rook-ceph-pve/samba`](../../kubernetes/apps/rook-ceph-pve/samba) |
 | Rook / Ceph CSI on Talos (external cluster) | `client.csi-cephfs-*` | Whatever subvolume group the import script was given (default `csi`) | [`import-external-cluster.sh`](../../scripts/rook/import-external-cluster.sh), run by hand; no CephFS PVC is defined in git (Immich uses `ceph-rbd`) |
 | Old Docker Swarm data | `client.admin` (old) | `/docker` at the root (homepage, an older Paperless) | Private repo, `portainer_swarm` and `homepage` roles; probably unused |
 
@@ -92,13 +91,14 @@ cephfs:/
 
 ## SMB/NFS gateways
 
-SMB shares come from one gateway, the `samba` app on the Talos cluster ([README](../../kubernetes/apps/rook-ceph-pve/samba/README.md)):
-the Samba project's `samba-server` container, configured by sambacc on every start, as Ceph's `smb` mgr module does under
-cephadm. Shares are listed in its `config.json`, one per `share` subvolume; users are in its SOPS secret. Samba reaches
-each subvolume through `vfs_ceph_new` as `client.smb`, which can write anywhere in the `share` group and read the root's
-metadata (the module mounts the root first), and nothing else. It needs no admin key and no kernel mount, so the Talos
-kernel's lack of aes256k support doesn't matter. `omv` still serves the older shares from the root until they move
-(step 3 below); `alexandria` and its 45Drives plugins are superseded. NFS has no gateway yet.
+The NAS is one OpenMediaVault VM ([decision](../decisions/2026-12-17-one-nas-vm-for-shares-and-backups.md)). Ansible's
+`cephfs_client` role mounts the `share` subvolumes on it with kernel CephFS (the Proxmox kernel from omv-extras reads
+aes256k keys), under a cephx user whose caps list those paths only. SMB shares and users are set up in OMV's UI on those
+mounts, and Backrest on the same VM backs them up with restic to B2. Today `omv` still mounts the root and serves the
+older shares from it until they move (step 3 below). The Kubernetes `samba` app
+([README](../../kubernetes/apps/rook-ceph-pve/samba/README.md)) was the earlier plan; it stays in git switched off, as a
+reference for running Samba without a host. `alexandria` and its 45Drives plugins are superseded. NFS has no gateway
+yet.
 
 # Migration plan
 
@@ -114,8 +114,8 @@ Each step stands on its own and leaves everything working. Data moves are one-of
 3. **Shared data.** Copy each shared directory still outside `share` into its own new subvolume in `share`, one at a
    time (rsync, check, delete the source), so the cluster never needs room for more than one extra copy. Lower priority;
    nothing breaks while it waits. (Renaming a directory into `/volumes` and letting the mgr adopt it as a "legacy"
-   subvolume would avoid the copy, but leaves a v1 subvolume on a compatibility path.) Serve each one from the `samba`
-   gateway, then point what `omv` still does (restic backups) at those subvolumes instead of the root.
+   subvolume would avoid the copy, but leaves a v1 subvolume on a compatibility path.) Mount each one on the NAS VM
+   and serve it from OMV, back it up with Backrest, and once nothing is left at the root, drop the NAS's root mount.
 4. **Kubernetes.** Confirm the CSI group's name and that it holds only CSI volumes. If CephFS PVCs are wanted
    (shared RWX volumes), add the `cephfs` StorageClass to git.
 
@@ -123,6 +123,6 @@ At the end, only Proxmox mounts the root, and every other mount is one subvolume
 
 # Decisions
 
-- [Serve CephFS shares over SMB from a samba-container pod on Kubernetes](../decisions/2026-12-12-smb-gateway-samba-container-on-kubernetes.md) (2026-12-12)
+- [OpenMediaVault on one VM is the NAS](../decisions/2026-12-17-one-nas-vm-for-shares-and-backups.md) (2026-12-17)
 - [Every CephFS mount is a subvolume, grouped by data type](../decisions/2026-12-11-cephfs-mounts-are-subvolumes-grouped-by-data-type.md) (2026-12-11)
 - [One CephFS file system, and Proxmox keeps its defaults](../decisions/2026-12-11-one-cephfs-proxmox-keeps-defaults.md) (2026-12-11)

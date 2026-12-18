@@ -1,5 +1,10 @@
 # samba: SMB shares of CephFS subvolumes
 
+> **Not deployed, kept as a reference.** The NAS is an OpenMediaVault VM instead
+> ([decision](../../../../knowledge/decisions/2026-12-17-one-nas-vm-for-shares-and-backups.md)): it needed backups and a
+> UI on the same machine, and a NIC on the Home VLAN. This app shows how to run Samba from CephFS with no host at all,
+> the way Ceph's `smb` module does, if that is wanted again.
+
 Serves subvolumes from the `share` group of the Proxmox CephFS over SMB, with nothing to manage on a host. It is the
 same container and config tool that Ceph's own `smb` mgr module deploys under cephadm, which Proxmox doesn't have:
 

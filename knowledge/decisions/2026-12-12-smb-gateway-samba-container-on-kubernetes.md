@@ -1,12 +1,13 @@
 ---
 type: Decision
-title: Serve CephFS shares over SMB from a samba-container pod on Kubernetes
-description: SMB shares of `share` subvolumes come from the Samba project's samba-server container with sambacc, run by Flux in Kubernetes (today the Talos cluster's worker VMs, namespace rook-ceph-pve) and reaching CephFS through vfs_ceph_new as client.smb; no NAS VM.
+title: "Superseded: Serve CephFS shares over SMB from a samba-container pod on Kubernetes"
+description: "Superseded by 2026-12-17-one-nas-vm-for-shares-and-backups.md (OMV is the NAS). Was: SMB shares of `share` subvolumes come from the Samba project's samba-server container with sambacc, run by Flux in Kubernetes (today the Talos cluster's worker VMs, namespace rook-ceph-pve) and reaching CephFS through vfs_ceph_new as client.smb; no NAS VM."
 tags: [decision, storage, ceph, cephfs, smb]
-status: stable
+status: deprecated
+superseded_by: 2026-12-17-one-nas-vm-for-shares-and-backups.md
 x-home-ops-decided: 2026-12-12
 x-home-ops-confidence: confirmed
-generated: { by: "process:claude-code", at: "2026-12-13T05:18:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-18T01:09:00Z" }
 verified:
   - { by: "human:gorlins", at: "2026-12-13T05:48:02Z", x-home-ops-via: pr }
 sources:

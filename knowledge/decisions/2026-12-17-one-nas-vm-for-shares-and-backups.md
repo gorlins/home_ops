@@ -1,12 +1,13 @@
 ---
 type: Decision
-title: "Proposed: OpenMediaVault on one VM is the NAS (shares, backups, UI)"
-description: "Draft, not decided: one OMV VM serves CephFS share subvolumes over SMB from its UI, with the Proxmox kernel for aes256k mounts and Backrest (restic to B2) beside it; Ubuntu + Cockpit is the fallback; replaces the Kubernetes SMB pod."
+title: OpenMediaVault on one VM is the NAS (shares, backups, UI)
+description: "One OMV VM serves CephFS share subvolumes over SMB, set up in its UI, with the Proxmox kernel for aes256k mounts, subvolume mounts from Ansible, and Backrest (restic to B2) beside it; supersedes the Kubernetes Samba pod."
 tags: [decision, storage, ceph, cephfs, smb, backup, nas]
-status: draft
+status: stable
 x-home-ops-decided: 2026-12-17
-x-home-ops-confidence: inferred
-generated: { by: "process:claude-code", at: "2026-12-18T01:06:00Z" }
+x-home-ops-supersedes: [2026-12-12-smb-gateway-samba-container-on-kubernetes.md]
+x-home-ops-confidence: confirmed
+generated: { by: "process:claude-code", at: "2026-12-18T01:09:00Z" }
 sources:
   - id: topic
     resource: ../storage/cephfs.md
@@ -83,7 +84,7 @@ What earlier work established (December 2026):
 
 # Outcome
 
-**Proposed (not decided): option 1, OMV.** Once settings in a NAS UI are acceptable host state, OMV's database stops
+**Chosen: option 1, OMV** (the owner, 2026-12-17). Once settings in a NAS UI are acceptable host state, OMV's database stops
 counting against it, and it is the only option with a maintained UI for shares and users. The kernel is solved by the
 Proxmox kernel. One VM does every NAS job; nothing is split with Kubernetes.
 
