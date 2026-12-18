@@ -26,7 +26,7 @@ ansible-playbook ansible/playbooks/k3s/site.yml
 | `playbooks/proxmox.yml` | Proxmox nodes (`pve`) and the backup server (`pbs`) |
 | `playbooks/ceph.yml` | Ceph extras on the Proxmox nodes (`pve_ceph`): the dashboard and RGW. Run after `proxmox.yml`, which sets up nginx |
 | `playbooks/update_all.yml` | `apt full-upgrade` one host at a time, rebooting where needed. Proxmox nodes go first (`pve_upgrade`) and wait for Ceph |
-| `playbooks/vms.yml` | Debian/Ubuntu VMs (`qemu_vm`, `common`), Nextcloud AIO's Caddy, OpenMediaVault and its web UI certificate (`certbot`, `omv`, hosts tagged `openmediavault`), CephFS mounts, and Docker data disks (`docker_data_disk`, hosts tagged `docker-data`) |
+| `playbooks/vms.yml` | Debian/Ubuntu VMs (`qemu_vm`, `common`), Nextcloud AIO's Caddy, OpenMediaVault and its web UI certificate (`certbot`, `omv`, on `omv`), CephFS mounts, and Docker data disks (`docker_data_disk`, hosts tagged `docker-data`) |
 | `playbooks/komodo.yml` | Komodo Core on `komodo`; Periphery as a systemd service on `tag_komodo_agent` VMs (both pull in `docker`) |
 | `playbooks/k3s/` | The k3s cluster |
 
@@ -44,7 +44,9 @@ Ansible reads `inventory/` in file-name order and merges it. A host that appears
   `tag_<tag>` (`-` becomes `_`), and all VMs are in `pve_vms`. `ansible_host` comes from the guest agent's LAN IPv4,
   or the VM is reached by name if there's no agent.
 
-To put a VM in a group, tag it in Proxmox: in `proxmox.tf` for VMs Terraform builds, in the UI for the rest.
+Tags are for broad categories that many VMs share (the OS, `cephfs-client`, `docker-data`): tag the VM in Proxmox, in `proxmox.tf`
+for VMs Terraform builds, in the UI for the rest. A role for one particular machine (e.g. `omv`) is assigned by naming the host
+in the playbook ([decision](../knowledge/decisions/2026-12-18-machine-roles-by-name-tags-for-categories.md)).
 
 Without `proxmox.sops.yaml`, or while Proxmox is down, Ansible warns that it can't parse `10-pve.proxmox.yml` and
 carries on with the static hosts. Lookups use paths relative to the repo root, so commands must run from there.
@@ -89,8 +91,8 @@ Credentials that work from the internet live in AWS SSM Parameter Store, not in 
 
 ## OpenMediaVault certificate
 
-`roles/certbot` gets a Let's Encrypt certificate by Cloudflare DNS-01 and renews it on certbot's own timer. On VMs tagged
-`openmediavault` (`vms.yml`), `roles/omv` adds a deploy hook that imports each new certificate into OMV
+`roles/certbot` gets a Let's Encrypt certificate by Cloudflare DNS-01 and renews it on certbot's own timer. On the NAS
+(`omv`, named in `vms.yml`), `roles/omv` adds a deploy hook that imports each new certificate into OMV
 ([why](../knowledge/decisions/2026-12-18-omv-certificate-from-certbot-on-the-host.md)). After the first run, pick it once in
 OMV: System > Workbench, enable Secure connection, certificate `certbot <host>.<domain>`.
 

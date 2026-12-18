@@ -1,8 +1,9 @@
 # Directory Update Log
 
 ## 2026-12-18
+* **Decision**: Proxmox tags assign only broad categories of VM (OS, `cephfs-client`); a role for one particular machine is assigned by naming the host in the playbook ([decision](decisions/2026-12-18-machine-roles-by-name-tags-for-categories.md)).
 * **Decision (draft)**: OMV's web UI certificate comes from certbot on the NAS, with a deploy hook that imports each renewal into OMV through its RPC, instead of a reverse proxy. The old snap certbot never updated OMV, so the certificate expired ([OMV's certificate](decisions/2026-12-18-omv-certificate-from-certbot-on-the-host.md)).
-* **Update**: New `certbot` role (Let's Encrypt by Cloudflare DNS-01) and `omv` role (the hook into OMV), run together in `vms.yml` on VMs tagged `openmediavault`. `certbot` is the first Ansible role to read AWS Parameter Store, for the shared Cloudflare DNS token (`hardware/ansible`).
+* **Update**: New `certbot` role (Let's Encrypt by Cloudflare DNS-01) and `omv` role (the hook into OMV), run together in `vms.yml` on `omv`, named in the playbook. `certbot` is the first Ansible role to read AWS Parameter Store, for the shared Cloudflare DNS token (`hardware/ansible`).
 
 ## 2026-12-17
 * **Verification**: The owner signed off on PR 376 (review, 2026-12-17T05:10:37Z): `gitops/external-secrets`.

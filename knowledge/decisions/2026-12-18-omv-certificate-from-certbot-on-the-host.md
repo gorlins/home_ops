@@ -6,7 +6,7 @@ tags: [decision, nas, tls, ansible, secrets]
 status: draft
 x-home-ops-decided: 2026-12-18
 x-home-ops-confidence: inferred
-generated: { by: "process:claude-code", at: "2026-12-18T03:50:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-18T04:00:00Z" }
 sources:
   - id: role
     resource: ../../ansible/roles/certbot
@@ -41,7 +41,7 @@ author points people at a reverse proxy instead. The owner asked whether a rever
 # Outcome
 
 Option 1. A generic `certbot` role gets and renews the certificate, and an `omv` role adds the hook into OMV
-(both on VMs tagged `openmediavault`, `vms.yml`), so certbot can serve other hosts without OMV in it. It is the smallest change that keeps the NAS
+(both on `omv`, named in `vms.yml`), so certbot can serve other hosts without OMV in it. It is the smallest change that keeps the NAS
 independent of the clusters, matching the Proxmox nodes, which also hold their own ACME certificates. The hook is a short
 shell script and idempotent, and Ansible runs it on every play, so a host whose OMV copy fell behind catches up.
 Picking the certificate for the UI stays a one-time setting in OMV's UI (settings made in a UI built for the job may

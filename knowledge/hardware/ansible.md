@@ -3,7 +3,7 @@ type: Platform Component
 title: Ansible
 description: How non-Talos hosts are configured with Ansible, and how the inventory combines static bare metal with Proxmox VMs discovered by tag.
 tags: [ansible, inventory, proxmox, iac]
-generated: { by: "process:claude-code", at: "2026-12-18T03:50:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-18T04:00:00Z" }
 verified:
   - { by: "human:gorlins", at: "2026-12-16T01:16:14Z", x-home-ops-via: pr }
 sources:
@@ -31,7 +31,7 @@ covers day-to-day use.
 | [`proxmox.yml`](../../ansible/playbooks/proxmox.yml) | Proxmox nodes, the backup server | `pve`, `pbs` |
 | [`ceph.yml`](../../ansible/playbooks/ceph.yml) | Proxmox nodes (run after `proxmox.yml`, which sets up nginx) | `pve_ceph` (dashboard, Ceph RGW) |
 | [`update_all.yml`](../../ansible/playbooks/update_all.yml) | Proxmox nodes, then other bare metal, then `tag_debian`/`tag_ubuntu` VMs | `pve_upgrade`, `rolling_upgrade` |
-| [`vms.yml`](../../ansible/playbooks/vms.yml) | `tag_debian`/`tag_ubuntu` VMs, `nextcloud-aio`, `tag_openmediavault`, `tag_cephfs_client`, `tag_docker_data` | `qemu_vm`, `common`, `nextcloud_aio`, `certbot`, `omv`, `cephfs_client`, `docker_data_disk` |
+| [`vms.yml`](../../ansible/playbooks/vms.yml) | `tag_debian`/`tag_ubuntu` VMs, `nextcloud-aio`, `omv`, `tag_cephfs_client`, `tag_docker_data` | `qemu_vm`, `common`, `nextcloud_aio`, `certbot`, `omv`, `cephfs_client`, `docker_data_disk` |
 | [`komodo.yml`](../../ansible/playbooks/komodo.yml) | `komodo`, `tag_komodo_agent` VMs | `komodo`, `komodo_periphery`, `docker` |
 | [`k3s/`](../../ansible/playbooks/k3s) | The k3s cluster | see [k3s cluster](../clusters/k3s-cluster.md) |
 
@@ -52,7 +52,9 @@ session; `certbot` is the first role to do so ([OMV's certificate](../decisions/
 from the Proxmox API means a new VM needs no inventory edit, and its tags decide which playbooks apply to it.
 Bare metal doesn't change often and Proxmox doesn't know about it, so it stays in a static file.
 
-**How:** Tags are the contract between Terraform and Ansible. Each becomes a group `tag_<tag>`. Ansible has one Proxmox API token,
+**How:** Tags are the contract between Terraform and Ansible. Each becomes a group `tag_<tag>`. Since 2026-12-18, tags only
+mark broad categories (OS, `cephfs-client`, `docker-data`); a role for one machine names the host in the playbook
+([decision](../decisions/2026-12-18-machine-roles-by-name-tags-for-categories.md)). Ansible has one Proxmox API token,
 separate from Terraform's, with the `Administrator` role: Ansible is trusted like root on the Proxmox hosts, which it
 already reaches as root over SSH (what each use needs is listed in `ansible/README.md`). If Proxmox or the token is unavailable, Ansible still runs against the static hosts.
 
