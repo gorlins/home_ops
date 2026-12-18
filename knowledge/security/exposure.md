@@ -37,7 +37,7 @@ Because the repo is public:
   1. **Nothing committed, even encrypted, grants access from the public internet.** Committed credentials only work from
      inside the home network, so the encryption is a second layer behind network access, not the only one. A credential that works from
      the internet (a cloud API token, a backup key, a tunnel token) is raised as an issue, rotated, and stored outside the repo
-     (see [Secret inventory](secret-inventory.md)).
+     (see [Where secrets go](secret-inventory.md)).
   2. That makes **network reachability the real control**, including for credentials that can't be revoked (Talos PKI, the age key itself).
   3. Nothing is reachable from the internet except through Cloudflare, ideally only after a login at Cloudflare's edge.
 - The domain is not a secret. It appears in Certificate Transparency logs and public DNS. It is encrypted as `${SECRET_DOMAIN}`
@@ -109,11 +109,11 @@ actually forwarded) is tracked privately.
 | 6 | **Omni's config advertises SideroLink on `${HOST_PUBLIC_IP}:50180`**, which only works with an inbound port forward. That would conflict with "nothing exposed directly" | Reach Omni over the LAN or a VPN only, or retire it with the talhelper decision |
 | 7 | **The Omni Dex config** ([`stacks/omni/dex.yaml`](../../stacks/omni/dex.yaml)) has a placeholder client secret and a personal email address in plaintext | Move both to environment variables, and change the client secret |
 | 8 | **The Traefik dashboard** has an `IngressRoute` with no auth middleware (LAN only) | Add the `authentik` middleware, or disable it. It goes away when Traefik is retired |
-| 9 | **The Traefik Cloudflare secret holds `CF_API_EMAIL` next to the token.** A scoped token doesn't need the email; the account-wide Global API Key does | Use a scoped token only (see [Secret inventory](secret-inventory.md)) |
+| 9 | **The Traefik Cloudflare secret holds `CF_API_EMAIL` next to the token.** A scoped token doesn't need the email; the account-wide Global API Key does | Use a scoped token only (see [Where secrets go](secret-inventory.md)) |
 | 10 | **The Gitea runner token is instance-level** (per its commit history), so a leaked token can register a runner for every repo | Register at org or repo level |
 | 11 | **Push to `main` is cluster-admin.** Flux applies whatever lands there, and Renovate can merge minor and patch updates | Branch protection, hardware-key 2FA. Optionally, manual merges for public-facing apps |
 | 12 | `.sops.yaml` sets `mac_only_encrypted: true`, so names, namespaces and kinds aren't covered by the MAC | Accepted: changing them needs push access, which is already game over |
-| 13 | **Several committed credentials work from the public internet**: the Cloudflare tunnel token, the Cloudflare API tokens (unless IP-restricted), the B2 backup key, and Authentik's signing key (while Authentik is public). See [Secret inventory](secret-inventory.md) | Rotate each one and store it outside the repo, or restrict it so it only works from the home network |
+| 13 | **Several committed credentials work from the public internet**: the Cloudflare tunnel token, the Cloudflare API tokens (unless IP-restricted), the B2 backup key, and Authentik's signing key (while Authentik is public). See [Where secrets go](secret-inventory.md) | Rotate each one and store it outside the repo, or restrict it so it only works from the home network |
 
 # Hardening plan
 
@@ -122,7 +122,7 @@ These are design choices that follow from the findings above.
 | Change | Why | Where |
 |--------|-----|-------|
 | Cloudflare Access (social login) in front of public hostnames | Unauthenticated requests never reach the origin, so an app's CVE isn't reachable from the internet | [Identity](identity.md) |
-| Move internet-usable credentials out of the repo, and rotate them | Nothing committed should work from outside the home | [Secret inventory](secret-inventory.md) |
+| Move internet-usable credentials out of the repo, and rotate them | Nothing committed should work from outside the home | [Where secrets go](secret-inventory.md) |
 | Split the age key so no cluster can decrypt the Talos PKI or Terraform secrets | Reading `flux-system/sops-age` shouldn't unlock the hypervisor | [Secrets](../gitops/secrets.md) |
 | Allow only labelled namespaces on `envoy-external` (`allowedRoutes.namespaces.from: Selector`) | Making an app public should need two deliberate changes, not one `parentRefs` line | [Ingress and DNS](../networking/ingress-and-dns.md) |
 | Default-deny NetworkPolicies where apps are public, and block pod egress to the management plane | Contain a compromised public app | [Cilium](../networking/cilium.md) |

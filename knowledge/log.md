@@ -2,6 +2,23 @@
 
 ## 2026-12-17
 * **Decision (draft)**: The owner is reconsidering the NAS as a whole. A draft record compares OMV, Cockpit with 45Drives modules, ansible-nas, TrueNAS, the Kubernetes Samba pod and Ubuntu + Cockpit, and proposes one OMV VM with the Proxmox kernel and Backrest (restic to B2); settings in a dedicated NAS UI may stay on the host ([Proposed: OpenMediaVault on one VM is the NAS](decisions/2026-12-17-one-nas-vm-for-shares-and-backups.md)).
+* **Verification**: The owner signed off on PR 376 (review, 2026-12-17T05:10:37Z): `gitops/external-secrets`.
+* **Update**: `gitops/external-secrets`: the example single-value name is now the shared `cloudflare/CF_DNS_API_TOKEN`; the Secret's key uses the same NAME, mapped with `env` when an app reads another variable.
+* **Verification**: The owner signed off on PR 374 (review, 2026-12-17T02:34:58Z): `gitops/external-secrets`.
+* **Update**: `gitops/external-secrets`: a single value goes under a logical group: the namespace by default, or e.g. the provider when several apps use its credentials (`cloudflare/TUNNEL_TOKEN`).
+* **Verification**: The owner signed off on PR 372 (review, 2026-12-17T02:01:28Z): `gitops/external-secrets`.
+* **Update**: `gitops/external-secrets`: a secret with one value is a plain parameter named `<namespace>/<ENV_VAR_NAME>`, read with `data`; JSON only for values a provider issues together (such as a B2 key), named after its Secret.
+
+## 2026-12-16
+* **Verification**: The owner signed off on PR 371 (review, 2026-12-16T02:13:28Z): `gitops/external-secrets`.
+* **Update**: `gitops/external-secrets`: a parameter is named after the Kubernetes Secret it becomes (the `ExternalSecret` shares the name through a YAML anchor), and its Data type is `text`, also for JSON.
+* **Verification**: The owner signed off on PR 362 (review, 2026-12-16T01:16:14Z).
+* **Update**: `security/secret-inventory` is now "Where secrets go": which kind of secret goes in which store, and only the secrets kept by hand outside code. Each secret's grant, revocation and scope belong in a comment where it is defined.
+
+## 2026-12-14
+* **Verification**: The owner signed off on PR 359 (review, 2026-12-14T22:41:48Z): `storage/storage-classes` and [Longhorn backs up only volumes that opt in](decisions/2026-12-14-longhorn-backups-opt-in.md).
+* **Decision**: Longhorn backs up only volumes that opt in to the `backup` group. The monthly system backup had `volume-backup-policy: if-not-present`, which sent every volume to B2; it is now `disabled` ([Longhorn backs up only volumes that opt in](decisions/2026-12-14-longhorn-backups-opt-in.md)).
+* **Update**: `storage/storage-classes` says Longhorn backups are opt-in and points to `jobs.yaml` for how to label a PVC.
 
 ## 2026-12-13
 * **Verification**: The owner signed off on PR 354 (review, 2026-12-13T05:48:02Z): `storage/cephfs`, `security/secret-inventory`, and [Serve CephFS shares over SMB from a samba-container pod on Kubernetes](decisions/2026-12-12-smb-gateway-samba-container-on-kubernetes.md).

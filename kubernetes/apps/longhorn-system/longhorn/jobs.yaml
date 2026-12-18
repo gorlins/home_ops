@@ -1,3 +1,30 @@
+# Longhorn recurring jobs for the Talos cluster.
+#
+# Backups to B2 are opt-in per volume: only the `backup` group writes volume data off the cluster.
+# Snapshots (local, on the volume's own replicas) run on the `default` group.
+#
+# How Longhorn picks volumes for a job:
+# - A volume with no recurring-job labels at all is put in the `default` group, so the snapshot
+#   jobs below reach every unlabelled volume. Nothing in `default` leaves the cluster.
+# - A job with no `groups` runs only on volumes labelled with the job's own name
+#   (`recurring-job.longhorn.io/<job>: enabled`).
+# - Once a volume has any recurring-job label it is no longer in `default`, so a volume that opts
+#   into backups should also opt back into `default` to keep its daily snapshots.
+#
+# Retention is age-based (Longhorn 1.13+): each job deletes its own snapshots or backups older than
+# `retainAge`, and ignores `retain`. `retainAge` is a Go duration, which has no day unit, so
+# 24h is one day. A backup job only cleans up after a new backup completes, so a run of failed
+# jobs never deletes the last good backup. Cleanup jobs (snapshot-cleanup, filesystem-trim)
+# keep nothing, so they take no retention settings.
+#
+# Cron times are UTC (Longhorn runs each job as a Kubernetes CronJob). Order on a normal day:
+# trim at 00:00, snapshot at 06:40, backup at 09:00, cleanup at 23:50.
+#
+# To back up a volume, label its PVC (Longhorn copies recurring-job labels from a PVC that has
+# the source label):
+#   recurring-job.longhorn.io/source: enabled
+#   recurring-job-group.longhorn.io/backup: enabled
+#   recurring-job-group.longhorn.io/default: enabled
 apiVersion: longhorn.io/v1beta2
 kind: RecurringJob
 metadata:
@@ -7,7 +34,8 @@ spec:
   task: "snapshot"
   groups:
   - default
-  retain: 7
+  retentionPolicy: age-based
+  retainAge: 168h  # 7 days
   concurrency: 1
 ---
 apiVersion: longhorn.io/v1beta2
@@ -19,7 +47,8 @@ spec:
   task: "snapshot"
   groups:
   - default
-  retain: 6
+  retentionPolicy: age-based
+  retainAge: 1488h  # 62 days, about 2 months: local undo points only; B2 backups cover longer-term restores
   concurrency: 1
 ---
 apiVersion: longhorn.io/v1beta2
@@ -29,10 +58,14 @@ metadata:
 spec:
   task: system-backup
   cron: '45 7 1 * *'
-  retain: 2  # These are full backups, so don't store many
+  retentionPolicy: age-based
+  retainAge: 1488h  # 62 days, about 2 months
   concurrency: 1
   parameters:
-    volume-backup-policy: if-not-present
+    # Back up Longhorn's own resources (volumes, settings, recurring jobs) but no volume data.
+    # `if-not-present` and `always` back up every volume, ignoring groups, which made every
+    # volume go to B2. Volume data comes from the `backup` group's job instead.
+    volume-backup-policy: disabled
 ---
 apiVersion: longhorn.io/v1beta2
 kind: RecurringJob
@@ -41,10 +74,12 @@ metadata:
 spec:
   task: filesystem-trim
   cron: '0 0 * * *'
-  retain: 12
+  # Without groups this job ran on no volume (only on volumes labelled with its own name).
+  # `backup` too, so a volume that opts into backups is trimmed even without the `default` label.
+  groups:
+  - default
+  - backup
   concurrency: 1
-  parameters:
-    volume-backup-policy: if-not-present
 ---
 apiVersion: longhorn.io/v1beta2
 kind: RecurringJob
@@ -55,7 +90,7 @@ spec:
   task: "snapshot-cleanup"
   groups:
   - default
-  retain: 0
+  - backup
   concurrency: 1
 ---
 apiVersion: longhorn.io/v1beta2
@@ -67,7 +102,8 @@ spec:
   task: "backup"
   groups:
   - backup
-  retain: 45
+  retentionPolicy: age-based
+  retainAge: 1080h  # 45 days
   concurrency: 1
   parameters:
     full-backup-interval: "30"
