@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-12-18
+* **Decision**: [A new image never replaces a VM](decisions/2026-12-18-vm-image-changes-never-replace.md). `vm_from_image` ignores `import_from` changes; komodo points at Ubuntu 26.04 and is upgraded in place (`NOTES.md`) (`hardware/proxmox`).
 * **Verification**: The owner signed off on PR 378 (review, 2026-12-18T13:00:24Z): [OMV's certificate](decisions/2026-12-18-omv-certificate-from-certbot-on-the-host.md).
 * **Decision**: [OMV's certificate](decisions/2026-12-18-omv-certificate-from-certbot-on-the-host.md) is decided (was a draft): the owner reviewed and merged PR 377.
 * **Verification**: The owner signed off on PR 377 (review, 2026-12-18T03:48:12Z): `hardware/ansible`, `open-questions`, [Machine-specific roles by host name; Proxmox tags for categories](decisions/2026-12-18-machine-roles-by-name-tags-for-categories.md) and [OMV's certificate](decisions/2026-12-18-omv-certificate-from-certbot-on-the-host.md).

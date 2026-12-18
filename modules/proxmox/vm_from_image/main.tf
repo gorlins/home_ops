@@ -160,6 +160,10 @@ resource "proxmox_virtual_environment_vm" "vm" {
   lifecycle {
     ignore_changes = [
       node_name, # Required to allow for migration w/o destroying
+      # A new image never replaces a VM, which would delete every disk it owns (AGENTS.md). Changing import_from
+      # records which image a rebuild starts from, for VMs upgraded in place; rebuild on purpose with
+      # `terraform apply -replace=module.<name>.proxmox_virtual_environment_vm.vm` (knowledge/decisions/2026-12-18-vm-image-changes-never-replace.md).
+      disk[0].import_from,
       # initialization["user_account"] # Prevent destroying when credentials change
     ]
   }

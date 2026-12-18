@@ -149,3 +149,16 @@ replacement: move the disk off first.
 
 Nothing else needs copying: Ansible renders everything under `/etc/komodo`, from SOPS (`ansible/README.md`, "Komodo secrets").
 
+## Upgrade an Ubuntu VM in place
+
+For a Terraform-built VM, moving it to a newer Ubuntu LTS without a rebuild keeps all its disks
+(`knowledge/decisions/2026-12-18-vm-image-changes-never-replace.md`).
+
+1. Point the VM's `import_from` in `proxmox.tf` at the new release's template image. `terraform plan` must show no
+   change to the VM (the module ignores `import_from`); merge and apply.
+2. Back up or snapshot the VM in Proxmox.
+3. On the VM: `sudo apt update && sudo apt full-upgrade`, reboot if asked, then `sudo do-release-upgrade`.
+   LTS-to-LTS upgrades are offered from the new release's first point release (x.04.1).
+4. After the reboot, check `lsb_release -d` and `uname -r`, then run the VM playbooks
+   (`ansible-playbook ansible/playbooks/vms.yml --limit <vm>`), which pick up the new release.
+
