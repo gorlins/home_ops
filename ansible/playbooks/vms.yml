@@ -14,15 +14,16 @@
 
 # The OpenMediaVault NAS, named here rather than by a Proxmox tag: tags are for broad categories (OS, cephfs-client),
 # machine-specific roles are assigned by host name. Everything omv needs is in this play: its CephFS mounts, OMV's own
-# settings (omv: the web UI behind Traefik), and the per-host files for the Traefik stack, which Komodo deploys
-# (playbooks/komodo.yml). traefik needs an AWS session on the controller (aws CLI) to read Parameter Store; see its
-# defaults/main.yml.
+# settings (omv: the web UI behind Traefik), the per-host files for the Traefik stack, and the Backrest stack's B2 key.
+# Komodo deploys both stacks (playbooks/komodo.yml). traefik and backrest need an AWS session on the controller
+# (aws CLI) to read Parameter Store; see their defaults/main.yml.
 - name: OpenMediaVault
   hosts: omv
   roles:
     - cephfs_client
     - omv
     - traefik
+    - backrest
 
 # Docker's data directory on its own disk (roles/docker_data_disk) on VMs tagged docker-data. Adding the disk and
 # moving existing data are manual: NOTES.md, "Move Docker's data directory to its own disk".

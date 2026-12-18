@@ -36,7 +36,7 @@ playbook per layer (Proxmox, Ceph, k3s)
 | [`proxmox.yml`](../../ansible/playbooks/proxmox.yml) | Proxmox nodes, the backup server | `pve`, `pbs` |
 | [`ceph.yml`](../../ansible/playbooks/ceph.yml) | Proxmox nodes (run after `proxmox.yml`, which sets up nginx) | `pve_ceph` (dashboard, Ceph RGW) |
 | [`update_all.yml`](../../ansible/playbooks/update_all.yml) | Proxmox nodes, then other bare metal, then `tag_debian`/`tag_ubuntu` VMs | `pve_upgrade`, `rolling_upgrade` |
-| [`vms.yml`](../../ansible/playbooks/vms.yml) | `tag_debian`/`tag_ubuntu` VMs, `nextcloud-aio`, `omv`, `tag_cephfs_client`, `tag_docker_data` | `qemu_vm`, `common`, `nextcloud_aio`, `cephfs_client`, `omv`, `traefik`, `docker_data_disk` |
+| [`vms.yml`](../../ansible/playbooks/vms.yml) | `tag_debian`/`tag_ubuntu` VMs, `nextcloud-aio`, `omv`, `tag_cephfs_client`, `tag_docker_data` | `qemu_vm`, `common`, `nextcloud_aio`, `cephfs_client`, `omv`, `traefik`, `backrest`, `docker_data_disk` |
 | [`komodo.yml`](../../ansible/playbooks/komodo.yml) | `komodo`, `komodo_agents` (`tag_komodo_agent` VMs and `omv`) | `komodo`, `komodo_periphery`, `docker` |
 | [`k3s/`](../../ansible/playbooks/k3s) | The k3s cluster | see [k3s cluster](../clusters/k3s-cluster.md) |
 
@@ -45,7 +45,7 @@ or moved out of git (see [open questions](../open-questions.md)). The Proxmox, b
 Terraform-built VMs log in with the cloud-init user from Terraform's SOPS file, so there is one copy of it.
 
 Credentials that work from the internet come from AWS Parameter Store, read on the controller with the admin's own AWS
-session: `traefik` (the Cloudflare token). `certbot`, the first to do so, was removed
+session: `traefik` (the Cloudflare token) and `backrest` (the B2 key). `certbot`, the first to do so, was removed
 ([OMV's certificate](../decisions/2026-12-18-omv-certificate-from-certbot-on-the-host.md), superseded by
 [Traefik on each Docker host](../decisions/2026-12-18-traefik-on-each-docker-host.md)).
 

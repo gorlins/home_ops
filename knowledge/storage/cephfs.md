@@ -3,7 +3,7 @@ type: Platform Component
 title: CephFS layout
 description: How the Proxmox CephFS file system is shared between Proxmox, the NAS, Docker hosts and Kubernetes, and the plan to put every non-Proxmox mount in a subvolume grouped by data type.
 tags: [storage, ceph, cephfs, proxmox, migration]
-generated: { by: "process:claude-code", at: "2026-12-18T02:09:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-18T22:14:00Z" }
 verified:
   - { by: "human:gorlins", at: "2026-12-18T03:49:08Z", x-home-ops-via: pr }
   - { by: "human:gorlins", at: "2026-12-13T05:48:02Z", x-home-ops-via: pr }
@@ -94,7 +94,9 @@ cephfs:/
 The NAS is one OpenMediaVault VM ([decision](../decisions/2026-12-17-one-nas-vm-for-shares-and-backups.md)). Ansible's
 `cephfs_client` role mounts the `share` subvolumes on it with kernel CephFS (the trixie-backports kernel, 7.0+, reads
 aes256k keys), under a cephx user whose caps list those paths only. SMB shares and users are set up in OMV's UI on those
-mounts, and Backrest on the same VM backs them up with restic to B2. Today `omv` still mounts the root and serves the
+mounts. Backrest, a Komodo stack on the same VM ([`stacks/backrest`](../../stacks/backrest)), backs CephFS up with
+restic to B2 from its own read-only mounts of the whole `share` and `apps` groups (`client.backup`), so what is backed
+up doesn't depend on what is shared ([decision](../decisions/2026-12-18-backrest-komodo-stack-with-its-own-mounts.md)). Today `omv` still mounts the root and serves the
 older shares from it until they move (step 3 below). The Kubernetes `samba` app
 ([README](../../kubernetes/apps/rook-ceph-pve/samba/README.md)) was the earlier plan; it stays in git switched off, as a
 reference for running Samba without a host. `alexandria` and its 45Drives plugins are superseded. NFS has no gateway
@@ -115,7 +117,7 @@ Each step stands on its own and leaves everything working. Data moves are one-of
    time (rsync, check, delete the source), so the cluster never needs room for more than one extra copy. Lower priority;
    nothing breaks while it waits. (Renaming a directory into `/volumes` and letting the mgr adopt it as a "legacy"
    subvolume would avoid the copy, but leaves a v1 subvolume on a compatibility path.) Mount each one on the NAS VM
-   and serve it from OMV, back it up with Backrest, and once nothing is left at the root, drop the NAS's root mount.
+   and serve it from OMV (Backrest's group mount covers it already), and once nothing is left at the root, drop the NAS's root mount.
 4. **Kubernetes.** Confirm the CSI group's name and that it holds only CSI volumes. If CephFS PVCs are wanted
    (shared RWX volumes), add the `cephfs` StorageClass to git.
 
@@ -123,6 +125,7 @@ At the end, only Proxmox mounts the root, and every other mount is one subvolume
 
 # Decisions
 
+- [Backrest is a Komodo stack on the NAS, reading its own read-only mounts](../decisions/2026-12-18-backrest-komodo-stack-with-its-own-mounts.md) (2026-12-18)
 - [OpenMediaVault on one VM is the NAS](../decisions/2026-12-17-one-nas-vm-for-shares-and-backups.md) (2026-12-17)
 - [Every CephFS mount is a subvolume, grouped by data type](../decisions/2026-12-11-cephfs-mounts-are-subvolumes-grouped-by-data-type.md) (2026-12-11)
 - [One CephFS file system, and Proxmox keeps its defaults](../decisions/2026-12-11-one-cephfs-proxmox-keeps-defaults.md) (2026-12-11)

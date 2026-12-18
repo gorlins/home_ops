@@ -36,7 +36,7 @@ komodo_agents:
   children:
     tag_komodo_agent:
   hosts:
-    omv:  # the OpenMediaVault NAS
+    omv:  # the OpenMediaVault NAS; runs the Backrest stack
 
 microos:
   hosts:

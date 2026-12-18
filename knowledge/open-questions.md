@@ -68,7 +68,7 @@ Questions about live state (ports, token scopes, firewall rules) are tracked in 
 - [ ] Finish the age key split: move the Talos PKI to the infra key, and rotate the Proxmox token and cloud-init password. ([Secrets](gitops/secrets.md))
 - [ ] Allow only labelled namespaces on `envoy-external`, and default-deny NetworkPolicies where apps are public.
 - [ ] Move credentials that work from the internet (tunnel token, B2, Cloudflare tokens, Authentik's key) out of the repo into
-      AWS Parameter Store and rotate them, one app per PR. The k3s cluster doesn't read the store yet; Ansible reads it with the admin's AWS session (`traefik` role). ([Where secrets go](security/secret-inventory.md), [Secrets](gitops/secrets.md))
+      AWS Parameter Store and rotate them, one app per PR. The k3s cluster doesn't read the store yet; Ansible reads it with the admin's AWS session (`traefik` and `backrest` roles). ([Where secrets go](security/secret-inventory.md), [Secrets](gitops/secrets.md))
 - [ ] **CRDs on a fresh cluster.** `cluster-apps` applies the `cnpg-backup` component's `ObjectStore` (and, once B2 moves, its `ExternalSecret`) directly,
       before the charts that define them are installed, so a cluster built from scratch would fail that apply. Add their CRDs to
       `bootstrap/helmfile.d/00-crds.yaml`, or move the component into a Flux Kustomization with `dependsOn`.
