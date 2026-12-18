@@ -1,7 +1,8 @@
-# Komodo: Core on the komodo VM, Periphery on every VM tagged komodo-agent.
+# Komodo: Core on the komodo VM, Periphery on every host in komodo_agents (VMs tagged komodo-agent, plus omv).
 #   ansible-playbook ansible/playbooks/komodo.yml [--limit <vm>]
-# Komodo Core runs on the komodo VM. Tag any other Docker VM komodo-agent in Proxmox (proxmox.tf) to add Periphery.
-# Secrets come from SOPS: host_vars/komodo.sops.yaml for Core, group_vars/tag_komodo_agent.sops.yaml for the agents'
+# Komodo Core runs on the komodo VM. Tag any other Docker VM komodo-agent in Proxmox (proxmox.tf) to add Periphery;
+# a VM Terraform doesn't build is named under komodo_agents in inventory/00-static.yml instead.
+# Secrets come from SOPS: host_vars/komodo.sops.yaml for Core, group_vars/komodo_agents.sops.yaml for the agents'
 # onboarding key (see each role's defaults/main.yml and ansible/README.md).
 
 - name: Komodo Core
@@ -10,6 +11,6 @@
     - komodo
 
 - name: Komodo Periphery agents
-  hosts: tag_komodo_agent
+  hosts: komodo_agents
   roles:
     - komodo_periphery

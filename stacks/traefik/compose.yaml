@@ -1,0 +1,23 @@
+# Traefik, one per Docker host, deployed by Komodo: one Stack per host, all from this folder
+# (knowledge/decisions/2026-12-18-traefik-on-each-docker-host.md). Setup: README.md.
+# What differs per host is written by Ansible (ansible/roles/traefik) under /etc/traefik: the Cloudflare token
+# (secrets.env) and routes to services outside Docker (dynamic/).
+services:
+  traefik:
+    container_name: traefik
+    # TODO: pin by digest once Renovate covers stacks/ (it doesn't yet: knowledge/apps/compose-stacks.md).
+    image: docker.io/library/traefik:v3.8.3
+    restart: unless-stopped
+    # Host networking: Traefik binds 80 and 443 on the host directly, reaches services outside Docker (and OMV's
+    # podman plugins) at localhost, and reaches containers at their IPs on the `public` network.
+    network_mode: host
+    env_file: /etc/traefik/secrets.env  # CF_DNS_API_TOKEN, read only at start: redeploy after rotating it
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./traefik.yml:/etc/traefik/traefik.yml:ro
+      # A directory, not the file: Ansible replaces files, and a single-file bind mount would keep the old one.
+      - /etc/traefik/dynamic:/etc/traefik/dynamic:ro
+      - certs:/certificates
+
+volumes:
+  certs:
