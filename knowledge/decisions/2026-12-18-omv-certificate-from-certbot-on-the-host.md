@@ -8,6 +8,7 @@ x-home-ops-decided: 2026-12-18
 x-home-ops-confidence: confirmed
 generated: { by: "process:claude-code", at: "2026-12-18T03:50:51Z" }
 verified:
+  - { by: "human:gorlins", at: "2026-12-18T13:00:24Z", x-home-ops-via: pr }
   - { by: "human:gorlins", at: "2026-12-18T03:48:12Z", x-home-ops-via: pr }
 sources:
   - id: role
