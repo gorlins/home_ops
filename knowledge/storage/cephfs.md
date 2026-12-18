@@ -5,8 +5,8 @@ description: How the Proxmox CephFS file system is shared between Proxmox, the N
 tags: [storage, ceph, cephfs, proxmox, migration]
 generated: { by: "process:claude-code", at: "2026-12-18T02:09:00Z" }
 verified:
+  - { by: "human:gorlins", at: "2026-12-18T03:49:08Z", x-home-ops-via: pr }
   - { by: "human:gorlins", at: "2026-12-13T05:48:02Z", x-home-ops-via: pr }
-  - { by: "human:gorlins", at: "2026-12-12T03:47:43Z", x-home-ops-via: pr }
 sources:
   - id: cephfs-client-role
     resource: ../../ansible/roles/cephfs_client

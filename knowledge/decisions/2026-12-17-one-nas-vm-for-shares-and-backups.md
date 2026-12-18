@@ -8,6 +8,8 @@ x-home-ops-decided: 2026-12-17
 x-home-ops-supersedes: [2026-12-12-smb-gateway-samba-container-on-kubernetes.md]
 x-home-ops-confidence: confirmed
 generated: { by: "process:claude-code", at: "2026-12-18T02:09:00Z" }
+verified:
+  - { by: "human:gorlins", at: "2026-12-18T03:49:08Z", x-home-ops-via: pr }
 sources:
   - id: topic
     resource: ../storage/cephfs.md
