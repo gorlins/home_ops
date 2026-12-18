@@ -1,0 +1,97 @@
+# A Let's Encrypt certificate for the OpenMediaVault web UI, from certbot on the host with Cloudflare DNS-01.
+# OMV has no ACME client of its own (the openmediavault-letsencrypt plugin was dropped after OMV 5), so certbot
+# renews on its own systemd timer and a deploy hook imports each new certificate into OMV through its RPC
+# (files/openmediavault-deploy-hook). Why this and not a reverse proxy:
+# knowledge/decisions/2026-12-18-omv-certificate-from-certbot-on-the-host.md
+# One-time UI step after the first run: System > Workbench, enable Secure connection and pick "certbot <name>".
+- name: Check that this is an OpenMediaVault host
+  ansible.builtin.stat:
+    path: /usr/sbin/omv-rpc
+  register: omv_acme_omv_rpc
+
+- name: Refuse to run on a host without OpenMediaVault
+  ansible.builtin.assert:
+    that: omv_acme_omv_rpc.stat.exists
+    fail_msg: "{{ inventory_hostname }} has no omv-rpc; omv_acme only configures OpenMediaVault hosts."
+
+# The private repo's certbot role installed certbot as a snap, with no hook into OMV, so renewed certificates never
+# reached the web UI. Debian's own package renews with a systemd timer and reuses the same /etc/letsencrypt.
+- name: Check for the old certbot snap
+  ansible.builtin.stat:
+    path: /snap/bin/certbot
+  register: omv_acme_snap_certbot
+
+- name: Remove the old certbot snaps
+  become: true
+  community.general.snap:
+    name: [certbot-dns-cloudflare, certbot]
+    state: absent
+  when: omv_acme_snap_certbot.stat.exists
+
+- name: Install certbot and its Cloudflare plugin
+  become: true
+  ansible.builtin.apt:
+    pkg: [certbot, python3-certbot-dns-cloudflare]
+    update_cache: true
+
+- name: Write the Cloudflare credentials
+  become: true
+  vars:
+    omv_acme_cloudflare_token: >-
+      {{ lookup('ansible.builtin.pipe',
+                'aws ssm get-parameter --with-decryption --output text --query Parameter.Value'
+                ~ ' --region ' ~ (omv_acme_aws_region | quote)
+                ~ ' --name ' ~ (omv_acme_cloudflare_token_parameter | quote)) }}
+  ansible.builtin.template:
+    src: cloudflare.ini
+    dest: /etc/letsencrypt/cloudflare.ini
+    owner: root
+    group: root
+    mode: "0600"
+  no_log: true
+
+- name: Create the deploy hook directory
+  become: true
+  ansible.builtin.file:
+    path: /etc/letsencrypt/renewal-hooks/deploy
+    state: directory
+    mode: "0755"
+
+- name: Install the OpenMediaVault deploy hook
+  become: true
+  ansible.builtin.copy:
+    src: openmediavault-deploy-hook
+    dest: /etc/letsencrypt/renewal-hooks/deploy/openmediavault
+    owner: root
+    group: root
+    mode: "0755"
+
+# Issues the certificate, or renews it if it expires within 30 days or the domain list changed; otherwise a no-op.
+- name: Issue or renew the certificate
+  become: true
+  ansible.builtin.command:
+    argv: >-
+      {{ ['certbot', 'certonly', '--non-interactive', '--agree-tos', '--keep-until-expiring',
+          '--dns-cloudflare', '--dns-cloudflare-credentials', '/etc/letsencrypt/cloudflare.ini',
+          '--cert-name', omv_acme_domains[0]]
+         + (['--email', omv_acme_email] if omv_acme_email else ['--register-unsafely-without-email'])
+         + (omv_acme_domains | map('regex_replace', '^', '--domain=') | list) }}
+  register: omv_acme_certbot
+  changed_when: "'Successfully received certificate' in omv_acme_certbot.stdout"
+
+# certbot runs renewal-hooks/deploy only for `certbot renew`, not `certonly`, so run the hook here too. It is a no-op
+# when OMV already has this certificate, and also catches up a host whose OMV copy fell behind.
+- name: Import the certificate into OpenMediaVault
+  become: true
+  ansible.builtin.command: /etc/letsencrypt/renewal-hooks/deploy/openmediavault
+  environment:
+    RENEWED_LINEAGE: /etc/letsencrypt/live/{{ omv_acme_domains[0] }}
+  register: omv_acme_import
+  changed_when: omv_acme_import.stdout == 'updated'
+
+- name: Enable certbot's renewal timer
+  become: true
+  ansible.builtin.systemd_service:
+    name: certbot.timer
+    enabled: true
+    state: started

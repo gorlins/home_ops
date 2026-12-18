@@ -1,0 +1,57 @@
+#!/usr/bin/python3
+"""certbot deploy hook: put a renewed certificate into OpenMediaVault and redeploy its web server.
+
+Installed by Ansible (home_ops ansible/roles/omv_acme) in /etc/letsencrypt/renewal-hooks/deploy/, which
+`certbot renew` runs after each successful renewal with RENEWED_LINEAGE=/etc/letsencrypt/live/<name>.
+Ansible also runs it after every play, so a host whose OMV copy fell behind catches up.
+
+OMV keeps certificates in its own config database (System > Certificates > SSL) and writes them to
+/etc/ssl/{certs,private}/openmediavault-<uuid>.* itself, so replacing those files by hand is undone on the next
+apply. Instead this updates the certificate object through OMV's RPC (the same call the UI makes), keyed by its
+comment "certbot <name>", creating it the first time, and applies only the `certificates` and `nginx` modules so
+unrelated pending UI changes stay pending. Choosing that certificate for the web UI is a one-time UI setting
+(System > Workbench > Secure connection).
+
+Prints "updated" or "unchanged" so Ansible can report a change.
+"""
+import os
+import sys
+from pathlib import Path
+
+import openmediavault
+import openmediavault.rpc
+
+
+def main() -> int:
+    lineage = Path(os.environ["RENEWED_LINEAGE"])
+    comment = f"certbot {lineage.name}"
+    certificate = (lineage / "fullchain.pem").read_text().strip()
+    private_key = (lineage / "privkey.pem").read_text().strip()
+
+    existing = openmediavault.rpc.call("CertificateMgmt", "getList", {"start": 0, "limit": None})["data"]
+    matches = [c for c in existing if c["comment"] == comment]
+    if len(matches) > 1:
+        print(f"More than one OMV certificate has the comment {comment!r}; delete the extras in the UI.", file=sys.stderr)
+        return 1
+
+    if matches:
+        uuid = matches[0]["uuid"]
+        current = openmediavault.rpc.call("CertificateMgmt", "get", {"uuid": uuid})
+        if current["certificate"].strip() == certificate:
+            print("unchanged")
+            return 0
+    else:
+        uuid = openmediavault.getenv("OMV_CONFIGOBJECT_NEW_UUID")
+
+    openmediavault.rpc.call(
+        "CertificateMgmt",
+        "set",
+        {"uuid": uuid, "certificate": certificate, "privatekey": private_key, "comment": comment},
+    )
+    openmediavault.rpc.call("Config", "applyChanges", {"modules": ["certificates", "nginx"], "force": True})
+    print("updated")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

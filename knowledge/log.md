@@ -1,5 +1,9 @@
 # Directory Update Log
 
+## 2026-12-18
+* **Decision (draft)**: OMV's web UI certificate comes from certbot on the NAS, with a deploy hook that imports each renewal into OMV through its RPC, instead of a reverse proxy. The old snap certbot never updated OMV, so the certificate expired ([OMV's certificate](decisions/2026-12-18-omv-certificate-from-certbot-on-the-host.md)).
+* **Update**: New `omv_acme` role in `vms.yml` (VMs tagged `openmediavault`). It is the first Ansible role to read AWS Parameter Store, for the shared Cloudflare DNS token (`hardware/ansible`).
+
 ## 2026-12-17
 * **Verification**: The owner signed off on PR 376 (review, 2026-12-17T05:10:37Z): `gitops/external-secrets`.
 * **Update**: `gitops/external-secrets`: the example single-value name is now the shared `cloudflare/CF_DNS_API_TOKEN`; the Secret's key uses the same NAME, mapped with `env` when an app reads another variable.
