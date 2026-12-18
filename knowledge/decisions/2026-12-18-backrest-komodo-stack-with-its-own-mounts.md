@@ -84,9 +84,10 @@ Why not the others:
 
 # Consequences
 
-- Good: the stack is in git and deployed like every other. Its UI settings, operation log and restic cache live on
-  the CephFS subvolume `apps/backrest` rather than in Docker volumes (the owner prefers CephFS unless RBD's speed is
-  needed), so a rebuilt VM picks them up, and the read-only `apps` mount backs them up too.
+- Good: the stack is in git and deployed like every other. Its persistent state (UI settings, operation log) lives on
+  the CephFS subvolume `apps/backrest`, so a rebuilt VM picks it up and the read-only `apps` mount backs it up too.
+  The owner keeps persistent data on CephFS, which is more portable than an RBD disk; ephemeral data such as restic's
+  cache stays in a Docker volume.
 - Good: backup scope is independent of SMB, with its own read-only key; new subvolumes are covered automatically.
 - Bad: `omv` now runs Komodo Periphery beside OMV, and Docker there is installed by OMV, not Ansible.
 - Bad: read-only sources mean restores go to a download or a scratch path, not in place.
