@@ -3,7 +3,7 @@ type: Platform Component
 title: CephFS layout
 description: How the Proxmox CephFS file system is shared between Proxmox, the NAS, Docker hosts and Kubernetes, and the plan to put every non-Proxmox mount in a subvolume grouped by data type.
 tags: [storage, ceph, cephfs, proxmox, migration]
-generated: { by: "process:claude-code", at: "2026-12-18T01:09:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-18T01:15:00Z" }
 verified:
   - { by: "human:gorlins", at: "2026-12-13T05:48:02Z", x-home-ops-via: pr }
   - { by: "human:gorlins", at: "2026-12-12T03:47:43Z", x-home-ops-via: pr }
@@ -48,7 +48,7 @@ directories at the root.
 | Rook / Ceph CSI on Talos (external cluster) | `client.csi-cephfs-*` | Whatever subvolume group the import script was given (default `csi`) | [`import-external-cluster.sh`](../../scripts/rook/import-external-cluster.sh), run by hand; no CephFS PVC is defined in git (Immich uses `ceph-rbd`) |
 | Old Docker Swarm data | `client.admin` (old) | `/docker` at the root (homepage, an older Paperless) | Private repo, `portainer_swarm` and `homepage` roles; probably unused |
 
-The `cephfs_client` role mounts one path per host, and the cephx user is created by hand with caps that cover the
+The `cephfs_client` role mounts the paths a host lists (the root by default), and the cephx user is created by hand with caps that cover the
 whole file system (`ceph fs authorize cephfs client.<host> / rw`, but with an aes256k key; see
 [Ansible](../hardware/ansible.md)). Nothing in git creates subvolume groups or subvolumes, sets quotas, or
 schedules snapshots.
@@ -105,8 +105,8 @@ yet.
 Each step stands on its own and leaves everything working. Data moves are one-off and done by hand (runbooks in
 `NOTES.md`); what hosts mount is in Ansible.
 
-1. **`cephfs_client` mounts subvolumes.** Let the role take a list of mounts (subvolume path, mount point) per host,
-   and port the Docker hosts' mounts from the private repo: `docker`/`komodo` mount `apps/paperless` (and whatever else
+1. **`cephfs_client` mounts subvolumes.** The role takes a list of mounts (subvolume path, mount point) per host
+   (`cephfs_client_mounts`, done 2026-12-17). Still to do: port the Docker hosts' mounts from the private repo: `docker`/`komodo` mount `apps/paperless` (and whatever else
    they run) instead of the whole `apps` group, and `nextcloud-aio` mounts `apps/nextcloud` at `/mnt/ncdata`. Each host
    gets its own cephx user whose caps list those paths (made in the dashboard), replacing the shared `client.docker`.
    This lines up with rebuilding those hosts on Ubuntu 26.04. No data moves: both apps are already subvolumes.

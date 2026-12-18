@@ -1,11 +1,21 @@
-# Mounts CephFS from the Proxmox Ceph cluster with the kernel client.
+# Mounts CephFS from the Proxmox Ceph cluster with the kernel client, one mount per cephfs_client_mounts entry.
 # The cephx key is read from the cluster on each run and written only to the host's keyring, so no key
 # is ever committed. Create the user once on a Proxmox node first, e.g. for omv:
 #   ceph auth get-or-create client.omv mon 'allow r fsname=cephfs' mds 'allow rw fsname=cephfs' \
 #     osd 'allow rw tag cephfs data=cephfs' --key-type=aes256k
+# For a host that mounts subvolumes only, list each one instead of the root (the dashboard's Users page can edit caps):
+#   mds 'allow rw fsname=cephfs path=/volumes/share/photos/<uuid>, allow rw fsname=cephfs path=/volumes/...'
 # These are the caps `ceph fs authorize cephfs client.omv / rw` grants, but that command would make a key
 # with the cluster's preferred cipher, which is still the old aes. aes256k needs Linux 7.0+ on the client
 # for the kernel mount; an older kernel needs an aes key until it is upgraded.
+# Each entry with its state filled in ("mounted" unless given), and the ones that should be mounted.
+- name: List the mounts
+  ansible.builtin.set_fact:
+    cephfs_client_mounts_full: "{{ [{'state': 'mounted'}] | product(cephfs_client_mounts) | map('combine') | list }}"
+    cephfs_client_mounts_active: >-
+      {{ [{'state': 'mounted'}] | product(cephfs_client_mounts) | map('combine')
+         | rejectattr('state', 'eq', 'absent') | list }}
+
 - name: Refuse to mount as client.admin
   ansible.builtin.assert:
     that:
@@ -14,6 +24,17 @@
     fail_msg: >-
       cephfs_client_user must name a CephFS-only cephx user (ceph fs authorize), not client.admin,
       whose key controls the whole Ceph cluster.
+
+# The kernel client reads aes256k keys from Linux 7.0. Debian's stock kernel is older; on omv the Proxmox kernel from
+# omv-extras' kernel plugin provides it (knowledge/decisions/2026-12-17-one-nas-vm-for-shares-and-backups.md).
+- name: Check that the kernel can mount with aes256k keys
+  ansible.builtin.assert:
+    that: ansible_facts['kernel'] | regex_replace('^([0-9]+\\.[0-9]+).*$', '\\1') is version('7.0', '>=')
+    fail_msg: >-
+      {{ inventory_hostname }} runs Linux {{ ansible_facts['kernel'] }}; mounting with an aes256k key needs 7.0+.
+      Install a newer kernel (on OMV: System > Kernel, Proxmox kernel), or set cephfs_client_require_aes256k to false
+      for a user with an aes key.
+  when: cephfs_client_require_aes256k | bool
 
 # ceph-common must be new enough to read aes256k keys: mount.ceph parses the keyring in userspace before handing
 # the key to the kernel, and Reef (Debian trixie's own 18.2.x) fails with "Malformed input". download.ceph.com
@@ -113,7 +134,9 @@
       Couldn't read the key for client.{{ cephfs_client_user }} on {{ cephfs_client_ceph_host }}.
       Create it there with:
       ceph auth get-or-create client.{{ cephfs_client_user }} mon 'allow r fsname={{ cephfs_client_fs }}'
-      mds 'allow rw fsname={{ cephfs_client_fs }}{{ '' if cephfs_client_target == '/' else ' path=' ~ cephfs_client_target }}'
+      mds '{{ cephfs_client_mounts_active | map(attribute='target')
+              | map('regex_replace', '^/$', '') | map('regex_replace', '^(.+)$', ' path=\\1')
+              | map('regex_replace', '^', 'allow rw fsname=' ~ cephfs_client_fs) | join(', ') }}'
       osd 'allow rw tag cephfs data={{ cephfs_client_fs }}' --key-type=aes256k
       (aes256k needs Linux 7.0+ on this host; this host runs {{ ansible_facts['kernel'] | default('an unknown kernel') }}).
 
@@ -141,19 +164,25 @@
     mode: "0600"
   no_log: true
 
-- name: Create the mount point
+- name: Create the mount points
   become: true
   ansible.builtin.file:
-    path: "{{ cephfs_client_path }}"
+    path: "{{ item.path }}"
     state: directory
     mode: "0755"
+  loop: "{{ cephfs_client_mounts_active }}"
+  loop_control:
+    label: "{{ item.path }}"
 
 # New-style device string (user@.fs=/path); mount.ceph finds the keyring and monitors in /etc/ceph.
 # A changed user or target remounts the path.
 - name: Mount CephFS
   become: true
   ansible.posix.mount:
-    src: "{{ cephfs_client_user }}@.{{ cephfs_client_fs }}={{ cephfs_client_target }}"
-    path: "{{ cephfs_client_path }}"
+    src: "{{ cephfs_client_user }}@.{{ cephfs_client_fs }}={{ item.target }}"
+    path: "{{ item.path }}"
     fstype: ceph
-    state: "{{ cephfs_client_mount_state }}"
+    state: "{{ item.state }}"
+  loop: "{{ cephfs_client_mounts_full }}"
+  loop_control:
+    label: "{{ item.target }} -> {{ item.path }}"
