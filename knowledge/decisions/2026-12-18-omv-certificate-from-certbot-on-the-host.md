@@ -6,7 +6,9 @@ tags: [decision, nas, tls, ansible, secrets]
 status: draft
 x-home-ops-decided: 2026-12-18
 x-home-ops-confidence: inferred
-generated: { by: "process:claude-code", at: "2026-12-18T04:00:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-18T03:38:22Z" }
+verified:
+  - { by: "human:gorlins", at: "2026-12-18T03:48:12Z", x-home-ops-via: pr }
 sources:
   - id: role
     resource: ../../ansible/roles/certbot

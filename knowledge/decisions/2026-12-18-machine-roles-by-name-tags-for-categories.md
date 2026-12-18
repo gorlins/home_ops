@@ -6,7 +6,9 @@ tags: [decision, ansible, proxmox, inventory]
 status: stable
 x-home-ops-decided: 2026-12-18
 x-home-ops-confidence: confirmed
-generated: { by: "process:claude-code", at: "2026-12-18T04:00:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-18T03:38:22Z" }
+verified:
+  - { by: "human:gorlins", at: "2026-12-18T03:48:12Z", x-home-ops-via: pr }
 sources:
   - id: topic
     resource: ../hardware/ansible.md

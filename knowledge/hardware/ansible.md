@@ -3,8 +3,9 @@ type: Platform Component
 title: Ansible
 description: How non-Talos hosts are configured with Ansible, and how the inventory combines static bare metal with Proxmox VMs discovered by tag.
 tags: [ansible, inventory, proxmox, iac]
-generated: { by: "process:claude-code", at: "2026-12-18T04:00:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-18T03:38:22Z" }
 verified:
+  - { by: "human:gorlins", at: "2026-12-18T03:48:12Z", x-home-ops-via: pr }
   - { by: "human:gorlins", at: "2026-12-16T01:16:14Z", x-home-ops-via: pr }
 sources:
   - id: ansible-dir
