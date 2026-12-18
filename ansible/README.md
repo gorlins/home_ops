@@ -26,7 +26,7 @@ ansible-playbook ansible/playbooks/k3s/site.yml
 | `playbooks/proxmox.yml` | Proxmox nodes (`pve`) and the backup server (`pbs`) |
 | `playbooks/ceph.yml` | Ceph extras on the Proxmox nodes (`pve_ceph`): the dashboard and RGW. Run after `proxmox.yml`, which sets up nginx |
 | `playbooks/update_all.yml` | `apt full-upgrade` one host at a time, rebooting where needed. Proxmox nodes go first (`pve_upgrade`) and wait for Ceph |
-| `playbooks/vms.yml` | Debian/Ubuntu VMs (`qemu_vm`, `common`), Nextcloud AIO's Caddy, OpenMediaVault's web UI certificate (`omv_acme`, hosts tagged `openmediavault`), CephFS mounts, and Docker data disks (`docker_data_disk`, hosts tagged `docker-data`) |
+| `playbooks/vms.yml` | Debian/Ubuntu VMs (`qemu_vm`, `common`), Nextcloud AIO's Caddy, OpenMediaVault and its web UI certificate (`certbot`, `omv`, hosts tagged `openmediavault`), CephFS mounts, and Docker data disks (`docker_data_disk`, hosts tagged `docker-data`) |
 | `playbooks/komodo.yml` | Komodo Core on `komodo`; Periphery as a systemd service on `tag_komodo_agent` VMs (both pull in `docker`) |
 | `playbooks/k3s/` | The k3s cluster |
 
@@ -85,12 +85,12 @@ sops encrypt --filename-override ansible/proxmox.sops.yaml /tmp/p.yaml > ansible
 Credentials that work from the internet live in AWS SSM Parameter Store, not in SOPS
 ([Where secrets go](../knowledge/security/secret-inventory.md)). A role that needs one reads it on the controller with the
 `aws` CLI (Brewfile) and your own AWS session, so sign in first (`aws sso login`, or `AWS_PROFILE`). Today only
-`omv_acme` does, for the Cloudflare DNS token.
+`certbot` does, for the Cloudflare DNS token.
 
 ## OpenMediaVault certificate
 
-`roles/omv_acme` gives the OMV web UI a Let's Encrypt certificate (`vms.yml`, VMs tagged `openmediavault`). Certbot on the
-host renews it by Cloudflare DNS-01, and a deploy hook imports each new one into OMV
+`roles/certbot` gets a Let's Encrypt certificate by Cloudflare DNS-01 and renews it on certbot's own timer. On VMs tagged
+`openmediavault` (`vms.yml`), `roles/omv` adds a deploy hook that imports each new certificate into OMV
 ([why](../knowledge/decisions/2026-12-18-omv-certificate-from-certbot-on-the-host.md)). After the first run, pick it once in
 OMV: System > Workbench, enable Secure connection, certificate `certbot <host>.<domain>`.
 

@@ -6,10 +6,12 @@ tags: [decision, nas, tls, ansible, secrets]
 status: draft
 x-home-ops-decided: 2026-12-18
 x-home-ops-confidence: inferred
-generated: { by: "process:claude-code", at: "2026-12-18T03:30:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-18T03:50:00Z" }
 sources:
   - id: role
-    resource: ../../ansible/roles/omv_acme
+    resource: ../../ansible/roles/certbot
+  - id: omv-role
+    resource: ../../ansible/roles/omv
   - id: topic
     resource: ../hardware/ansible.md
   - id: parameter-store
@@ -27,7 +29,7 @@ author points people at a reverse proxy instead. The owner asked whether a rever
 # Considered options
 
 1. **Certbot on the host, deploy hook into OMV.** Debian's `certbot` package with the Cloudflare plugin renews on its
-   own timer. A short hook updates OMV's certificate object through OMV's RPC (the same call the UI makes) and applies
+   own timer. A short shell hook updates OMV's certificate object through `omv-rpc` (the same call the UI makes) and applies
    only the `certificates` and `nginx` modules. OMV's own nginx keeps serving the UI.
 2. **A reverse proxy container on the NAS** (Traefik or Caddy, e.g. through OMV's compose plugin). The proxy gets the
    certificate itself, but OMV's nginx has to move off 443, the Cloudflare token still lives on the host, and the UI
@@ -38,9 +40,10 @@ author points people at a reverse proxy instead. The owner asked whether a rever
 
 # Outcome
 
-Option 1, in the `omv_acme` role (VMs tagged `openmediavault`, `vms.yml`). It is the smallest change that keeps the NAS
-independent of the clusters, matching the Proxmox nodes, which also hold their own ACME certificates. The hook is about
-forty lines and idempotent, and Ansible runs it on every play, so a host whose OMV copy fell behind catches up.
+Option 1. A generic `certbot` role gets and renews the certificate, and an `omv` role adds the hook into OMV
+(both on VMs tagged `openmediavault`, `vms.yml`), so certbot can serve other hosts without OMV in it. It is the smallest change that keeps the NAS
+independent of the clusters, matching the Proxmox nodes, which also hold their own ACME certificates. The hook is a short
+shell script and idempotent, and Ansible runs it on every play, so a host whose OMV copy fell behind catches up.
 Picking the certificate for the UI stays a one-time setting in OMV's UI (settings made in a UI built for the job may
 live on the host).
 
@@ -59,6 +62,8 @@ read Parameter Store before; this is the first role that does.
 - Bad: a token that can edit the whole zone's DNS sits on the NAS's disk, as before. Cloudflare tokens can't be limited
   to one record name.
 - Bad: running the role needs a working AWS session on the controller.
+- Bad: `omv-rpc` takes parameters only as an argument, so the private key is briefly in the process list for
+  other local users; the NAS has none.
 - Bad: the hook depends on OMV's RPC names (`CertificateMgmt.set`, `Config.applyChanges`), which an OMV major release could change.
 
 # Confirmation

@@ -12,12 +12,14 @@
   roles:
     - nextcloud_aio
 
-# Tag an OpenMediaVault VM openmediavault in Proxmox for a Let's Encrypt certificate on its web UI.
-# Needs an AWS session on the controller (aws CLI) to read the Cloudflare token; see roles/omv_acme/defaults/main.yml.
-- name: OpenMediaVault web UI certificate
+# Tag an OpenMediaVault VM openmediavault in Proxmox. certbot gets a Let's Encrypt certificate for it, and the omv role
+# hooks the certificate into OMV's web UI. certbot needs an AWS session on the controller (aws CLI) to read the
+# Cloudflare token; see roles/certbot/defaults/main.yml.
+- name: OpenMediaVault
   hosts: tag_openmediavault
   roles:
-    - omv_acme
+    - certbot
+    - omv
 
 # Tag a VM cephfs-client in Proxmox to mount CephFS. Each host mounts as its own cephx user
 # (client.<hostname>) unless its vars say otherwise; see roles/cephfs_client/defaults/main.yml.
