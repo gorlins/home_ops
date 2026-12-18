@@ -1,13 +1,13 @@
 ---
 type: Decision
 title: OpenMediaVault on one VM is the NAS (shares, backups, UI)
-description: "One OMV VM serves CephFS share subvolumes over SMB, set up in its UI, with the Proxmox kernel for aes256k mounts, subvolume mounts from Ansible, and Backrest (restic to B2) beside it; supersedes the Kubernetes Samba pod."
+description: "One OMV VM serves CephFS share subvolumes over SMB, set up in its UI, with Debian's backports kernel for aes256k mounts, subvolume mounts from Ansible, and Backrest (restic to B2) beside it; supersedes the Kubernetes Samba pod."
 tags: [decision, storage, ceph, cephfs, smb, backup, nas]
 status: stable
 x-home-ops-decided: 2026-12-17
 x-home-ops-supersedes: [2026-12-12-smb-gateway-samba-container-on-kubernetes.md]
 x-home-ops-confidence: confirmed
-generated: { by: "process:claude-code", at: "2026-12-18T01:09:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-18T02:09:00Z" }
 sources:
   - id: topic
     resource: ../storage/cephfs.md
@@ -27,7 +27,7 @@ sources:
     title: "Proposed: OpenMediaVault on one VM is the NAS (shares, backups, UI)"
   - id: omv-kernel
     resource: https://github.com/OpenMediaVault-Plugin-Developers/openmediavault-kernel
-    title: openmediavault-kernel (omv-extras plugin that installs the Proxmox kernel)
+    title: openmediavault-kernel (omv-extras plugin that installs the Proxmox kernel; the fallback)
   - id: cockpit-file-sharing
     resource: https://github.com/45Drives/cockpit-file-sharing
     title: 45Drives cockpit-file-sharing
@@ -47,8 +47,8 @@ What earlier work established (December 2026):
 
 - **Kernel CephFS mounts need Linux 7.0+** for the aes256k cephx keys this cluster now uses (userspace: Ceph 20.2.4+ or
   19.2.6+). Ubuntu 26.04 has 7.0. Debian 13's stock kernel (6.12), Flatcar (6.18 in every channel) and Talos 1.14 (6.18)
-  don't; Talos 1.15 (7.3, in release candidates) will. On OMV, omv-extras' kernel plugin installs the Proxmox kernel,
-  the same one the Proxmox nodes run.
+  don't; Talos 1.15 (7.3, in release candidates) will. On OMV (Debian 13), Debian's trixie-backports kernel (7.3 in December 2026) has it.
+  omv-extras' kernel plugin can install the Proxmox kernel instead, if backports ever lags.
 - **Samba's `vfs_ceph_new` always mounts the CephFS root** (`ceph_mount(mnt, NULL)`, no subpath option), so its cephx
   user needs read access to the root's metadata on top of `rw` on the shares. Ceph's own smb module grants `rw` on `/`.
   The owner accepted that for the pod (2026-12-13), but a kernel mount of the share subvolumes avoids it.
@@ -74,7 +74,7 @@ What earlier work established (December 2026):
 
 # Considered options
 
-1. **OpenMediaVault** on one VM, with the Proxmox kernel (today's `omv`, kept or rebuilt).
+1. **OpenMediaVault** on one VM, with a 7.0+ kernel from trixie-backports (today's `omv`, kept or rebuilt).
 2. **Ubuntu 26.04 + Cockpit**, shares templated by Ansible (no 45Drives modules).
 3. **Ubuntu + Cockpit with 45Drives' file-sharing modules** (tried on `alexandria`).
 4. **ansible-nas** (an Ansible playbook of NAS and homelab containers on Ubuntu).
@@ -85,8 +85,8 @@ What earlier work established (December 2026):
 # Outcome
 
 **Chosen: option 1, OMV** (the owner, 2026-12-17). Once settings in a NAS UI are acceptable host state, OMV's database stops
-counting against it, and it is the only option with a maintained UI for shares and users. The kernel is solved by the
-Proxmox kernel. One VM does every NAS job; nothing is split with Kubernetes.
+counting against it, and it is the only option with a maintained UI for shares and users. The kernel is solved by
+Debian's trixie-backports kernel (7.3 in December 2026). One VM does every NAS job; nothing is split with Kubernetes.
 
 - **CephFS:** Ansible's `cephfs_client` role mounts each `share` subvolume (and, read-only, the `apps` subvolumes to
   back up) with a per-host cephx user whose caps list those paths only. That is the role's planned multi-mount step
@@ -124,9 +124,9 @@ Why not the others:
 
 - Good: one host and one UI own shares, users and backups; mounts and keys stay in Ansible.
 - Good: kernel mounts limited to subvolume paths; no root read; L2 access from the Home VLAN.
-- Bad: OMV runs a non-stock kernel from omv-extras, and its UI apply is slow.
+- Bad: OMV runs the backports kernel rather than Debian's stable one, and its UI apply is slow.
 - Bad: OMV's and Backrest's settings are host state; the VM's disk needs its own backup (Proxmox Backup Server).
-- Follow-ups: `cephfs_client` multi-mount, the Proxmox kernel and Backrest on the OMV VM, moving shares from the root
+- Follow-ups: `cephfs_client` multi-mount, Backrest on the OMV VM, moving shares from the root
   mount to subvolumes, then retiring the root mount and the Kubernetes samba app (kept off in PR 354 as a reference).
 
 # Confirmation

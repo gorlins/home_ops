@@ -25,14 +25,14 @@
       cephfs_client_user must name a CephFS-only cephx user (ceph fs authorize), not client.admin,
       whose key controls the whole Ceph cluster.
 
-# The kernel client reads aes256k keys from Linux 7.0. Debian's stock kernel is older; on omv the Proxmox kernel from
-# omv-extras' kernel plugin provides it (knowledge/decisions/2026-12-17-one-nas-vm-for-shares-and-backups.md).
+# The kernel client reads aes256k keys from Linux 7.0. Debian 13's stock kernel (6.12) is older; on omv the trixie-backports
+# kernel provides it (knowledge/decisions/2026-12-17-one-nas-vm-for-shares-and-backups.md).
 - name: Check that the kernel can mount with aes256k keys
   ansible.builtin.assert:
     that: ansible_facts['kernel'] | regex_replace('^([0-9]+\\.[0-9]+).*$', '\\1') is version('7.0', '>=')
     fail_msg: >-
       {{ inventory_hostname }} runs Linux {{ ansible_facts['kernel'] }}; mounting with an aes256k key needs 7.0+.
-      Install a newer kernel (on OMV: System > Kernel, Proxmox kernel), or set cephfs_client_require_aes256k to false
+      Install a newer kernel (on Debian 13: linux-image-amd64 from trixie-backports), or set cephfs_client_require_aes256k to false
       for a user with an aes key.
   when: cephfs_client_require_aes256k | bool
 

@@ -3,7 +3,7 @@ type: Platform Component
 title: CephFS layout
 description: How the Proxmox CephFS file system is shared between Proxmox, the NAS, Docker hosts and Kubernetes, and the plan to put every non-Proxmox mount in a subvolume grouped by data type.
 tags: [storage, ceph, cephfs, proxmox, migration]
-generated: { by: "process:claude-code", at: "2026-12-18T01:15:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-18T02:09:00Z" }
 verified:
   - { by: "human:gorlins", at: "2026-12-13T05:48:02Z", x-home-ops-via: pr }
   - { by: "human:gorlins", at: "2026-12-12T03:47:43Z", x-home-ops-via: pr }
@@ -92,7 +92,7 @@ cephfs:/
 ## SMB/NFS gateways
 
 The NAS is one OpenMediaVault VM ([decision](../decisions/2026-12-17-one-nas-vm-for-shares-and-backups.md)). Ansible's
-`cephfs_client` role mounts the `share` subvolumes on it with kernel CephFS (the Proxmox kernel from omv-extras reads
+`cephfs_client` role mounts the `share` subvolumes on it with kernel CephFS (the trixie-backports kernel, 7.0+, reads
 aes256k keys), under a cephx user whose caps list those paths only. SMB shares and users are set up in OMV's UI on those
 mounts, and Backrest on the same VM backs them up with restic to B2. Today `omv` still mounts the root and serves the
 older shares from it until they move (step 3 below). The Kubernetes `samba` app

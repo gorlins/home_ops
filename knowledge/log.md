@@ -1,7 +1,7 @@
 # Directory Update Log
 
 ## 2026-12-17
-* **Decision**: The NAS is one OpenMediaVault VM: the Proxmox kernel (omv-extras) for aes256k mounts, `share` subvolumes mounted by Ansible, shares and users in OMV's UI, Backrest (restic to B2) beside it. Settings in a dedicated NAS UI may stay on the host. Supersedes the Kubernetes Samba pod, which stays in git switched off ([OpenMediaVault on one VM is the NAS](decisions/2026-12-17-one-nas-vm-for-shares-and-backups.md)).
+* **Decision**: The NAS is one OpenMediaVault VM: a 7.0+ kernel from trixie-backports for aes256k mounts, `share` subvolumes mounted by Ansible, shares and users in OMV's UI, Backrest (restic to B2) beside it. Settings in a dedicated NAS UI may stay on the host. Supersedes the Kubernetes Samba pod, which stays in git switched off ([OpenMediaVault on one VM is the NAS](decisions/2026-12-17-one-nas-vm-for-shares-and-backups.md)).
 * **Update**: `storage/cephfs`: SMB comes from the OMV VM; migration step 3 moves shares onto it.
 * **Update**: `cephfs_client` mounts a list of paths per host (`cephfs_client_mounts`, root by default) and fails early on a kernel older than 7.0; `omv` keeps its root mount until its shares move (`storage/cephfs` migration step 1).
 * **Verification**: The owner signed off on PR 376 (review, 2026-12-17T05:10:37Z): `gitops/external-secrets`.
