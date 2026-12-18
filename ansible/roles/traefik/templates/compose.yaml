@@ -5,24 +5,15 @@ services:
     container_name: traefik
     image: docker.io/library/traefik:{{ traefik_version }}
     restart: unless-stopped
-    ports:
-      - "80:80"
-      - "443:443"
-    networks:
-      - public
-    extra_hosts:
-      - host.docker.internal:host-gateway  # traefik_host_routes
+    # Host networking: Traefik binds 80 and 443 on the host directly, reaches services outside Docker (and OMV's
+    # podman plugins) at localhost, and reaches containers at their IPs on the `public` network.
+    network_mode: host
     env_file: secrets.env
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
       - /etc/traefik/traefik.yml:/etc/traefik/traefik.yml:ro
       - /etc/traefik/dynamic.yml:/etc/traefik/dynamic.yml:ro
       - certs:/certificates
-
-# Stacks that Traefik routes join this network (as external: true).
-networks:
-  public:
-    name: public
 
 volumes:
   certs:

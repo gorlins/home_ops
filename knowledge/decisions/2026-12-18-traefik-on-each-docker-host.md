@@ -49,6 +49,8 @@ repo's role covers them too.
   Ansible rather than Komodo (Komodo's own UI is behind it). The Cloudflare token comes from Parameter Store, as certbot's
   did. No dashboard (no login of its own); HTTP redirects to HTTPS; the wildcard certificate is the default for every
   router.
+- Traefik uses the host's network, so services on the host outside Docker (OMV's nginx, its podman plugins) are at
+  `localhost`; containers are reached on the `public` network.
 - Services on a host outside Docker are listed in `traefik_host_routes` and served through the file provider. On `omv`:
   OMV's UI (moved to plain HTTP on 8081) and the File Browser plugin (3670). More plugins are one list entry each, after
   they are enabled in OMV's UI on a free port without a certificate.

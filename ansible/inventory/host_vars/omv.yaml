@@ -33,7 +33,7 @@ komodo_periphery_install_docker: false
 traefik_host_routes:
   - name: omv
     host: omv.{{ home_domain }}
-    url: http://host.docker.internal:8081
+    url: http://localhost:8081
   - name: filebrowser
     host: filebrowser.{{ home_domain }}
-    url: http://host.docker.internal:3670
+    url: http://localhost:3670

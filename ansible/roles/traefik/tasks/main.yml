@@ -53,6 +53,14 @@
     - dynamic.yml
     - compose.yaml
 
+# Stacks that Traefik routes join this network (as external: true). Traefik itself uses the host's network, so its
+# compose project can't create it.
+- name: Create the public network
+  become: true
+  ansible.builtin.shell: docker network inspect public >/dev/null 2>&1 || { docker network create public && echo created; }
+  register: traefik_network
+  changed_when: "'created' in traefik_network.stdout"
+
 - name: Start Traefik
   become: true
   community.docker.docker_compose_v2:
