@@ -118,6 +118,8 @@ older kernel keeps an `aes` key until it's upgraded. On `omv` (Debian 13), the t
 
 The keyring is read by `mount.ceph` in userspace too, so `ceph-common` must be 19.2.6+ or 20.2.4+. Debian trixie's own is Reef (18.2),
 so on trixie the role installs it from Proxmox's `ceph-tentacle` repository, and it fails early if the installed version is too old.
+Ubuntu 26.04's `-updates` still has 20.2.0, so on resolute the role takes just the Ceph client packages from `resolute-proposed`
+(an apt pin) until 20.2.4 is released there.
 
 
 ## Komodo secrets

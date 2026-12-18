@@ -36,3 +36,18 @@ cephfs_client_proxmox_ceph_release: ceph-tentacle
 # Fail unless ceph-common can read aes256k keys (see tasks/main.yml). Set false only for a host whose
 # cephx user still has an aes key.
 cephfs_client_require_aes256k: true
+
+# Ubuntu resolute only, until ceph 20.2.4 reaches -updates (see tasks/main.yml): the mirror for -proposed, and the
+# packages taken from it (ceph-common and the ceph libraries it requires at the same version).
+cephfs_client_ubuntu_mirror: http://archive.ubuntu.com/ubuntu
+cephfs_client_proposed_packages:
+  - ceph-common
+  - libcephfs2
+  - librados2
+  - libradosstriper1
+  - librbd1
+  - python3-ceph-argparse
+  - python3-ceph-common
+  - python3-cephfs
+  - python3-rados
+  - python3-rbd

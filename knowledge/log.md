@@ -21,6 +21,7 @@
 * **Update**: `gitops/external-secrets`: a secret with one value is a plain parameter named `<namespace>/<ENV_VAR_NAME>`, read with `data`; JSON only for values a provider issues together (such as a B2 key), named after its Secret.
 
 ## 2026-12-16
+* **Update**: `cephfs_client` pins the Ceph client packages to `resolute-proposed` on Ubuntu 26.04, whose `-updates` still has ceph-common 20.2.0 (no aes256k). Temporary, until 20.2.4 is released there (`hardware/ansible`).
 * **Verification**: The owner signed off on PR 371 (review, 2026-12-16T02:13:28Z): `gitops/external-secrets`.
 * **Update**: `gitops/external-secrets`: a parameter is named after the Kubernetes Secret it becomes (the `ExternalSecret` shares the name through a YAML anchor), and its Data type is `text`, also for JSON.
 * **Verification**: The owner signed off on PR 362 (review, 2026-12-16T01:16:14Z).

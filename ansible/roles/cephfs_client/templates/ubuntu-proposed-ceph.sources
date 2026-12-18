@@ -1,0 +1,7 @@
+# Managed by Ansible (cephfs_client). Ubuntu's -proposed pocket, used only for the Ceph client packages pinned in
+# /etc/apt/preferences.d/ceph-proposed. Ubuntu marks -proposed NotAutomatic, so nothing else comes from it.
+Types: deb
+URIs: {{ cephfs_client_ubuntu_mirror }}
+Suites: {{ ansible_facts["distribution_release"] }}-proposed
+Components: main universe
+Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg

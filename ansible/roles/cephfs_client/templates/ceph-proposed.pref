@@ -1,0 +1,4 @@
+# Managed by Ansible (cephfs_client). Take the Ceph client packages from -proposed until 20.2.4 reaches -updates.
+Package: {{ cephfs_client_proposed_packages | join(' ') }}
+Pin: release a={{ ansible_facts["distribution_release"] }}-proposed
+Pin-Priority: 500
