@@ -13,9 +13,9 @@ verified:
   - { by: "human:gorlins", at: "2026-12-18T03:48:12Z", x-home-ops-via: pr }
 sources:
   - id: role
-    resource: ../../ansible/roles/certbot
+    resource: https://github.com/gorlins/home_ops/tree/ab339a43be8c71e8f44ad8c5d9824c07bba8fb2d/ansible/roles/certbot
   - id: omv-role
-    resource: ../../ansible/roles/omv
+    resource: https://github.com/gorlins/home_ops/tree/ab339a43be8c71e8f44ad8c5d9824c07bba8fb2d/ansible/roles/omv
   - id: topic
     resource: ../hardware/ansible.md
   - id: parameter-store

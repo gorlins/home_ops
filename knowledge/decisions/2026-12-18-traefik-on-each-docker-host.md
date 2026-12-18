@@ -1,18 +1,18 @@
 ---
 type: Decision
 title: Traefik on each Docker host, in front of OMV's UI and plugins too
-description: "Every Docker host runs its own Traefik from one Komodo stack in git, with per-host files (Cloudflare token, routes to host services) from Ansible; on omv it takes 443 and serves OMV's UI, its plugins and Backrest; supersedes certbot plus the OMV RPC hook."
+description: "Every Docker host runs its own Traefik from one Komodo stack in git, with per-host files (Cloudflare token, routes to host services) from the host's Ansible play; on omv it takes 443 and serves OMV's UI, its plugins and Backrest; supersedes certbot plus the OMV RPC hook."
 tags: [decision, networking, tls, docker, nas, ansible]
 status: stable
 x-home-ops-decided: 2026-12-18
 x-home-ops-confidence: confirmed
 x-home-ops-supersedes: [2026-12-18-omv-certificate-from-certbot-on-the-host.md]
-generated: { by: "process:claude-code", at: "2026-12-18T14:22:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-18T21:44:00Z" }
 sources:
   - id: role
     resource: ../../ansible/roles/traefik
   - id: playbook
-    resource: ../../ansible/playbooks/traefik.yml
+    resource: ../../ansible/playbooks/vms.yml
   - id: stack
     resource: ../../stacks/traefik
   - id: topic
@@ -51,7 +51,7 @@ repo's role covers them too.
   static config, is one stack in git ([`stacks/traefik`](../../stacks/traefik)) that Komodo deploys as one Stack per
   host. What differs per host is written by the [`traefik`](../../ansible/roles/traefik) role under `/etc/traefik`: the
   Cloudflare token from Parameter Store (as certbot's was), the routes to services outside Docker, and the `public`
-  network. Komodo's own UI is behind the komodo host's Traefik, but Core's local Periphery doesn't go through it, so
+  network. That role runs in each host's own play (on `omv`, in `vms.yml`), with the host's other roles. Komodo's own UI is behind the komodo host's Traefik, but Core's local Periphery doesn't go through it, so
   Komodo can still redeploy a broken Traefik there; other agents reconnect once it is back.
 - No dashboard (no login of its own); HTTP redirects to HTTPS; the wildcard certificate is the default for every
   router.
@@ -59,11 +59,12 @@ repo's role covers them too.
   `localhost`; containers are reached on the `public` network. Host routes are in a watched directory, so a change
   applies without a redeploy.
 - Services on a host outside Docker are listed in `traefik_host_routes` and served through the file provider. On `omv`:
-  OMV's UI (moved to plain HTTP on 8081) and the File Browser plugin (3670). More plugins are one list entry each, after
+  OMV's UI (moved by the `omv` role to plain HTTP on 8000, a port easy to remember for when Traefik is down; it
+  takes priority over plugins' ports) and the File Browser plugin (3670). More plugins are one list entry each, after
   they are enabled in OMV's UI on a free port without a certificate.
-- certbot and the `omv` role's RPC hook are switched off in `vms.yml` but stay in git as a reference.
-- The playbook targets `omv` only for now; `docker` and `komodo` move to it from the private repo's role later
-  (same project path and names).
+- The certbot role and the `omv` role's RPC hook are removed; the `omv` role now holds OMV's settings that config here
+  depends on (the UI's port) and cleans certbot off the host. The superseded record describes the hook.
+- `docker` and `komodo` move to it from the private repo's role later (same `/etc/traefik` path and names).
 
 Why not the others:
 
@@ -78,11 +79,11 @@ Why not the others:
   one list entry.
 - Good: the certificate is renewed by Traefik itself; no hook depends on OMV's RPC names.
 - Bad: OMV's UI now depends on Docker and the Traefik container. If either is down, the UI is still reachable at
-  `http://<omv>:8081`.
+  `http://<omv>:8000`.
 - Bad: the Cloudflare token stays on the NAS's disk, as with certbot.
 - Bad: each new name needs a LAN DNS record pointing at its host (k8s-gateway answers only for the Talos cluster).
-- Moving OMV over is a one-time sequence: set OMV's UI to port 8081 with secure connection off (System > Workbench),
-  run `playbooks/traefik.yml --limit omv`, deploy the Stack from Komodo, then disable the certbot timer on `omv`.
+- Moving OMV over: run `vms.yml --limit omv` (moves the UI to 8000, writes Traefik's files, removes certbot), then
+  deploy the Traefik Stack from Komodo.
 
 # Confirmation
 

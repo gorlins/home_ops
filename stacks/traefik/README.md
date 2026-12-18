@@ -11,12 +11,12 @@ DNS-01. Why: [decision](../../knowledge/decisions/2026-12-18-traefik-on-each-doc
 
 ## Adding a host
 
-1. `ansible-playbook ansible/playbooks/traefik.yml --limit <host>` (with an AWS session), after adding the host to
-   the playbook.
+1. Add the `traefik` role to the host's play (playbooks are per host or host group) and run it with an AWS session,
+   e.g. `ansible-playbook ansible/playbooks/vms.yml --limit omv`.
 2. In Komodo, create a Stack `traefik-<host>` on that server from this repo, run directory `stacks/traefik`, and deploy.
 3. Give each app a LAN DNS record pointing at the host.
 
-On `omv`, move OMV's own UI off 80/443 first (System > Workbench: port 8081, secure connection off) and disable the
-certbot timer once Traefik serves it (`systemctl disable --now certbot.timer`).
+On `omv`, the same play's `omv` role first moves OMV's own UI off 80/443 to plain HTTP on 8000, so it is at
+`http://omv.<domain>:8000` until Traefik is deployed (and whenever Traefik is down).
 
 After rotating the Cloudflare token: rerun step 1, then redeploy the Stack (Traefik reads the token only at start).

@@ -19,5 +19,5 @@ traefik_aws_region: us-east-1  # keep in sync with aws.tf
 #   traefik_host_routes:
 #     - name: omv
 #       host: omv.{{ home_domain }}
-#       url: http://localhost:8081
+#       url: http://localhost:8000
 traefik_host_routes: []

@@ -26,9 +26,8 @@ ansible-playbook ansible/playbooks/k3s/site.yml
 | `playbooks/proxmox.yml` | Proxmox nodes (`pve`) and the backup server (`pbs`) |
 | `playbooks/ceph.yml` | Ceph extras on the Proxmox nodes (`pve_ceph`): the dashboard and RGW. Run after `proxmox.yml`, which sets up nginx |
 | `playbooks/update_all.yml` | `apt full-upgrade` one host at a time, rebooting where needed. Proxmox nodes go first (`pve_upgrade`) and wait for Ceph |
-| `playbooks/vms.yml` | Debian/Ubuntu VMs (`qemu_vm`, `common`), Nextcloud AIO's Caddy, OpenMediaVault's mounts and the Backrest stack's B2 key (`cephfs_client`, `backrest`, on `omv`; `certbot` and `omv` kept off), CephFS mounts, and Docker data disks (`docker_data_disk`, hosts tagged `docker-data`) |
+| `playbooks/vms.yml` | Debian/Ubuntu VMs (`qemu_vm`, `common`), Nextcloud AIO's Caddy, everything on the OpenMediaVault NAS (`cephfs_client`, `omv`, `traefik`, `backrest`, on `omv`), CephFS mounts, and Docker data disks (`docker_data_disk`, hosts tagged `docker-data`) |
 | `playbooks/komodo.yml` | Komodo Core on `komodo`; Periphery as a systemd service on `komodo_agents` (VMs tagged `komodo-agent`, plus `omv`). Both pull in `docker`, except on `omv`, whose Docker comes from OMV |
-| `playbooks/traefik.yml` | Per-host files for the Traefik stack Komodo deploys (`traefik`; `omv` for now): the Cloudflare token and routes to services outside Docker (`traefik_host_routes`) |
 | `playbooks/k3s/` | The k3s cluster |
 
 VMs that Terraform builds log in with the cloud-init user and password from `terraform_data_secrets.enc.yaml`
@@ -87,15 +86,16 @@ sops encrypt --filename-override ansible/proxmox.sops.yaml /tmp/p.yaml > ansible
 
 Credentials that work from the internet live in AWS SSM Parameter Store, not in SOPS
 ([Where secrets go](../knowledge/security/secret-inventory.md)). A role that needs one reads it on the controller with the
-`aws` CLI (Brewfile) and your own AWS session, so sign in first (`aws sso login`, or `AWS_PROFILE`). Today only
-`certbot` does, for the Cloudflare DNS token.
+`aws` CLI (Brewfile) and your own AWS session, so sign in first (`aws sso login`, or `AWS_PROFILE`). Today `traefik`
+does, for the Cloudflare DNS token, and `backrest`, for the B2 key.
 
-## OpenMediaVault certificate
+## OpenMediaVault and HTTPS
 
-`roles/certbot` gets a Let's Encrypt certificate by Cloudflare DNS-01 and renews it on certbot's own timer. On the NAS
-(`omv`, named in `vms.yml`), `roles/omv` adds a deploy hook that imports each new certificate into OMV
-([why](../knowledge/decisions/2026-12-18-omv-certificate-from-certbot-on-the-host.md)). After the first run, pick it once in
-OMV: System > Workbench, enable Secure connection, certificate `certbot <host>.<domain>`.
+The NAS (`omv`, named in `vms.yml`) serves its web UIs through the host's Traefik (`stacks/traefik`, deployed by
+Komodo), which holds a wildcard certificate. `roles/omv` moves OMV's own UI to plain HTTP on port 8000 behind it, and
+`roles/traefik` writes the per-host files: the Cloudflare token and the routes to OMV and its plugins
+([why](../knowledge/decisions/2026-12-18-traefik-on-each-docker-host.md)). The earlier certbot role and its hook into
+OMV's certificates were removed; `roles/omv` cleans their leftovers off the host.
 
 ## CephFS mounts
 

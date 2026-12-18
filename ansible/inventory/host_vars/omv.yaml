@@ -27,13 +27,12 @@ komodo_periphery_install_docker: false
 # Web UIs on omv outside Docker, served by Traefik on 443 with the wildcard certificate
 # (knowledge/decisions/2026-12-18-traefik-on-each-docker-host.md). Each is set once in OMV's UI to plain HTTP (no
 # certificate selected) on the port below; each name needs a LAN DNS record pointing at omv.
-#   OMV itself: System > Workbench, port 8081, secure connection off. Not OMV's default 80 (Traefik's) or 8080
-#   (the PhotoPrism plugin's default).
-#   File Browser plugin (podman): Services > File Browser, its default port 3670.
+#   OMV itself: set by the omv role (omv_webgui_port, 8000).
+#   File Browser plugin (podman): Services > File Browser, its default port 3670, certificate none.
 traefik_host_routes:
   - name: omv
     host: omv.{{ home_domain }}
-    url: http://localhost:8081
+    url: http://localhost:{{ omv_webgui_port }}
   - name: filebrowser
     host: filebrowser.{{ home_domain }}
     url: http://localhost:3670
