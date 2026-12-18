@@ -3,7 +3,7 @@ type: Platform Component
 title: Ansible
 description: How non-Talos hosts are configured with Ansible, and how the inventory combines static bare metal with Proxmox VMs discovered by tag.
 tags: [ansible, inventory, proxmox, iac]
-generated: { by: "process:claude-code", at: "2026-12-18T21:44:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-18T21:48:00Z" }
 verified:
   - { by: "human:gorlins", at: "2026-12-18T03:48:12Z", x-home-ops-via: pr }
   - { by: "human:gorlins", at: "2026-12-16T01:16:14Z", x-home-ops-via: pr }
@@ -27,7 +27,8 @@ covers day-to-day use.
 | [`00-static.yml`](../../ansible/inventory/00-static.yml) | Bare metal (Proxmox hosts, the backup server, `rpi`, `mini`) and the k3s cluster | `bare_metal`, `proxmox`, `k3s_cluster`, ... |
 | [`10-pve.proxmox.yml`](../../ansible/inventory/10-pve.proxmox.yml) | Every running Proxmox VM except templates and Talos, from the Proxmox API | `tag_<tag>` per Proxmox tag, `pve_vms` |
 
-Plays are organised by host or host group, each listing every role its hosts need
+Plays are organised by host or host group, each listing every role its hosts need, except clusters, which get one
+playbook per layer (Proxmox, Ceph, k3s)
 ([decision](../decisions/2026-12-18-playbooks-per-host-or-host-group.md)).
 
 | Playbook | Hosts | Roles |
