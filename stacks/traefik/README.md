@@ -12,7 +12,9 @@ DNS-01. Why: [decision](../../knowledge/decisions/2026-12-18-traefik-on-each-doc
 ## Adding a host
 
 1. Add the `traefik` role to the host's play (playbooks are per host or host group) and run it with an AWS session,
-   e.g. `ansible-playbook ansible/playbooks/vms.yml --limit omv`.
+   e.g. `ansible-playbook ansible/playbooks/vms.yml --limit omv`. If the host still runs the Traefik that the old
+   `home_server` repo deployed from `/etc/traefik`, the role stops it and deletes its files, so the host's apps are
+   offline until step 2. Take the host out of `home_server`'s `traefik` play, or a rerun there brings it back.
 2. In Komodo, create a Stack `traefik-<host>` on that server from this repo, run directory `stacks/traefik`, and deploy.
 3. Give each app a LAN DNS record pointing at the host.
 
