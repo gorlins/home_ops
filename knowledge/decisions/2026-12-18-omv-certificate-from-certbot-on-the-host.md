@@ -1,9 +1,10 @@
 ---
 type: Decision
-title: OMV's web UI certificate comes from certbot on the NAS, imported through OMV's RPC
-description: Certbot on the OMV host renews a Let's Encrypt certificate by Cloudflare DNS-01 and a deploy hook imports it into OMV; no reverse proxy in front of OMV. First Ansible role to read AWS Parameter Store.
+title: "Superseded: OMV's web UI certificate comes from certbot on the NAS, imported through OMV's RPC"
+description: "Superseded by Traefik on each Docker host (2026-12-18-traefik-on-each-docker-host.md). Was: certbot on the OMV host renews a Let's Encrypt certificate by Cloudflare DNS-01 and a deploy hook imports it into OMV; no reverse proxy in front of OMV. First Ansible role to read AWS Parameter Store."
 tags: [decision, nas, tls, ansible, secrets]
-status: stable
+status: deprecated
+superseded_by: 2026-12-18-traefik-on-each-docker-host.md
 x-home-ops-decided: 2026-12-18
 x-home-ops-confidence: confirmed
 generated: { by: "process:claude-code", at: "2026-12-18T03:50:51Z" }
@@ -12,9 +13,9 @@ verified:
   - { by: "human:gorlins", at: "2026-12-18T03:48:12Z", x-home-ops-via: pr }
 sources:
   - id: role
-    resource: ../../ansible/roles/certbot
+    resource: https://github.com/gorlins/home_ops/tree/ab339a43be8c71e8f44ad8c5d9824c07bba8fb2d/ansible/roles/certbot
   - id: omv-role
-    resource: ../../ansible/roles/omv
+    resource: https://github.com/gorlins/home_ops/tree/ab339a43be8c71e8f44ad8c5d9824c07bba8fb2d/ansible/roles/omv
   - id: topic
     resource: ../hardware/ansible.md
   - id: parameter-store

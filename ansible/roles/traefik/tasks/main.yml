@@ -1,0 +1,59 @@
+# Per-host files for the Traefik stack (stacks/traefik), which Komodo deploys. Run before the stack's first deploy.
+
+- name: Check that Docker is installed
+  ansible.builtin.stat:
+    path: /usr/bin/docker
+  register: traefik_docker
+
+- name: Refuse to run without Docker
+  ansible.builtin.assert:
+    that: traefik_docker.stat.exists
+    fail_msg: "{{ inventory_hostname }} has no Docker; install it first (the docker role, or OMV's compose plugin on omv)."
+
+- name: Create /etc/traefik and its routes directory
+  become: true
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0755"
+  loop:
+    - /etc/traefik
+    - /etc/traefik/dynamic
+
+# Traefik reads it only at start: after a change, redeploy the stack in Komodo.
+- name: Write the Cloudflare token
+  become: true
+  vars:
+    traefik_cloudflare_token: >-
+      {{ lookup('ansible.builtin.pipe',
+                'aws ssm get-parameter --with-decryption --output text --query Parameter.Value'
+                ~ ' --region ' ~ (traefik_aws_region | quote)
+                ~ ' --name ' ~ (traefik_cloudflare_token_parameter | quote)) }}
+  ansible.builtin.template:
+    src: secrets.env
+    dest: /etc/traefik/secrets.env
+    owner: root
+    group: root
+    mode: "0600"
+  no_log: true
+
+# Watched by Traefik: changes apply without a redeploy.
+- name: Write the routes to services outside Docker
+  become: true
+  ansible.builtin.template:
+    src: dynamic.yml
+    dest: /etc/traefik/dynamic/host-routes.yml
+    mode: "0644"
+
+# The Docker SDK for Python, which community.docker's modules use on the host.
+- name: Install the Docker SDK for Python
+  become: true
+  ansible.builtin.apt:
+    pkg: python3-docker
+
+# Stacks that Traefik routes join this network (as external: true). Traefik itself uses the host's network, so no
+# stack creates it.
+- name: Create the public network
+  become: true
+  community.docker.docker_network:
+    name: public
