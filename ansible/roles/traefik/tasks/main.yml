@@ -1,0 +1,59 @@
+# Traefik as a compose project in /etc/traefik. Ansible, not Komodo, deploys it: Komodo's own UI is routed through it.
+
+- name: Check that Docker is installed
+  ansible.builtin.stat:
+    path: /usr/bin/docker
+  register: traefik_docker
+
+- name: Refuse to run without Docker
+  ansible.builtin.assert:
+    that: traefik_docker.stat.exists
+    fail_msg: "{{ inventory_hostname }} has no Docker; install it first (the docker role, or OMV's compose plugin on omv)."
+
+- name: Create /etc/traefik
+  become: true
+  ansible.builtin.file:
+    path: /etc/traefik
+    state: directory
+    mode: "0755"
+
+- name: Write the Cloudflare token
+  become: true
+  vars:
+    traefik_cloudflare_token: >-
+      {{ lookup('ansible.builtin.pipe',
+                'aws ssm get-parameter --with-decryption --output text --query Parameter.Value'
+                ~ ' --region ' ~ (traefik_aws_region | quote)
+                ~ ' --name ' ~ (traefik_cloudflare_token_parameter | quote)) }}
+  ansible.builtin.template:
+    src: secrets.env
+    dest: /etc/traefik/secrets.env
+    owner: root
+    group: root
+    mode: "0600"
+  no_log: true
+  notify: Restart traefik
+
+- name: Write the static config
+  become: true
+  ansible.builtin.template:
+    src: traefik.yml
+    dest: /etc/traefik/traefik.yml
+    mode: "0644"
+  notify: Restart traefik
+
+# dynamic.yml is watched, so its changes apply without a restart.
+- name: Write the routes and the compose file
+  become: true
+  ansible.builtin.template:
+    src: "{{ item }}"
+    dest: /etc/traefik/{{ item }}
+    mode: "0644"
+  loop:
+    - dynamic.yml
+    - compose.yaml
+
+- name: Start Traefik
+  become: true
+  community.docker.docker_compose_v2:
+    project_src: /etc/traefik

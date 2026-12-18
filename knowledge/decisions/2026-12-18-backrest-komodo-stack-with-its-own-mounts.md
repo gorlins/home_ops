@@ -88,7 +88,7 @@ Why not the others:
 - Good: backup scope is independent of SMB, with its own read-only key; new subvolumes are covered automatically.
 - Bad: `omv` now runs Komodo Periphery beside OMV, and Docker there is installed by OMV, not Ansible.
 - Bad: read-only sources mean restores go to a download or a scratch path, not in place.
-- Bad: the UI is plain HTTP on port 9898 until a reverse proxy decision for `omv` is made.
+- The UI is served at `backrest.<domain>` by the host's Traefik ([decision](2026-12-18-traefik-on-each-docker-host.md)).
 
 # Confirmation
 

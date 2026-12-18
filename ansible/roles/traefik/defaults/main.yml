@@ -1,0 +1,25 @@
+# Traefik on a Docker host: one per host, routing that host's containers by their labels, with a wildcard Let's Encrypt
+# certificate (knowledge/decisions/2026-12-18-traefik-on-each-docker-host.md). Ported from the private repo's role.
+# Stacks join the `public` network and set labels such as:
+#   traefik.enable=true
+#   traefik.http.routers.<app>.rule=Host(`<app>.{{ home_domain }}`)
+#   traefik.http.routers.<app>.entrypoints=websecure
+#   traefik.http.routers.<app>.tls.certresolver=leresolver
+#   traefik.http.services.<app>.loadbalancer.server.port=<port>
+
+traefik_version: v3.8.3
+traefik_log_level: ERROR
+
+# Wildcard certificate for the domain, by Cloudflare DNS-01. The token is read on the controller from AWS SSM Parameter
+# Store with the admin's own AWS session (`aws` CLI), as the certbot role does, and written only to /etc/traefik/secrets.env.
+# It is the token cert-manager and external-dns share, so it stays one credential to rotate. Revoke it in Cloudflare.
+traefik_cloudflare_token_parameter: /home-ops/kubernetes/cloudflare/CF_DNS_API_TOKEN
+traefik_aws_region: us-east-1  # keep in sync with aws.tf
+
+# Services on the host itself, outside Docker, routed by the file provider: a list of {name, host, url}.
+# The container reaches the host as host.docker.internal. E.g. OMV's web UI on omv:
+#   traefik_host_routes:
+#     - name: omv
+#       host: omv.{{ home_domain }}
+#       url: http://host.docker.internal:8081
+traefik_host_routes: []

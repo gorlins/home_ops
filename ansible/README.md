@@ -26,8 +26,9 @@ ansible-playbook ansible/playbooks/k3s/site.yml
 | `playbooks/proxmox.yml` | Proxmox nodes (`pve`) and the backup server (`pbs`) |
 | `playbooks/ceph.yml` | Ceph extras on the Proxmox nodes (`pve_ceph`): the dashboard and RGW. Run after `proxmox.yml`, which sets up nginx |
 | `playbooks/update_all.yml` | `apt full-upgrade` one host at a time, rebooting where needed. Proxmox nodes go first (`pve_upgrade`) and wait for Ceph |
-| `playbooks/vms.yml` | Debian/Ubuntu VMs (`qemu_vm`, `common`), Nextcloud AIO's Caddy, OpenMediaVault, its web UI certificate and the Backrest stack's B2 key (`certbot`, `omv`, `backrest`, on `omv`), CephFS mounts, and Docker data disks (`docker_data_disk`, hosts tagged `docker-data`) |
+| `playbooks/vms.yml` | Debian/Ubuntu VMs (`qemu_vm`, `common`), Nextcloud AIO's Caddy, OpenMediaVault's mounts and the Backrest stack's B2 key (`cephfs_client`, `backrest`, on `omv`; `certbot` and `omv` kept off), CephFS mounts, and Docker data disks (`docker_data_disk`, hosts tagged `docker-data`) |
 | `playbooks/komodo.yml` | Komodo Core on `komodo`; Periphery as a systemd service on `komodo_agents` (VMs tagged `komodo-agent`, plus `omv`). Both pull in `docker`, except on `omv`, whose Docker comes from OMV |
+| `playbooks/traefik.yml` | Traefik on Docker hosts (`traefik`; `omv` for now), including routes to services outside Docker (`traefik_host_routes`) |
 | `playbooks/k3s/` | The k3s cluster |
 
 VMs that Terraform builds log in with the cloud-init user and password from `terraform_data_secrets.enc.yaml`

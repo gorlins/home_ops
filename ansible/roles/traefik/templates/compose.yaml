@@ -1,0 +1,28 @@
+# {{ ansible_managed }} (ansible/roles/traefik)
+name: traefik
+services:
+  traefik:
+    container_name: traefik
+    image: docker.io/library/traefik:{{ traefik_version }}
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    networks:
+      - public
+    extra_hosts:
+      - host.docker.internal:host-gateway  # traefik_host_routes
+    env_file: secrets.env
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /etc/traefik/traefik.yml:/etc/traefik/traefik.yml:ro
+      - /etc/traefik/dynamic.yml:/etc/traefik/dynamic.yml:ro
+      - certs:/certificates
+
+# Stacks that Traefik routes join this network (as external: true).
+networks:
+  public:
+    name: public
+
+volumes:
+  certs:

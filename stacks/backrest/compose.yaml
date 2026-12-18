@@ -34,8 +34,19 @@ services:
         read_only: true
         bind:
           propagation: rslave
-    ports:
-      - "9898:9898"
+    # The UI is served by the host's Traefik (ansible/roles/traefik) at backrest.<domain>, with no port of its own.
+    networks:
+      - public
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.backrest.rule=Host(`backrest.soybagel.com`)
+      - traefik.http.routers.backrest.entrypoints=websecure
+      - traefik.http.routers.backrest.tls.certresolver=leresolver
+      - traefik.http.services.backrest.loadbalancer.server.port=9898
+
+networks:
+  public:
+    external: true  # created by Traefik's compose project
 
 volumes:
   config:

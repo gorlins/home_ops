@@ -1,0 +1,41 @@
+# {{ ansible_managed }} (ansible/roles/traefik). Traefik's static config.
+entryPoints:
+  web:
+    address: ":80"
+    http:
+      redirections:
+        entryPoint:
+          to: websecure
+          scheme: https
+  websecure:
+    address: ":443"
+    http:
+      tls:
+        certResolver: leresolver
+        domains:
+          - main: "{{ home_domain }}"
+            sans: ["*.{{ home_domain }}"]
+
+log:
+  level: "{{ traefik_log_level }}"
+
+# No dashboard: it has no login of its own (see knowledge/security/exposure.md for the cluster's).
+api:
+  dashboard: false
+
+providers:
+  docker:
+    exposedByDefault: false
+    network: public
+  file:
+    filename: /etc/traefik/dynamic.yml
+    watch: true
+
+certificatesResolvers:
+  # The name stacks' labels use (leresolver), kept from the private repo's Traefik.
+  leresolver:
+    acme:
+      # No email: Let's Encrypt stopped sending expiry mail in 2025, and an address here would be public.
+      storage: /certificates/acme.json
+      dnsChallenge:
+        provider: cloudflare

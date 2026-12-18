@@ -1,0 +1,22 @@
+# {{ ansible_managed }} (ansible/roles/traefik). Routes to services on this host outside Docker (traefik_host_routes).
+{% if traefik_host_routes | length > 0 %}
+http:
+  routers:
+{% for route in traefik_host_routes %}
+    {{ route.name }}:
+      rule: "Host(`{{ route.host }}`)"
+      entryPoints: [websecure]
+      service: {{ route.name }}
+      tls:
+        certResolver: leresolver
+{% endfor %}
+  services:
+{% for route in traefik_host_routes %}
+    {{ route.name }}:
+      loadBalancer:
+        servers:
+          - url: "{{ route.url }}"
+{% endfor %}
+{% else %}
+{}
+{% endif %}

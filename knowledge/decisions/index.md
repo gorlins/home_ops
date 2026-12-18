@@ -15,7 +15,7 @@ How to add one: [Recording decisions](../okf/decision-records.md).
 # Hosts
 
 * [Machine-specific roles by host name; Proxmox tags for categories](2026-12-18-machine-roles-by-name-tags-for-categories.md) - A role for one particular VM is assigned by naming the host in the playbook; Proxmox tags only mark broad categories many VMs share (OS, cephfs-client, docker-data).
-* [OMV's web UI certificate comes from certbot on the NAS, imported through OMV's RPC](2026-12-18-omv-certificate-from-certbot-on-the-host.md) - Certbot on the OMV host renews a Let's Encrypt certificate by Cloudflare DNS-01 and a deploy hook imports it into OMV; no reverse proxy in front of OMV. First Ansible role to read AWS Parameter Store.
+* [Traefik on each Docker host, in front of OMV's UI and plugins too](2026-12-18-traefik-on-each-docker-host.md) - Every Docker host runs its own Traefik from one Ansible role (wildcard certificate by DNS-01, label routes plus host services); on omv it serves OMV's UI, its plugins and Backrest; supersedes certbot plus the OMV RPC hook.
 
 # Security
 
@@ -31,4 +31,5 @@ How to add one: [Recording decisions](../okf/decision-records.md).
 
 # Superseded and rejected
 
+* [Superseded: OMV's web UI certificate comes from certbot on the NAS, imported through OMV's RPC](2026-12-18-omv-certificate-from-certbot-on-the-host.md) - replaced by [Traefik on each Docker host](2026-12-18-traefik-on-each-docker-host.md) once Backrest and OMV's plugins needed HTTPS too.
 * [Superseded: Serve CephFS shares over SMB from a samba-container pod on Kubernetes](2026-12-12-smb-gateway-samba-container-on-kubernetes.md) - replaced by [OpenMediaVault on one VM is the NAS](2026-12-17-one-nas-vm-for-shares-and-backups.md) before it was deployed.
