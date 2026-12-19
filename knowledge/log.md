@@ -1,6 +1,8 @@
 # Directory Update Log
 
 ## 2026-12-19
+* **Verification**: The owner signed off on PR 393 (review, 2026-12-19T14:09:11Z): `apps/compose-stacks`, [Komodo follows git by polling](decisions/2026-12-19-komodo-gitops-by-polling.md).
+* **Decision**: [Komodo follows git by polling](decisions/2026-12-19-komodo-gitops-by-polling.md): `stacks/komodo.toml` declares Stacks and a 5-minute `gitops` Procedure.
 * **Verification**: The owner signed off on PR 391 (review, 2026-12-19T01:47:50Z): `hardware/ansible`.
 * **Update**: Every Komodo agent gets Traefik's per-host files from `komodo.yml`, so the `docker` host moves to `stacks/traefik` too; Paperless joins the `traefik` network.
 * **Verification**: The owner signed off on PR 390 (review, 2026-12-19T01:28:27Z): [The Traefik stack owns its network](decisions/2026-12-19-traefik-stack-owns-its-network.md).

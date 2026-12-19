@@ -1,0 +1,41 @@
+#:schema https://komodo.soybagel.com/schema/resources.json
+# Komodo resources, applied by the `home-ops` Resource Sync (bootstrap: README.md).
+# Stacks not declared here are still set up by hand in the UI; the sync doesn't delete them (delete = false).
+
+[[resource_sync]]
+name = "home-ops"
+[resource_sync.config]
+repo = "gorlins/home_ops"
+branch = "main"
+resource_path = ["stacks/komodo.toml"]
+
+# Komodo isn't reachable from the internet, so GitHub can't send webhooks: this polls instead.
+[[procedure]]
+name = "gitops"
+[procedure.config]
+schedule_format = "English"
+schedule = "Every 5 minutes"
+schedule_timezone = "America/New_York"
+schedule_alert = false
+failure_alert = true
+
+[[procedure.config.stage]]
+name = "Apply this file"
+executions = [
+  { execution.type = "RunSync", execution.params.sync = "home-ops" },
+]
+
+[[procedure.config.stage]]
+name = "Redeploy stacks whose files changed"
+executions = [
+  { execution.type = "BatchDeployStackIfChanged", execution.params.pattern = "*" },
+]
+
+[[stack]]
+name = "traefik-docker"
+deploy = true
+[stack.config]
+server = "docker"
+repo = "gorlins/home_ops"
+branch = "main"
+run_directory = "stacks/traefik"
