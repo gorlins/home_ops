@@ -32,15 +32,6 @@ executions = [
 ]
 
 [[stack]]
-name = "traefik-omv"
-deploy = true
-[stack.config]
-server = "omv"
-repo = "gorlins/home_ops"
-branch = "main"
-run_directory = "stacks/traefik"
-
-[[stack]]
 name = "traefik-docker"
 deploy = true
 [stack.config]
@@ -48,13 +39,3 @@ server = "docker"
 repo = "gorlins/home_ops"
 branch = "main"
 run_directory = "stacks/traefik"
-
-[[stack]]
-name = "backrest"
-deploy = true
-after = ["traefik-omv"]  # joins the traefik network, which that stack creates
-[stack.config]
-server = "omv"
-repo = "gorlins/home_ops"
-branch = "main"
-run_directory = "stacks/backrest"
