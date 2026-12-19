@@ -51,7 +51,7 @@ services:
       ## Optionally mount custom root CA certificate to trust
       # - /path/to/root_ca.crt:/usr/local/share/ca-certificates/root_ca.crt
     networks:
-      - public
+      - traefik
       - backend
     labels:
       - "traefik.enable=true"
@@ -93,7 +93,7 @@ services:
 
 networks:
   backend:
-  public:
+  traefik:
     external: true
 
 volumes:

@@ -79,13 +79,6 @@
     - .env
     - traefik.yml
 
-# Stacks that Traefik routes join this network (as external: true). Traefik itself uses the host's network, so no
-# stack creates it.
-- name: Create the public network
-  become: true
-  community.docker.docker_network:
-    name: public
-
 # Only where Komodo can't deploy the stack: on the komodo host, Komodo's UI is behind this Traefik, so a stopped
 # Traefik couldn't be redeployed from it.
 - name: Create the stack's directory
