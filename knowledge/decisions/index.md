@@ -17,6 +17,7 @@ How to add one: [Recording decisions](../okf/decision-records.md).
 * [Machine-specific roles by host name; Proxmox tags for categories](2026-12-18-machine-roles-by-name-tags-for-categories.md) - A role for one particular VM is assigned by naming the host in the playbook; Proxmox tags only mark broad categories many VMs share (OS, cephfs-client, docker-data).
 * [Playbooks are organised by host or host group, not by service](2026-12-18-playbooks-per-host-or-host-group.md) - A play names a host or host group and lists every role it needs; a shared service is a role added to each host's play; clusters (Proxmox, Ceph, k3s) keep one playbook per layer.
 * [Traefik on each Docker host, in front of OMV's UI and plugins too](2026-12-18-traefik-on-each-docker-host.md) - Every Docker host runs its own Traefik from one Komodo stack in git, with per-host files (token, host routes) from Ansible; on omv it serves OMV's UI, its plugins and Docker apps; supersedes certbot plus the OMV RPC hook.
+* [Ansible deploys Traefik on the Komodo host](2026-12-19-ansible-deploys-traefik-on-the-komodo-host.md) - On the komodo host the traefik role runs the stack itself, since Komodo's UI is behind that Traefik; other hosts keep the Komodo Stack.
 
 # Security
 

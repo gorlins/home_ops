@@ -21,3 +21,6 @@ traefik_aws_region: us-east-1  # keep in sync with aws.tf
 #       host: omv.{{ home_domain }}
 #       url: http://localhost:8000
 traefik_host_routes: []
+
+# Run the stack from Ansible instead of Komodo (the komodo host only; see tasks/main.yml).
+traefik_deploy: false
