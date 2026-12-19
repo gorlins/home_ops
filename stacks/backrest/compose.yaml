@@ -27,7 +27,7 @@ services:
         bind:
           propagation: rslave
     networks:
-      - public
+      - traefik
     labels:
       - traefik.enable=true
       - traefik.http.routers.backrest.rule=Host(`backrest.soybagel.com`)
@@ -36,8 +36,8 @@ services:
       - traefik.http.services.backrest.loadbalancer.server.port=9898
 
 networks:
-  public:
-    external: true  # created by the traefik Ansible role
+  traefik:
+    external: true
 
 volumes:
   cache:

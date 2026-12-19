@@ -6,8 +6,8 @@ DNS-01. Why: [decision](../../knowledge/decisions/2026-12-18-traefik-on-each-doc
 | Piece | Where it is set |
 |-------|-----------------|
 | Container and static config (same on every host) | [`compose.yaml`](compose.yaml), [`traefik.yml`](traefik.yml), deployed by Komodo (by Ansible on the komodo host) |
-| Cloudflare token, routes to services outside Docker, the `public` network (per host) | [`traefik`](../../ansible/roles/traefik) role, under `/etc/traefik`; routes from `traefik_host_routes` in host_vars |
-| Routes to containers | Labels in each stack (network `public`, resolver `leresolver`) |
+| Cloudflare token, routes to services outside Docker (per host) | [`traefik`](../../ansible/roles/traefik) role, under `/etc/traefik`; routes from `traefik_host_routes` in host_vars |
+| Routes to containers | Labels in each stack (network `traefik`, resolver `leresolver`) |
 
 ## Adding a host
 

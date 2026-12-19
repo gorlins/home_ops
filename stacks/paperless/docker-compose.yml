@@ -79,6 +79,7 @@ volumes:
   redisdata:
 
 networks:
+  # TODO: switch to `traefik` once the docker host runs stacks/traefik instead of the private repo's Traefik.
   public:
     external: true
   backend:

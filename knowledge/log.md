@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-12-19
+* **Decision**: [The Traefik stack owns its network](decisions/2026-12-19-traefik-stack-owns-its-network.md) (`traefik`), replacing the Ansible-made `public` network; Traefik leaves host networking.
 * **Verification**: The owner signed off on PR 387 (review, 2026-12-19T00:49:52Z): `apps/compose-stacks`, [Ansible deploys Traefik on the Komodo host](decisions/2026-12-19-ansible-deploys-traefik-on-the-komodo-host.md).
 * **Decision**: [Ansible deploys Traefik on the Komodo host](decisions/2026-12-19-ansible-deploys-traefik-on-the-komodo-host.md), since Komodo can't redeploy the Traefik its own UI is behind.
 
