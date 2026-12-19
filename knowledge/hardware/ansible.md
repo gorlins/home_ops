@@ -3,10 +3,10 @@ type: Platform Component
 title: Ansible
 description: How non-Talos hosts are configured with Ansible, and how the inventory combines static bare metal with Proxmox VMs discovered by tag.
 tags: [ansible, inventory, proxmox, iac]
-generated: { by: "process:claude-code", at: "2026-12-19T00:23:54Z" }
+generated: { by: "process:claude-code", at: "2026-12-19T01:44:13Z" }
 verified:
+  - { by: "human:gorlins", at: "2026-12-19T01:47:50Z", x-home-ops-via: pr }
   - { by: "human:gorlins", at: "2026-12-19T00:27:25Z", x-home-ops-via: pr }
-  - { by: "human:gorlins", at: "2026-12-18T22:22:25Z", x-home-ops-via: pr }
 sources:
   - id: ansible-dir
     resource: ../../ansible
@@ -36,8 +36,8 @@ playbook per layer (Proxmox, Ceph, k3s)
 | [`proxmox.yml`](../../ansible/playbooks/proxmox.yml) | Proxmox nodes, the backup server | `pve`, `pbs` |
 | [`ceph.yml`](../../ansible/playbooks/ceph.yml) | Proxmox nodes (run after `proxmox.yml`, which sets up nginx) | `pve_ceph` (dashboard, Ceph RGW) |
 | [`update_all.yml`](../../ansible/playbooks/update_all.yml) | Proxmox nodes, then other bare metal, then `tag_debian`/`tag_ubuntu` VMs | `pve_upgrade`, `rolling_upgrade` |
-| [`vms.yml`](../../ansible/playbooks/vms.yml) | `tag_debian`/`tag_ubuntu` VMs, `nextcloud-aio`, `omv`, `tag_cephfs_client`, `tag_docker_data` | `qemu_vm`, `common`, `nextcloud_aio`, `cephfs_client`, `omv`, `traefik`, `docker_data_disk` |
-| [`komodo.yml`](../../ansible/playbooks/komodo.yml) | `komodo`, `komodo_agents` (`tag_komodo_agent` VMs and `omv`) | `komodo`, `komodo_periphery`, `docker` |
+| [`vms.yml`](../../ansible/playbooks/vms.yml) | `tag_debian`/`tag_ubuntu` VMs, `nextcloud-aio`, `omv`, `tag_cephfs_client`, `tag_docker_data` | `qemu_vm`, `common`, `nextcloud_aio`, `cephfs_client`, `omv`, `backrest`, `docker_data_disk` |
+| [`komodo.yml`](../../ansible/playbooks/komodo.yml) | `komodo`, `komodo_agents` (`tag_komodo_agent` VMs and `omv`) | `komodo`, `komodo_periphery`, `traefik`, `docker` |
 | [`k3s/`](../../ansible/playbooks/k3s) | The k3s cluster | see [k3s cluster](../clusters/k3s-cluster.md) |
 
 The roles of the old private Ansible repo are still being moved in, one PR at a time, with their secrets converted to SOPS
