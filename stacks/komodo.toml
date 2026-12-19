@@ -12,8 +12,9 @@ resource_path = ["stacks/komodo.toml"]
 [[procedure]]
 name = "gitops"
 [procedure.config]
-schedule_format = "English"
-schedule = "Every 5 minutes"
+# Cron, not English: "Every 5 minutes" converts to `0/5`, which Komodo's cron parser rejects.
+schedule_format = "Cron"
+schedule = "0 */5 * * * *"  # second minute hour day month weekday
 schedule_timezone = "America/New_York"
 schedule_alert = false
 failure_alert = true
