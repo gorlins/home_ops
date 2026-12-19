@@ -6,7 +6,7 @@ the `gitops` Procedure, which every 5 minutes applies the file and redeploys the
 
 ### Bootstrap (once)
 
-1. In Komodo, create a Resource Sync named `home-ops`: repo `gorlins/home_ops`, branch `main`, resource path
+1. In Komodo, create a Resource Sync named `home-ops`: linked repo `home_ops` (the Komodo Repo resource), resource path
    `stacks/komodo.toml`. The file declares the same sync, so it manages itself from then on.
 2. Open its pending changes. A Stack set up by hand under another name shows up as a new one: rename the existing
    Stack to the name here first, or delete it after the new one is up.

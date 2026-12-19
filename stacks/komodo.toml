@@ -5,8 +5,7 @@
 [[resource_sync]]
 name = "home-ops"
 [resource_sync.config]
-repo = "gorlins/home_ops"
-branch = "main"
+linked_repo = "home_ops"
 resource_path = ["stacks/komodo.toml"]
 
 # Komodo isn't reachable from the internet, so GitHub can't send webhooks: this polls instead.
@@ -36,6 +35,5 @@ name = "traefik-docker"
 deploy = true
 [stack.config]
 server = "docker"
-repo = "gorlins/home_ops"
-branch = "main"
+linked_repo = "home_ops"  # the Komodo Repo resource; its branch and git account apply
 run_directory = "stacks/traefik"
