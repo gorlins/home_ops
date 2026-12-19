@@ -40,3 +40,8 @@ certificatesResolvers:
       storage: /certificates/acme.json
       dnsChallenge:
         provider: cloudflare
+        # The LAN resolver forwards soybagel.com to k8s-gateway, which claims to be its nameserver but doesn't serve
+        # the TXT records, so the propagation check must ask public resolvers (as cert-manager does).
+        resolvers:
+          - 1.1.1.1:53
+          - 1.0.0.1:53
