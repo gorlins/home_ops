@@ -1,23 +1,28 @@
 # Keeps /var/lib/docker on its own disk. Assumes the VM has the disk (serial docker-data).
-# udev names a QEMU SCSI disk scsi-0QEMU_QEMU_HARDDISK_<serial> on some releases and scsi-SQEMU_QEMU_HARDDISK_<serial>
-# on others (komodo has the S form), so match either.
-- name: Find the data disk by its serial
-  ansible.builtin.find:
-    paths: /dev/disk/by-id
-    patterns: "scsi-?QEMU_QEMU_HARDDISK_{{ docker_data_disk_serial }}"
-    file_type: link
-  register: docker_data_disk_device
+# The disk is found by its QEMU serial through lsblk, which reads udev's ID_SCSI_SERIAL. The /dev/disk/by-id names
+# differ by release: Ubuntu links scsi-SQEMU_QEMU_HARDDISK_<serial>, while Debian 12 names the link after the QEMU drive
+# (scsi-0QEMU_QEMU_HARDDISK_drive-scsi0) and keeps the serial only in ID_SCSI_SERIAL.
+- name: List the disks and their serials
+  ansible.builtin.command: lsblk --json --nodeps --output PATH,SERIAL
+  changed_when: false
+  register: docker_data_disk_lsblk
 
-- name: Stop if it isn't attached
+- name: Find the data disk by its serial
+  ansible.builtin.set_fact:
+    docker_data_disk_matches: >-
+      {{ (docker_data_disk_lsblk.stdout | from_json).blockdevices
+         | selectattr('serial', 'equalto', docker_data_disk_serial) | map(attribute='path') | list }}
+
+- name: Stop unless exactly one disk has the serial
   ansible.builtin.assert:
-    that: docker_data_disk_device.matched > 0
+    that: docker_data_disk_matches | length == 1
     fail_msg: >-
-      {{ inventory_hostname }} has no disk with serial {{ docker_data_disk_serial }}. Add it first
-      (NOTES.md, "Move Docker's data directory to its own disk").
+      {{ inventory_hostname }} has {{ docker_data_disk_matches | length }} disks with serial {{ docker_data_disk_serial }}
+      (lsblk -o PATH,SERIAL), not one. Add it first (NOTES.md, "Move Docker's data directory to its own disk").
 
 - name: Remember the disk's path
   ansible.builtin.set_fact:
-    docker_data_disk_path: "{{ (docker_data_disk_device.files | first).path }}"
+    docker_data_disk_path: "{{ docker_data_disk_matches | first }}"
 
 - name: Read the disk's file system
   become: true
