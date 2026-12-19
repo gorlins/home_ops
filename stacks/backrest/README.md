@@ -11,8 +11,8 @@ Plans, repositories and users are set in Backrest's UI.
 3. Create `client.backup`; the `cephfs_client` role prints the command when the user is missing.
 4. Make a B2 application key limited to the backup bucket and store it in Parameter Store under the names in the
    `backrest` role's defaults.
-5. Run `vms.yml` and `komodo.yml` with `--limit omv`, then create a Stack on `omv` with run directory
-   `stacks/backrest` in Komodo and deploy it.
+5. Run `vms.yml` and `komodo.yml` with `--limit omv`; Komodo deploys the Stack from
+   [`komodo/resources.toml`](../../komodo/resources.toml).
 6. In Backrest, add the repository:
    - URI `s3:https://s3.<region>.backblazeb2.com/<bucket>/<path>` (restic recommends B2's S3 API over its B2 backend)
    - Env `AWS_ACCESS_KEY_ID=${file:/secrets/b2-key-id}`, `AWS_SECRET_ACCESS_KEY=${file:/secrets/b2-application-key}`,

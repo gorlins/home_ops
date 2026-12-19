@@ -3,7 +3,7 @@ type: Application
 title: Compose stacks
 description: Services that run as Docker Compose stacks outside Kubernetes, deployed with Komodo, and why.
 tags: [docker, services]
-generated: { by: "process:claude-code", at: "2026-12-19T00:46:29Z" }
+generated: { by: "process:claude-code", at: "2026-12-19T14:01:37Z" }
 verified:
   - { by: "human:gorlins", at: "2026-12-19T00:49:52Z", x-home-ops-via: pr }
   - { by: "human:gorlins", at: "2026-12-19T00:20:12Z", x-home-ops-via: pr }
@@ -14,7 +14,8 @@ sources:
 
 # Current state
 
-The stacks live in [`stacks/`](../../stacks) and are deployed with **Komodo**.
+The stacks live in [`stacks/`](../../stacks) and are deployed with **Komodo**, which follows `main` by polling
+([`komodo/`](../../komodo), [decision](../decisions/2026-12-19-komodo-gitops-by-polling.md)).
 
 | Stack | Why it's outside Kubernetes | Future |
 |-------|-----------------------------|--------|
