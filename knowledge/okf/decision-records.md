@@ -5,6 +5,7 @@ description: How to record a decision as a dated, immutable MADR-shaped concept,
 tags: [meta, docs, okf, decisions]
 generated: { by: "process:claude-code", at: "2026-12-19T00:23:54Z" }
 verified:
+  - { by: "human:gorlins", at: "2026-12-19T00:27:25Z", x-home-ops-via: pr }
   - { by: "human:gorlins", at: "2026-12-12T03:13:04Z", x-home-ops-via: pr }
 sources:
   - id: madr

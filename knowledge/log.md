@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-12-18
+* **Verification**: The owner signed off on PR 385 (review, 2026-12-19T00:27:25Z): `hardware/ansible`, `okf/decision-records`.
 * **Update**: The owner's standing preferences, kept until now in agent memory, move into the repo: documentation rules, PR scope and infrastructure principles in `AGENTS.md`, how Ansible roles are written in [Ansible](hardware/ansible.md), and what deserves a decision record in [Recording decisions](okf/decision-records.md).
 * **Verification**: The owner signed off on PR 383 (review, 2026-12-18T22:22:25Z): `apps/compose-stacks`, `hardware/ansible`, `open-questions`, [Traefik on each Docker host](decisions/2026-12-18-traefik-on-each-docker-host.md) and [Playbooks per host or host group](decisions/2026-12-18-playbooks-per-host-or-host-group.md).
 * **Decision**: Ansible playbooks are organised by host or host group, each play listing every role its hosts need, not one playbook per service; clusters keep one playbook per layer ([decision](decisions/2026-12-18-playbooks-per-host-or-host-group.md)). The `traefik` role runs in `omv`'s play; OMV's UI moves to port 8000.
