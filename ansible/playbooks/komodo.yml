@@ -3,7 +3,8 @@
 # Komodo Core runs on the komodo VM. Tag any other Docker VM komodo-agent in Proxmox (proxmox.tf) to add Periphery;
 # a VM Terraform doesn't build is named under komodo_agents in inventory/00-static.yml instead.
 # Secrets come from SOPS: host_vars/komodo.sops.yaml for Core, group_vars/komodo_agents.sops.yaml for the agents'
-# onboarding key (see each role's defaults/main.yml and ansible/README.md).
+# onboarding key (see each role's defaults/main.yml and ansible/README.md). Every Docker host also gets Traefik's
+# per-host files, which need an AWS session for Parameter Store.
 
 - name: Komodo Core
   hosts: komodo
@@ -18,3 +19,4 @@
   hosts: komodo_agents
   roles:
     - komodo_periphery
+    - traefik
