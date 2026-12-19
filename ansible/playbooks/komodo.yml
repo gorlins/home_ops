@@ -8,6 +8,10 @@
 - name: Komodo Core
   hosts: komodo
   roles:
+    - docker
+    - role: traefik
+      vars:
+        traefik_deploy: true
     - komodo
 
 - name: Komodo Periphery agents

@@ -35,6 +35,7 @@
     owner: root
     group: root
     mode: "0600"
+  register: traefik_secrets
   no_log: true
 
 # Watched by Traefik: changes apply without a redeploy.
@@ -84,3 +85,34 @@
   become: true
   community.docker.docker_network:
     name: public
+
+# Only where Komodo can't deploy the stack: on the komodo host, Komodo's UI is behind this Traefik, so a stopped
+# Traefik couldn't be redeployed from it.
+- name: Create the stack's directory
+  become: true
+  when: traefik_deploy | bool
+  ansible.builtin.file:
+    path: /etc/traefik/stack
+    state: directory
+    mode: "0755"
+
+- name: Copy the stack's files
+  become: true
+  when: traefik_deploy | bool
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../../stacks/traefik/{{ item }}"
+    dest: /etc/traefik/stack/
+    mode: "0644"
+  loop:
+    - compose.yaml
+    - traefik.yml
+  register: traefik_stack_files
+
+- name: Run the stack
+  become: true
+  when: traefik_deploy | bool
+  community.docker.docker_compose_v2:
+    project_src: /etc/traefik/stack
+    project_name: traefik
+    recreate: "{{ 'always' if (traefik_stack_files is changed or traefik_secrets is changed) else 'auto' }}"
+

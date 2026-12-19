@@ -1,5 +1,9 @@
 # Directory Update Log
 
+## 2026-12-19
+* **Verification**: The owner signed off on PR 387 (review, 2026-12-19T00:49:52Z): `apps/compose-stacks`, [Ansible deploys Traefik on the Komodo host](decisions/2026-12-19-ansible-deploys-traefik-on-the-komodo-host.md).
+* **Decision**: [Ansible deploys Traefik on the Komodo host](decisions/2026-12-19-ansible-deploys-traefik-on-the-komodo-host.md), since Komodo can't redeploy the Traefik its own UI is behind.
+
 ## 2026-12-18
 * **Verification**: The owner signed off on PR 385 (review, 2026-12-19T00:27:25Z): `hardware/ansible`, `okf/decision-records`.
 * **Update**: The owner's standing preferences, kept until now in agent memory, move into the repo: documentation rules, PR scope and infrastructure principles in `AGENTS.md`, how Ansible roles are written in [Ansible](hardware/ansible.md), and what deserves a decision record in [Recording decisions](okf/decision-records.md).

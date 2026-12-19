@@ -3,10 +3,10 @@ type: Application
 title: Compose stacks
 description: Services that run as Docker Compose stacks outside Kubernetes, deployed with Komodo, and why.
 tags: [docker, services]
-generated: { by: "process:claude-code", at: "2026-12-18T23:57:37Z" }
+generated: { by: "process:claude-code", at: "2026-12-19T00:46:29Z" }
 verified:
+  - { by: "human:gorlins", at: "2026-12-19T00:49:52Z", x-home-ops-via: pr }
   - { by: "human:gorlins", at: "2026-12-19T00:20:12Z", x-home-ops-via: pr }
-  - { by: "human:gorlins", at: "2026-12-18T22:22:25Z", x-home-ops-via: pr }
 sources:
   - id: stacks
     resource: ../../stacks
@@ -22,7 +22,7 @@ The stacks live in [`stacks/`](../../stacks) and are deployed with **Komodo**.
 | Nextcloud AIO | AIO has features the Helm release doesn't, including its built-in backup | Would consider moving to Kubernetes later |
 | Paperless | There's no official Helm chart | Considering moving to Kubernetes |
 | Backrest | Backups must keep running when a cluster is down ([decision](../decisions/2026-12-18-backrest-komodo-stack-with-its-own-mounts.md)) | Stays |
-| Traefik (each Docker host) | It fronts the host's other stacks; per-host files come from Ansible ([decision](../decisions/2026-12-18-traefik-on-each-docker-host.md)) | Stays |
+| Traefik (each Docker host) | It fronts the host's other stacks; per-host files come from Ansible ([decision](../decisions/2026-12-18-traefik-on-each-docker-host.md); on the komodo host Ansible deploys it, [decision](../decisions/2026-12-19-ansible-deploys-traefik-on-the-komodo-host.md)) | Stays |
 | cloudflared | The tunnel for the Docker apps. The Kubernetes cluster has its own tunnel | Would consider merging the two tunnels, but keeping Docker apps independent of Kubernetes is worth something |
 
 Komodo also deploys to the NAS, `omv`, whose Docker comes from OMV's compose plugin. Every other
