@@ -3,7 +3,7 @@ type: Guide
 title: Recording decisions
 description: How to record a decision as a dated, immutable MADR-shaped concept, supersede it later, and keep the live index and topics current.
 tags: [meta, docs, okf, decisions]
-generated: { by: "process:claude-code", at: "2026-12-11T14:50:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-19T00:23:54Z" }
 verified:
   - { by: "human:gorlins", at: "2026-12-12T03:13:04Z", x-home-ops-via: pr }
 sources:
@@ -29,7 +29,8 @@ Three places, each read for a different reason:
 
 # Writing a record
 
-Write one for every new decision, and for every change to an existing one. Name it `YYYY-MM-DD-<slug>.md` after the
+Write one for every new decision, and for every change to an existing one. Records are for lasting design and
+architecture decisions; how to carry out a migration belongs in the plan's text, not in a record. Name it `YYYY-MM-DD-<slug>.md` after the
 day it was decided: dates don't collide between parallel branches the way sequence numbers do.
 
 The body follows [MADR](https://adr.github.io/madr/)'s sections, trimmed to what is useful here. The frontmatter is OKF's,

@@ -3,7 +3,7 @@ type: Platform Component
 title: Ansible
 description: How non-Talos hosts are configured with Ansible, and how the inventory combines static bare metal with Proxmox VMs discovered by tag.
 tags: [ansible, inventory, proxmox, iac]
-generated: { by: "process:claude-code", at: "2026-12-18T22:14:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-19T00:23:54Z" }
 verified:
   - { by: "human:gorlins", at: "2026-12-18T22:22:25Z", x-home-ops-via: pr }
   - { by: "human:gorlins", at: "2026-12-18T03:48:12Z", x-home-ops-via: pr }
@@ -48,6 +48,16 @@ Credentials that work from the internet come from AWS Parameter Store, read on t
 session: `traefik` (the Cloudflare token). `certbot`, the first to do so, was removed
 ([OMV's certificate](../decisions/2026-12-18-omv-certificate-from-certbot-on-the-host.md), superseded by
 [Traefik on each Docker host](../decisions/2026-12-18-traefik-on-each-docker-host.md)).
+
+## How roles are written
+
+- Use a module for every change; a `command` or `shell` task only reads state. Where no module exists, document the
+  UI or CLI step instead of wrapping it.
+- Generic roles (Docker, Traefik's host files) know nothing about the apps that use them; anything app-specific goes in
+  that app's own role (e.g. `omv`), and the host's play composes them.
+- A templated shell script over Python when Python isn't needed.
+- No third-party roles or dependencies that the upstream project doesn't maintain itself.
+- Variables shared across roles live in `inventory/group_vars/all.yml`, not in one role's defaults.
 
 # Decisions
 
