@@ -34,6 +34,14 @@
   when: docker_data_disk_fs.stdout | length == 0
   changed_when: true
 
+# The migration renames the old /var/lib/docker away, and findmnt --target fails on a path that doesn't exist.
+- name: Create the mount point
+  become: true
+  ansible.builtin.file:
+    path: /var/lib/docker
+    state: directory
+    mode: "0710"
+
 - name: Check what /var/lib/docker is on
   become: true
   ansible.builtin.command: findmnt --noheadings --output LABEL --target /var/lib/docker
