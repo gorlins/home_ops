@@ -7,7 +7,7 @@ name = "home-ops"
 [resource_sync.config]
 repo = "gorlins/home_ops"
 branch = "main"
-resource_path = ["komodo/resources.toml"]
+resource_path = ["stacks/komodo.toml"]
 
 # Komodo isn't reachable from the internet, so GitHub can't send webhooks: this polls instead.
 [[procedure]]

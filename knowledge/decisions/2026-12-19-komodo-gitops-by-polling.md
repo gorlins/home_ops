@@ -1,7 +1,7 @@
 ---
 type: Decision
 title: Komodo follows git by polling, with its resources declared in a Resource Sync
-description: "Komodo's Stacks and a scheduled Procedure are declared in komodo/resources.toml; every 5 minutes the Procedure applies that file and redeploys Stacks whose files changed. No GitHub webhooks, since Komodo isn't reachable from the internet."
+description: "Komodo's Stacks and a scheduled Procedure are declared in stacks/komodo.toml; every 5 minutes the Procedure applies that file and redeploys Stacks whose files changed. No GitHub webhooks, since Komodo isn't reachable from the internet."
 tags: [decision, docker, komodo, gitops]
 status: stable
 x-home-ops-decided: 2026-12-19
@@ -9,7 +9,7 @@ x-home-ops-confidence: confirmed
 generated: { by: "process:claude-code", at: "2026-12-19T14:01:37Z" }
 sources:
   - id: resources
-    resource: ../../komodo/resources.toml
+    resource: ../../stacks/komodo.toml
   - id: webhooks
     resource: https://github.com/moghtech/komodo/blob/main/docsite/docs/automate/webhooks.md
     title: Komodo webhooks

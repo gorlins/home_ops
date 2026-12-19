@@ -15,7 +15,7 @@ sources:
 # Current state
 
 The stacks live in [`stacks/`](../../stacks) and are deployed with **Komodo**, which follows `main` by polling
-([`komodo/`](../../komodo), [decision](../decisions/2026-12-19-komodo-gitops-by-polling.md)).
+([`stacks/komodo.toml`](../../stacks/komodo.toml), [decision](../decisions/2026-12-19-komodo-gitops-by-polling.md)).
 
 | Stack | Why it's outside Kubernetes | Future |
 |-------|-----------------------------|--------|
