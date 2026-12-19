@@ -1,19 +1,27 @@
 # Keeps /var/lib/docker on its own disk. Assumes the VM has the disk (serial docker-data).
-- name: Check that the data disk is attached
-  ansible.builtin.stat:
-    path: /dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_{{ docker_data_disk_serial }}
+# udev names a QEMU SCSI disk scsi-0QEMU_QEMU_HARDDISK_<serial> on some releases and scsi-SQEMU_QEMU_HARDDISK_<serial>
+# on others (komodo has the S form), so match either.
+- name: Find the data disk by its serial
+  ansible.builtin.find:
+    paths: /dev/disk/by-id
+    patterns: "scsi-?QEMU_QEMU_HARDDISK_{{ docker_data_disk_serial }}"
+    file_type: link
   register: docker_data_disk_device
 
-- name: Stop if it isn't
+- name: Stop if it isn't attached
   ansible.builtin.assert:
-    that: docker_data_disk_device.stat.exists
+    that: docker_data_disk_device.matched > 0
     fail_msg: >-
       {{ inventory_hostname }} has no disk with serial {{ docker_data_disk_serial }}. Add it first
       (NOTES.md, "Move Docker's data directory to its own disk").
 
+- name: Remember the disk's path
+  ansible.builtin.set_fact:
+    docker_data_disk_path: "{{ (docker_data_disk_device.files | first).path }}"
+
 - name: Read the disk's file system
   become: true
-  ansible.builtin.command: blkid -o value -s TYPE /dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_{{ docker_data_disk_serial }}
+  ansible.builtin.command: blkid -o value -s TYPE {{ docker_data_disk_path }}
   changed_when: false
   failed_when: false
   register: docker_data_disk_fs
@@ -22,7 +30,7 @@
 - name: Format a new disk
   become: true
   ansible.builtin.command: >-
-    mkfs.ext4 -L {{ docker_data_disk_label }} /dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_{{ docker_data_disk_serial }}
+    mkfs.ext4 -L {{ docker_data_disk_label }} {{ docker_data_disk_path }}
   when: docker_data_disk_fs.stdout | length == 0
   changed_when: true
 
