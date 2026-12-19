@@ -7,6 +7,8 @@ status: stable
 x-home-ops-decided: 2026-12-19
 x-home-ops-confidence: confirmed
 generated: { by: "process:claude-code", at: "2026-12-19T00:46:29Z" }
+verified:
+  - { by: "human:gorlins", at: "2026-12-19T00:49:52Z", x-home-ops-via: pr }
 sources:
   - id: role
     resource: ../../ansible/roles/traefik
