@@ -7,6 +7,8 @@ status: stable
 x-home-ops-decided: 2026-12-19
 x-home-ops-confidence: confirmed
 generated: { by: "process:claude-code", at: "2026-12-19T14:01:37Z" }
+verified:
+  - { by: "human:gorlins", at: "2026-12-19T14:09:11Z", x-home-ops-via: pr }
 sources:
   - id: resources
     resource: ../../stacks/komodo.toml
