@@ -8,6 +8,19 @@ cephfs_client_mounts:
     path: /var/mnt/shoebox
   - target: /volumes/apps/paperless/f94e44e6-525a-404e-95f7-e43cabe3dedc
     path: /var/mnt/paperless
+  # TODO: uncomment with the subvolume's path once apps/backrest is created (client.omv needs rw on it).
+  # - target: /volumes/apps/backrest/<uuid>
+  #   path: /var/mnt/backrest
+  # Whole groups, so a new subvolume is backed up without a change here
+  # (knowledge/decisions/2026-12-18-backrest-komodo-stack-with-its-own-mounts.md).
+  - target: /volumes/share
+    path: /mnt/backup/share
+    user: backup
+    opts: ro
+  - target: /volumes/apps
+    path: /mnt/backup/apps
+    user: backup
+    opts: ro
 
 # Docker on OMV comes from OMV's compose plugin (omv-extras), which owns Docker's apt source; komodo_periphery
 # must not add a second one.

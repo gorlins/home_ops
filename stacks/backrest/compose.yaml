@@ -1,0 +1,43 @@
+# Setup and restore: README.md.
+services:
+  backrest:
+    # TODO: pin by digest once Renovate covers stacks/ (it doesn't yet: knowledge/apps/compose-stacks.md).
+    image: ghcr.io/garethgeorge/backrest:v1.15.1
+    container_name: backrest
+    hostname: backrest  # restic records it on every snapshot; keep it stable across rebuilds
+    restart: unless-stopped
+    environment:
+      BACKREST_DATA: /data
+      BACKREST_CONFIG: /config/config.json
+      BACKREST_PORT: 0.0.0.0:9898
+      XDG_CACHE_HOME: /cache
+      TMPDIR: /tmp
+      TZ: America/New_York
+    volumes:
+      - /var/mnt/backrest/config:/config
+      - /var/mnt/backrest/data:/data
+      # Rebuilt from the repo when missing, so not on CephFS.
+      - cache:/cache
+      - /etc/backrest/secrets:/secrets:ro
+      # rslave: a CephFS mount (re)made after the container started still shows up inside it.
+      - type: bind
+        source: /mnt/backup
+        target: /mnt/backup
+        read_only: true
+        bind:
+          propagation: rslave
+    networks:
+      - public
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.backrest.rule=Host(`backrest.soybagel.com`)
+      - traefik.http.routers.backrest.entrypoints=websecure
+      - traefik.http.routers.backrest.tls.certresolver=leresolver
+      - traefik.http.services.backrest.loadbalancer.server.port=9898
+
+networks:
+  public:
+    external: true  # created by the traefik Ansible role
+
+volumes:
+  cache:

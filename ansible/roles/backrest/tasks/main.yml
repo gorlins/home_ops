@@ -1,0 +1,29 @@
+# Restart the stack after a key rotation only if Backrest has cached a failed repo.
+
+- name: Create the secrets directory
+  become: true
+  ansible.builtin.file:
+    path: "{{ backrest_secrets_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0700"
+
+- name: Write the B2 key files
+  become: true
+  ansible.builtin.copy:
+    content: >-
+      {{ lookup('ansible.builtin.pipe',
+                'aws ssm get-parameter --with-decryption --output text --query Parameter.Value'
+                ~ ' --region ' ~ (backrest_aws_region | quote)
+                ~ ' --name ' ~ (item.parameter | quote)) }}
+    dest: "{{ backrest_secrets_dir }}/{{ item.file }}"
+    owner: root
+    group: root
+    mode: "0600"
+  loop:
+    - {file: b2-key-id, parameter: "{{ backrest_b2_key_id_parameter }}"}
+    - {file: b2-application-key, parameter: "{{ backrest_b2_application_key_parameter }}"}
+  loop_control:
+    label: "{{ item.file }}"
+  no_log: true

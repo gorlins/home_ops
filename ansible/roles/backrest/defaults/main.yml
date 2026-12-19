@@ -1,0 +1,7 @@
+# Mounted read-only at /secrets by stacks/backrest; repositories read the files with ${file:...}.
+backrest_secrets_dir: /etc/backrest/secrets
+
+# B2 application key (restic uses B2's S3 API), as SecureString parameters.
+backrest_b2_key_id_parameter: /home-ops/omv/B2_KEY_ID
+backrest_b2_application_key_parameter: /home-ops/omv/B2_APPLICATION_KEY
+backrest_aws_region: us-east-1  # keep in sync with aws.tf
