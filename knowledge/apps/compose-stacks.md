@@ -5,8 +5,8 @@ description: Services that run as Docker Compose stacks outside Kubernetes, depl
 tags: [docker, services]
 generated: { by: "process:claude-code", at: "2026-12-18T23:57:37Z" }
 verified:
+  - { by: "human:gorlins", at: "2026-12-19T00:20:12Z", x-home-ops-via: pr }
   - { by: "human:gorlins", at: "2026-12-18T22:22:25Z", x-home-ops-via: pr }
-  - { by: "human:gorlins", at: "2026-11-30T03:22:35Z" }
 sources:
   - id: stacks
     resource: ../../stacks
