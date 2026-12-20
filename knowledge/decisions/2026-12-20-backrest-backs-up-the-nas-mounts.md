@@ -8,6 +8,8 @@ x-home-ops-decided: 2026-12-20
 x-home-ops-confidence: confirmed
 x-home-ops-supersedes: [2026-12-18-backrest-komodo-stack-with-its-own-mounts.md]
 generated: { by: "process:claude-code", at: "2026-12-20T13:30:49Z" }
+verified:
+  - { by: "human:gorlins", at: "2026-12-20T13:36:38Z", x-home-ops-via: pr }
 sources:
   - id: topic
     resource: ../storage/cephfs.md
