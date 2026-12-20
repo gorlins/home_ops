@@ -19,13 +19,18 @@ services:
       # Rebuilt from the repo when missing, so not on CephFS.
       - cache:/cache
       - /etc/backrest/secrets:/secrets:ro
+      # Sources: the NAS's own CephFS mounts (host_vars/omv.yaml), read-only, one entry per thing to back up.
       # rslave: a CephFS mount (re)made after the container started still shows up inside it.
-      - type: bind
-        source: /mnt/backup
-        target: /mnt/backup
+      - &source
+        type: bind
+        source: /var/mnt/shoebox
+        target: /mnt/backup/shoebox
         read_only: true
         bind:
           propagation: rslave
+      - <<: *source
+        source: /var/mnt/paperless
+        target: /mnt/backup/paperless
     networks:
       - traefik
     labels:
