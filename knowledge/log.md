@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-12-20
+* **Verification**: The owner signed off on PR 403 (review, 2026-12-20T19:43:43Z): `security/third-party-dependencies`.
 * **Verification**: The owner signed off on PR 405 (review, 2026-12-20T19:47:22Z): `security/third-party-dependencies`.
 * **Verification**: The owner signed off on PR 402 (review, 2026-12-20T19:42:13Z): `security/third-party-dependencies`.
 * **Verification**: The owner signed off on PR 401 (review, 2026-12-20T19:37:36Z): `hardware/external-services`, `networking/ingress-and-dns`, `networking/remote-access`, `security/exposure`, [Remote admin access through UniFi Teleport](decisions/2026-12-20-remote-access-through-unifi-teleport.md).
