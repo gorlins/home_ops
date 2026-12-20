@@ -51,6 +51,7 @@ description: How this homelab is built and why. Covers hardware, clusters, GitOp
 * [Exposure and threat model](security/exposure.md) - What is reachable from where, security principles, findings from config
 * [Where secrets go](security/secret-inventory.md) - Which kind of secret goes in which store, and the few kept by hand
 * [Identity and SSO](security/identity.md) - Authentik, Dex
+* [Unofficial and single-maintainer dependencies](security/third-party-dependencies.md) - Third-party charts, images, tools and providers, why each is used, and the way off it
 
 # Observability
 

@@ -48,6 +48,8 @@ When you make a change:
   judgement, before the sign-off, or for changes pushed after it
   (see [`knowledge/okf/trust.md`](./knowledge/okf/trust.md)).
 - Add a dated entry to `knowledge/log.md` for meaningful changes.
+- Adding or removing a dependency that doesn't come from its official source (a mirror, rebuild, generic chart,
+  fork, or one-person project): update [`knowledge/security/third-party-dependencies.md`](./knowledge/security/third-party-dependencies.md).
 - If it resolves something in `knowledge/open-questions.md`, remove that bullet.
 - Keep `index.md` files in sync when adding or moving concepts.
 - Keep each PR to one concern. Work that depends on another PR is a separate PR stacked on it, retargeted to `main`
