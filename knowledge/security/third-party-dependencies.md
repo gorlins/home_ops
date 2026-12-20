@@ -7,6 +7,7 @@ status: draft
 generated: { by: "process:claude-code", at: "2026-12-20T19:57:00Z" }
 verified:
   - { by: "human:gorlins", at: "2026-12-20T19:47:22Z", x-home-ops-via: pr }
+  - { by: "human:gorlins", at: "2026-12-20T19:43:43Z", x-home-ops-via: pr }
   - { by: "human:gorlins", at: "2026-12-20T19:42:13Z", x-home-ops-via: pr }
   - { by: "human:gorlins", at: "2026-12-20T17:59:31Z", x-home-ops-via: pr }
 sources:
@@ -44,7 +45,6 @@ The software is official; the package around it isn't.
 
 | What | Where | Why it's used | Way off it |
 |---|---|---|---|
-| `ghcr.io/home-operations/charts-mirror` (external-dns) | [cloudflare-dns](../../kubernetes/apps/network/cloudflare-dns/ocirepository.yaml) | Inherited from the cluster template. Upstream (kubernetes-sigs) publishes the chart only as a classic HTTP Helm repo, and the mirror re-publishes it as OCI so every app looks the same. | **Easy, recommended.** Switch to a `HelmRepository` on the upstream URL, as metrics-server, Longhorn, Rook and CloudNativePG already do. |
 | `home-operations/k8s-sidecar` image | Grafana, Loki and Gatus sidecars | Inherited from the template; a rebuild of `kiwigrid/k8s-sidecar`, which is what the Grafana and Loki charts use by default. | **Easy.** Drop the image override in Grafana and Loki to get the chart's default; point Gatus at the kiwigrid image. |
 | `bjw-s-labs` `app-template` chart | [Gatus](../../kubernetes/apps/observability/gatus), [cloudflare-tunnel](../../kubernetes/apps/network/cloudflare-tunnel), [samba](../../kubernetes/apps/rook-ceph-pve/samba) | None of these apps had a chart that fit, and the Flux decision is Helm-first ([Flux](../gitops/flux.md)). One generic chart, mostly by one maintainer, very widely used in home-ops repos. | Per app: an upstream chart if one now fits (Cloudflare publishes its own tunnel charts), otherwise plain manifests in a Flux `Kustomization`. Revisit if the chart stalls. |
 | `piraeusdatastore` snapshot-controller chart | [snapshot-controller](../../kubernetes/apps/kube-system/snapshot-controller/ocirepository.yaml) | Upstream (`kubernetes-csi/external-snapshotter`) ships kustomize manifests, not a chart. Piraeus (LINBIT) maintains the de-facto chart. | A Flux `GitRepository` + `Kustomization` on upstream's tagged manifests. Low urgency. |
