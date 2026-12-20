@@ -7,6 +7,8 @@ status: stable
 x-home-ops-decided: 2026-12-20
 x-home-ops-confidence: confirmed
 generated: { by: "process:claude-code", at: "2026-12-20T19:34:20Z" }
+verified:
+  - { by: "human:gorlins", at: "2026-12-20T19:37:36Z", x-home-ops-via: pr }
 sources:
   - id: topic
     resource: ../networking/remote-access.md

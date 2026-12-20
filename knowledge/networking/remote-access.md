@@ -4,6 +4,8 @@ title: Remote access
 description: How the admin laptop works away from home as on the LAN, through UniFi Teleport on the gateway; setup and how to test it.
 tags: [network, vpn, unifi, remote-access]
 generated: { by: "process:claude-code", at: "2026-12-20T19:34:20Z" }
+verified:
+  - { by: "human:gorlins", at: "2026-12-20T19:37:36Z", x-home-ops-via: pr }
 ---
 
 # Current state
