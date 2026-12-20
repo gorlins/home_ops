@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-12-20
+* **Decision**: [Tailscale on the Proxmox hosts as a backup to Teleport, on trial](decisions/2026-12-20-tailscale-backup-on-trial.md): `ansible/roles/tailscale`, `tailscale.tf`.
 * **Decision**: [Remote admin access through UniFi Teleport](decisions/2026-12-20-remote-access-through-unifi-teleport.md): new [Remote access](networking/remote-access.md) concept; no code. Tailscale on the Proxmox hosts follows as a backup on trial, in its own PR.
 * **Verification**: The owner signed off on PR 400 (review, 2026-12-20T17:59:31Z): `security/third-party-dependencies`.
 * **Update**: [Unofficial and single-maintainer dependencies](security/third-party-dependencies.md), a watchlist of what doesn't come from its official source, with the reason and the way off each.

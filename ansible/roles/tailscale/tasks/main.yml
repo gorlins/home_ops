@@ -1,0 +1,73 @@
+# Installs Tailscale from its own apt repository and joins the host to the tailnet as a subnet router.
+# Install steps follow https://pkgs.tailscale.com/stable/#debian-trixie (the same for each Debian release).
+
+- name: Add Tailscale's apt key
+  ansible.builtin.get_url:
+    url: "https://pkgs.tailscale.com/stable/debian/{{ ansible_facts['distribution_release'] }}.noarmor.gpg"
+    dest: /usr/share/keyrings/tailscale-archive-keyring.gpg
+    mode: "0644"
+
+- name: Add Tailscale's apt repository
+  ansible.builtin.deb822_repository:
+    name: tailscale
+    uris: https://pkgs.tailscale.com/stable/debian
+    suites: "{{ ansible_facts['distribution_release'] }}"
+    components: main
+    signed_by: /usr/share/keyrings/tailscale-archive-keyring.gpg
+
+- name: Install Tailscale
+  ansible.builtin.apt:
+    name: tailscale
+    update_cache: true
+
+- name: Enable IP forwarding (subnet routing)
+  ansible.posix.sysctl:
+    name: "{{ item }}"
+    value: "1"
+    sysctl_file: /etc/sysctl.d/99-tailscale.conf
+  loop:
+    - net.ipv4.ip_forward
+    - net.ipv6.conf.all.forwarding
+
+- name: Start tailscaled
+  ansible.builtin.systemd_service:
+    name: tailscaled
+    enabled: true
+    state: started
+
+- name: Read Tailscale's state
+  ansible.builtin.command: tailscale status --json
+  register: tailscale_status
+  changed_when: false
+  failed_when: false
+
+# --accept-dns=false: the host keeps the LAN's DNS. Routes from other routers are not accepted (the Linux default),
+# so the routers never send LAN traffic into the tailnet.
+- name: Join the tailnet
+  vars:
+    tailscale_auth_key: >-
+      {{ lookup('ansible.builtin.pipe',
+                'aws ssm get-parameter --with-decryption --output text --query Parameter.Value'
+                ~ ' --region ' ~ (tailscale_aws_region | quote)
+                ~ ' --name ' ~ (tailscale_auth_key_parameter | quote)) }}
+  ansible.builtin.command:
+    argv:
+      - tailscale
+      - up
+      - "--auth-key={{ tailscale_auth_key }}?ephemeral=false&preauthorized=true"
+      - "--advertise-tags={{ tailscale_tags | join(',') }}"
+      - "--advertise-routes={{ tailscale_advertise_routes | join(',') }}"
+      - --accept-dns=false
+      - "--hostname={{ inventory_hostname }}"
+  when: (tailscale_status.stdout | default('{}', true) | from_json).BackendState | default('') != 'Running'
+  no_log: true
+
+# Keeps the routes in step with the variables once joined.
+- name: Set the advertised routes
+  ansible.builtin.command:
+    argv:
+      - tailscale
+      - set
+      - "--advertise-routes={{ tailscale_advertise_routes | join(',') }}"
+      - --accept-dns=false
+  changed_when: false

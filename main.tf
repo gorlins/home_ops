@@ -23,6 +23,11 @@ terraform {
       source  = "hashicorp/aws"
       version = "~> 6.75"
     }
+    tailscale = {
+      # Tailnet policy and DNS for remote access (tailscale.tf)
+      source  = "tailscale/tailscale"
+      version = "~> 0.30"
+    }
   }
   cloud {
     organization = "soybagel"

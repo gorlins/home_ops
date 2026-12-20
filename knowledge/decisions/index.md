@@ -35,6 +35,7 @@ How to add one: [Recording decisions](../okf/decision-records.md).
 
 # Networking
 
+* [Tailscale on the Proxmox hosts as a backup to Teleport, on trial](2026-12-20-tailscale-backup-on-trial.md) - Every Proxmox host is a Tailscale subnet router for the management VLAN and Cluster Public (Ansible), policy and DNS in Terraform; removed after the 2026-12 trip if Teleport was enough.
 * [Remote admin access through UniFi Teleport](2026-12-20-remote-access-through-unifi-teleport.md) - The admin laptop reaches every VLAN and LAN DNS through UniFi Teleport on the gateway; no code, no inbound port.
 
 # Superseded and rejected
