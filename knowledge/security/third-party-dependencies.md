@@ -5,6 +5,8 @@ description: Charts, images, tools and providers that come from a third party or
 tags: [security, supply-chain, dependencies, renovate]
 status: draft
 generated: { by: "process:claude-code", at: "2026-12-20T17:55:00Z" }
+verified:
+  - { by: "human:gorlins", at: "2026-12-20T17:59:31Z", x-home-ops-via: pr }
 sources:
   - id: renovate-config
     resource: ../../.renovaterc.jsonc
