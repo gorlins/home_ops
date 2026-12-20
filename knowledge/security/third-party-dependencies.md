@@ -4,7 +4,7 @@ title: Unofficial and single-maintainer dependencies
 description: Charts, images, tools and providers that come from a third party or a one-person project instead of the official route, why each is used, and the way off it.
 tags: [security, supply-chain, dependencies, renovate]
 status: draft
-generated: { by: "process:claude-code", at: "2026-12-20T17:55:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-20T19:37:00Z" }
 verified:
   - { by: "human:gorlins", at: "2026-12-20T17:59:31Z", x-home-ops-via: pr }
 sources:
@@ -43,7 +43,6 @@ The software is official; the package around it isn't.
 | What | Where | Why it's used | Way off it |
 |---|---|---|---|
 | `ghcr.io/home-operations/charts-mirror` (metrics-server, external-dns) | [metrics-server](../../kubernetes/apps/kube-system/metrics-server/ocirepository.yaml), [cloudflare-dns](../../kubernetes/apps/network/cloudflare-dns/ocirepository.yaml) | Inherited from the cluster template. Upstream (kubernetes-sigs) publishes these charts only as classic HTTP Helm repos, and the mirror re-publishes them as OCI so every app looks the same. | **Easy, recommended.** Switch to a `HelmRepository` on the upstream URL, as Longhorn, Rook and CloudNativePG already do. |
-| `home-operations/k8s-sidecar` image | Grafana, Loki and Gatus sidecars | Inherited from the template; a rebuild of `kiwigrid/k8s-sidecar`, which is what the Grafana and Loki charts use by default. | **Easy.** Drop the image override in Grafana and Loki to get the chart's default; point Gatus at the kiwigrid image. |
 | `bjw-s-labs` `app-template` chart | [Gatus](../../kubernetes/apps/observability/gatus), [cloudflare-tunnel](../../kubernetes/apps/network/cloudflare-tunnel), [samba](../../kubernetes/apps/rook-ceph-pve/samba) | None of these apps had a chart that fit, and the Flux decision is Helm-first ([Flux](../gitops/flux.md)). One generic chart, mostly by one maintainer, very widely used in home-ops repos. | Per app: an upstream chart if one now fits (Cloudflare publishes its own tunnel charts), otherwise plain manifests in a Flux `Kustomization`. Revisit if the chart stalls. |
 | `piraeusdatastore` snapshot-controller chart | [snapshot-controller](../../kubernetes/apps/kube-system/snapshot-controller/ocirepository.yaml) | Upstream (`kubernetes-csi/external-snapshotter`) ships kustomize manifests, not a chart. Piraeus (LINBIT) maintains the de-facto chart. | A Flux `GitRepository` + `Kustomization` on upstream's tagged manifests. Low urgency. |
 | `k8s-gateway` chart and image | [k8s-gateway](../../kubernetes/apps/network/k8s-gateway) | Split DNS for the internal gateway ([Ingress and DNS](../networking/ingress-and-dns.md)). The original `ori-edge/k8s_gateway` is abandoned; this is the community fork it points to, run by a small group. | external-dns writing to the LAN's own DNS server (it already runs for Cloudflare), which also removes a DNS hop inside the cluster. |
