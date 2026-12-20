@@ -4,7 +4,7 @@ title: Unofficial and single-maintainer dependencies
 description: Charts, images, tools and providers that come from a third party or a one-person project instead of the official route, why each is used, and the way off it.
 tags: [security, supply-chain, dependencies, renovate]
 status: draft
-generated: { by: "process:claude-code", at: "2026-12-20T19:37:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-20T19:57:00Z" }
 verified:
   - { by: "human:gorlins", at: "2026-12-20T19:47:22Z", x-home-ops-via: pr }
   - { by: "human:gorlins", at: "2026-12-20T19:42:13Z", x-home-ops-via: pr }
@@ -62,7 +62,7 @@ The software is official; the package around it isn't.
 | `carlpett/sops` Terraform provider | [`proxmox.tf`](../../proxmox.tf) | Reads `*.enc.yaml` secrets. One maintainer. | Read the same secrets from AWS Parameter Store with the `hashicorp/aws` provider already in use, in line with [internet credentials in Parameter Store](../decisions/2026-12-12-internet-credentials-in-aws-parameter-store.md). |
 | `poseidon/ct` Terraform provider | [`coreos.tf`](../../coreos.tf) | Renders Butane to Ignition for the Fedora CoreOS test VM. One maintainer. | Drop it with the CoreOS test, or render with the official `butane` CLI. |
 | kube-vip | [k3s_server role](../../ansible/roles/k3s_server) | API VIP for the k3s cluster ([k3s cluster](../clusters/k3s-cluster.md)). Official image, small project. | keepalived on the servers, as the Proxmox hosts already use. |
-| GitHub Actions `mshick/add-pr-comment`, `EndBug/label-sync` | [`.github/workflows`](../../.github/workflows) | Convenience steps in CI, pinned by digest. CI only: a takeover reaches the repo token, not the clusters directly. (`tj-actions/changed-files`, hijacked in March 2025, was replaced by a `git diff` step.) | Optional: `actions/github-script` or `gh` in a `run` step. |
+| GitHub Action `mshick/add-pr-comment` | [`.github/workflows/flux-local.yaml`](../../.github/workflows/flux-local.yaml) | Posts the flux-local diff on the PR. Pinned by digest. CI only: a takeover reaches the repo token, not the clusters directly. (`tj-actions/changed-files`, hijacked in March 2025, was replaced by a `git diff` step; `EndBug/label-sync` went with the unused PR labeler.) | Optional: `actions/github-script` or `gh` in a `run` step. |
 | `flux-local` (allenporter) | [`.github/workflows/flux-local.yaml`](../../.github/workflows/flux-local.yaml) | Renders and diffs HelmReleases in CI. One maintainer, pinned by digest. | `flux build` / `helm template` in a script. |
 | OKF validator | [`scripts/okf/validate.sh`](../../scripts/okf/validate.sh) | The format's reference validator, fetched at a pinned commit. CI only. | Pinned already; nothing to do. |
 
