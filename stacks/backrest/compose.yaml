@@ -6,6 +6,7 @@ services:
     container_name: backrest
     hostname: backrest  # restic records it on every snapshot; keep it stable across rebuilds
     restart: unless-stopped
+    env_file: /etc/backrest/secrets.env  # AWS_* for restic, from the backrest role; read only at start
     environment:
       BACKREST_DATA: /data
       BACKREST_CONFIG: /config/config.json
@@ -18,7 +19,6 @@ services:
       - /var/mnt/backrest/data:/data
       # Rebuilt from the repo when missing, so not on CephFS.
       - cache:/cache
-      - /etc/backrest/secrets:/secrets:ro
       # Sources: the NAS's own CephFS mounts (host_vars/omv.yaml), read-only, one entry per thing to back up.
       # rslave: a CephFS mount (re)made after the container started still shows up inside it.
       - &source
