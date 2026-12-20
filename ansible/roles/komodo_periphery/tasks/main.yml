@@ -16,12 +16,13 @@
       Install Docker first (on OMV: omv-extras, then the compose plugin's Docker install).
   when: not komodo_periphery_install_docker | bool
 
-- name: Install packages for network volumes in stacks
+- name: Install packages
   become: true
   ansible.builtin.apt:
     pkg:
       - nfs-common
       - cifs-utils
+      - git # Required for sync
 
 - name: Install the Periphery binary
   become: true
