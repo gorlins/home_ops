@@ -4,7 +4,7 @@ title: Unofficial and single-maintainer dependencies
 description: Charts, images, tools and providers that come from a third party or a one-person project instead of the official route, why each is used, and the way off it.
 tags: [security, supply-chain, dependencies, renovate]
 status: draft
-generated: { by: "process:claude-code", at: "2026-12-20T17:55:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-20T19:37:00Z" }
 verified:
   - { by: "human:gorlins", at: "2026-12-20T17:59:31Z", x-home-ops-via: pr }
 sources:
@@ -61,7 +61,7 @@ The software is official; the package around it isn't.
 | `poseidon/ct` Terraform provider | [`coreos.tf`](../../coreos.tf) | Renders Butane to Ignition for the Fedora CoreOS test VM. One maintainer. | Drop it with the CoreOS test, or render with the official `butane` CLI. |
 | kube-vip | [k3s_server role](../../ansible/roles/k3s_server) | API VIP for the k3s cluster ([k3s cluster](../clusters/k3s-cluster.md)). Official image, small project. | keepalived on the servers, as the Proxmox hosts already use. |
 | GitHub Actions `tj-actions/changed-files`, `mshick/add-pr-comment`, `EndBug/label-sync` | [`.github/workflows`](../../.github/workflows) | Convenience steps in CI. All pinned by digest. `tj-actions/changed-files` was hijacked in March 2025 to leak CI secrets. | Replace `changed-files` with a `git diff` step or `actions/github-script`; the others are optional. CI only: a takeover reaches the repo token, not the clusters directly. |
-| `flux-local` (allenporter) | [`.github/workflows/flux-local.yaml`](../../.github/workflows/flux-local.yaml) | Renders and diffs HelmReleases in CI. One maintainer, pinned by tag, not digest. | `flux build` / `helm template` in a script. Pin by digest meanwhile. |
+| `flux-local` (allenporter) | [`.github/workflows/flux-local.yaml`](../../.github/workflows/flux-local.yaml) | Renders and diffs HelmReleases in CI. One maintainer, pinned by digest. | `flux build` / `helm template` in a script. |
 | OKF validator | [`scripts/okf/validate.sh`](../../scripts/okf/validate.sh) | The format's reference validator, fetched at a pinned commit. CI only. | Pinned already; nothing to do. |
 
 # Official, but kept alive by one person or a small team
@@ -79,4 +79,4 @@ The route is the official one; the risk is the project's bus factor. Watch for s
 # Ideas, not decided
 
 - Leave third-party entries above out of Renovate's auto-merge, so a hijacked small upstream needs a human to merge.
-- Pin every image here by digest, including CI's `flux-local`.
+- Pin every image here by digest.
