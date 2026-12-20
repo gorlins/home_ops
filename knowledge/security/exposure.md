@@ -4,8 +4,9 @@ title: External exposure and threat model
 description: What may be reachable from the internet, the LAN and the management plane, the principles for each, and the design-level hardening plan.
 tags: [security, exposure, threat-model, cloudflare, network]
 status: draft
-generated: { by: "process:claude-code", at: "2026-12-20T19:35:13Z" }
+generated: { by: "process:claude-code", at: "2026-12-20T19:39:09Z" }
 verified:
+  - { by: "human:gorlins", at: "2026-12-20T19:37:36Z", x-home-ops-via: pr }
   - { by: "human:gorlins", at: "2026-12-12T05:33:56Z", x-home-ops-via: pr }
 sources:
   - id: envoy

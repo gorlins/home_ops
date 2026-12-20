@@ -3,7 +3,9 @@ type: Platform Component
 title: Remote access
 description: How the admin laptop works away from home as on the LAN. UniFi Teleport, with Tailscale subnet routers on the Proxmox hosts as a backup on trial; setup and tests.
 tags: [network, vpn, unifi, remote-access]
-generated: { by: "process:claude-code", at: "2026-12-20T19:34:57Z" }
+generated: { by: "process:claude-code", at: "2026-12-20T19:39:09Z" }
+verified:
+  - { by: "human:gorlins", at: "2026-12-20T19:37:36Z", x-home-ops-via: pr }
 sources:
   - id: role
     resource: ../../ansible/roles/tailscale

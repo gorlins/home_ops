@@ -3,10 +3,10 @@ type: Inventory
 title: External services
 description: Third-party services the homelab depends on, and what each one is used for.
 tags: [inventory, cloud]
-generated: { by: "process:claude-code", at: "2026-12-20T19:35:13Z" }
+generated: { by: "process:claude-code", at: "2026-12-20T19:39:09Z" }
 verified:
+  - { by: "human:gorlins", at: "2026-12-20T19:37:36Z", x-home-ops-via: pr }
   - { by: "human:gorlins", at: "2026-12-12T05:33:56Z", x-home-ops-via: pr }
-  - { by: "human:gorlins", at: "2026-12-12T04:43:41Z", x-home-ops-via: pr }
 sources:
   - id: cnpg-objectstore
     resource: ../../kubernetes/components/cnpg-backup/backblaze/object_store.yaml
