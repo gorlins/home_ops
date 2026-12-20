@@ -4,7 +4,7 @@ title: Unofficial and single-maintainer dependencies
 description: Charts, images, tools and providers that come from a third party or a one-person project instead of the official route, why each is used, and the way off it.
 tags: [security, supply-chain, dependencies, renovate]
 status: draft
-generated: { by: "process:claude-code", at: "2026-12-20T18:10:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-20T17:55:00Z" }
 sources:
   - id: renovate-config
     resource: ../../.renovaterc.jsonc
