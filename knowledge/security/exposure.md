@@ -4,8 +4,9 @@ title: External exposure and threat model
 description: What may be reachable from the internet, the LAN and the management plane, the principles for each, and the design-level hardening plan.
 tags: [security, exposure, threat-model, cloudflare, network]
 status: draft
-generated: { by: "process:claude-code", at: "2026-12-12T05:22:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-20T14:54:06Z" }
 verified:
+  - { by: "human:gorlins", at: "2026-12-20T19:37:36Z", x-home-ops-via: pr }
   - { by: "human:gorlins", at: "2026-12-12T05:33:56Z", x-home-ops-via: pr }
 sources:
   - id: envoy
@@ -94,6 +95,9 @@ Everything else is attached to `envoy-internal` (or Traefik) and served only on 
 | RGW plain HTTP (port 7480 on each node's Ceph public address) | The Ceph mgr dashboard only; clients use 7443 |
 | Omni, Dex for Omni, Docker hosts | Admin devices only |
 
+Admin devices away from home count as admin devices only over the VPN ([Remote access](../networking/remote-access.md)):
+what the Teleport network may reach is set in the gateway's firewall.
+
 # Findings from config (2026-12 review)
 
 Each of these can be read from the repo. Whether the live system is affected in practice (for example, whether a port is
@@ -135,7 +139,9 @@ These are design choices that follow from the findings above.
 
 - **Decided:** 2026-12-02 (goal stated by owner) · **Confidence:** confirmed · **Status:** partly in place
 
-**Why:** Hosting apps for family rules out a VPN (see [Ingress and DNS](../networking/ingress-and-dns.md)).
+**Why:** Hosting apps for family rules out a VPN for them (see [Ingress and DNS](../networking/ingress-and-dns.md)).
+The owner's own access to internal apps and the management plane goes over UniFi Teleport instead, which also opens no port
+([Remote access](../networking/remote-access.md)).
 Cloudflare's tunnel already avoids open ports. Adding **Cloudflare Access** with social login (Google/GitHub) means
 an unauthenticated request never reaches the origin. Access is free for up to 50 users.
 
