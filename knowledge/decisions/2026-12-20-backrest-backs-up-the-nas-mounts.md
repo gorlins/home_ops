@@ -40,4 +40,5 @@ stands.
 # Consequences
 
 - Good: no extra cephx user or group-wide mounts; every mount on the NAS is a subvolume.
-- Bad: Backrest reads with `client.omv`'s caps, which are read-write; the bind mounts are read-only, but the key isn't.
+- Good: one cephx key per host. The container never sees a key: it gets read-only bind mounts, so it can't write to
+  the sources even though `client.omv` can.
