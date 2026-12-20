@@ -2,6 +2,9 @@
 
 ## 2026-12-20
 * **Verification**: The owner signed off on PR 405 (review, 2026-12-20T19:47:22Z): `security/third-party-dependencies`.
+* **Verification**: The owner signed off on PR 402 (review, 2026-12-20T19:42:13Z): `security/third-party-dependencies`.
+* **Verification**: The owner signed off on PR 401 (review, 2026-12-20T19:37:36Z): `hardware/external-services`, `networking/ingress-and-dns`, `networking/remote-access`, `security/exposure`, [Remote admin access through UniFi Teleport](decisions/2026-12-20-remote-access-through-unifi-teleport.md).
+* **Decision**: [Remote admin access through UniFi Teleport](decisions/2026-12-20-remote-access-through-unifi-teleport.md): new [Remote access](networking/remote-access.md) concept; no code. Tailscale on the Proxmox hosts follows as a backup on trial, in its own PR.
 * **Verification**: The owner signed off on PR 400 (review, 2026-12-20T17:59:31Z): `security/third-party-dependencies`.
 * **Update**: [Unofficial and single-maintainer dependencies](security/third-party-dependencies.md), a watchlist of what doesn't come from its official source, with the reason and the way off each.
 * **Verification**: The owner signed off on PR 398 (review, 2026-12-20T13:36:38Z): `apps/compose-stacks`, `storage/cephfs`, [Backrest backs up the NAS's own mounts](decisions/2026-12-20-backrest-backs-up-the-nas-mounts.md).

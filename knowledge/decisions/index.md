@@ -33,6 +33,10 @@ How to add one: [Recording decisions](../okf/decision-records.md).
 * [Backrest backs up the NAS's own mounts, chosen in its compose file](2026-12-20-backrest-backs-up-the-nas-mounts.md) - Backrest runs on omv as a Komodo stack and bind-mounts the NAS's CephFS mounts read-only, one per source; no cephx user of its own.
 * [OpenMediaVault on one VM is the NAS](2026-12-17-one-nas-vm-for-shares-and-backups.md) - One OMV VM serves CephFS share subvolumes over SMB from its UI, with the trixie-backports kernel for aes256k mounts, subvolume mounts from Ansible and Backrest (restic to B2); supersedes the Kubernetes Samba pod.
 
+# Networking
+
+* [Remote admin access through UniFi Teleport](2026-12-20-remote-access-through-unifi-teleport.md) - The admin laptop reaches every VLAN and LAN DNS through UniFi Teleport on the gateway; no code, no inbound port.
+
 # Superseded and rejected
 
 * [Superseded: Backrest is a Komodo stack on the NAS, reading its own read-only mounts](2026-12-18-backrest-komodo-stack-with-its-own-mounts.md) - replaced by [Backrest backs up the NAS's own mounts](2026-12-20-backrest-backs-up-the-nas-mounts.md) before `client.backup` was set up.
