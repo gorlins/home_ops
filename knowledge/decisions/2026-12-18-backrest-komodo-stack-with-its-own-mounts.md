@@ -1,9 +1,10 @@
 ---
 type: Decision
-title: Backrest is a Komodo stack on the NAS, reading its own read-only mounts
-description: "Backrest runs on omv as a compose stack in git that Komodo deploys, not through OMV's compose plugin or on Kubernetes; it reads whole share and apps subvolume groups read-only as client.backup, separate from what OMV shares, with the B2 key from Parameter Store."
+title: "Superseded: Backrest is a Komodo stack on the NAS, reading its own read-only mounts"
+description: "Replaced by 2026-12-20-backrest-backs-up-the-nas-mounts.md: Backrest backs up the NAS's own mounts, with no separate cephx user. It still runs on omv as a Komodo stack."
 tags: [decision, storage, cephfs, backup, docker, komodo]
-status: stable
+status: deprecated
+superseded_by: 2026-12-20-backrest-backs-up-the-nas-mounts.md
 x-home-ops-decided: 2026-12-18
 x-home-ops-confidence: confirmed
 generated: { by: "process:claude-code", at: "2026-12-18T23:57:37Z" }

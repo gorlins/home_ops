@@ -1,5 +1,9 @@
 # Directory Update Log
 
+## 2026-12-20
+* **Verification**: The owner signed off on PR 398 (review, 2026-12-20T13:36:38Z): `apps/compose-stacks`, `storage/cephfs`, [Backrest backs up the NAS's own mounts](decisions/2026-12-20-backrest-backs-up-the-nas-mounts.md).
+* **Decision**: [Backrest backs up the NAS's own mounts](decisions/2026-12-20-backrest-backs-up-the-nas-mounts.md), replacing its own `client.backup` group mounts; the `backrest` Stack moves into `stacks/komodo.toml`.
+
 ## 2026-12-19
 * **Verification**: The owner signed off on PR 393 (review, 2026-12-19T14:09:11Z): `apps/compose-stacks`, [Komodo follows git by polling](decisions/2026-12-19-komodo-gitops-by-polling.md).
 * **Decision**: [Komodo follows git by polling](decisions/2026-12-19-komodo-gitops-by-polling.md): `stacks/komodo.toml` declares Stacks and a 5-minute `gitops` Procedure.

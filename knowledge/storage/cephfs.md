@@ -3,10 +3,10 @@ type: Platform Component
 title: CephFS layout
 description: How the Proxmox CephFS file system is shared between Proxmox, the NAS, Docker hosts and Kubernetes, and the plan to put every non-Proxmox mount in a subvolume grouped by data type.
 tags: [storage, ceph, cephfs, proxmox, migration]
-generated: { by: "process:claude-code", at: "2026-12-18T23:57:37Z" }
+generated: { by: "process:claude-code", at: "2026-12-20T13:30:49Z" }
 verified:
+  - { by: "human:gorlins", at: "2026-12-20T13:36:38Z", x-home-ops-via: pr }
   - { by: "human:gorlins", at: "2026-12-19T00:20:12Z", x-home-ops-via: pr }
-  - { by: "human:gorlins", at: "2026-12-18T03:49:08Z", x-home-ops-via: pr }
 sources:
   - id: cephfs-client-role
     resource: ../../ansible/roles/cephfs_client
@@ -94,8 +94,8 @@ cephfs:/
 The NAS is one OpenMediaVault VM ([decision](../decisions/2026-12-17-one-nas-vm-for-shares-and-backups.md)). Ansible's
 `cephfs_client` role mounts the `share` subvolumes on it with kernel CephFS (the trixie-backports kernel, 7.0+, reads
 aes256k keys), under a cephx user whose caps list those paths only. SMB shares and users are set up in OMV's UI on those
-mounts. Backrest on the same VM backs CephFS up to B2 from its own read-only mounts, independent of what is shared
-([decision](../decisions/2026-12-18-backrest-komodo-stack-with-its-own-mounts.md)). Today `omv` still mounts the root and serves the
+mounts. Backrest on the same VM backs CephFS up to B2 from those mounts, bound into it read-only; its compose file picks
+what is backed up, independent of what is shared ([decision](../decisions/2026-12-20-backrest-backs-up-the-nas-mounts.md)). Today `omv` still mounts the root and serves the
 older shares from it until they move (step 3 below). The Kubernetes `samba` app
 ([README](../../kubernetes/apps/rook-ceph-pve/samba/README.md)) was the earlier plan; it stays in git switched off, as a
 reference for running Samba without a host. `alexandria` and its 45Drives plugins are superseded. NFS has no gateway
@@ -124,7 +124,7 @@ At the end, only Proxmox mounts the root, and every other mount is one subvolume
 
 # Decisions
 
-- [Backrest is a Komodo stack on the NAS, reading its own read-only mounts](../decisions/2026-12-18-backrest-komodo-stack-with-its-own-mounts.md) (2026-12-18)
+- [Backrest backs up the NAS's own mounts, chosen in its compose file](../decisions/2026-12-20-backrest-backs-up-the-nas-mounts.md) (2026-12-20)
 - [OpenMediaVault on one VM is the NAS](../decisions/2026-12-17-one-nas-vm-for-shares-and-backups.md) (2026-12-17)
 - [Every CephFS mount is a subvolume, grouped by data type](../decisions/2026-12-11-cephfs-mounts-are-subvolumes-grouped-by-data-type.md) (2026-12-11)
 - [One CephFS file system, and Proxmox keeps its defaults](../decisions/2026-12-11-one-cephfs-proxmox-keeps-defaults.md) (2026-12-11)

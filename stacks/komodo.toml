@@ -46,3 +46,12 @@ deploy = true
 server = "omv"
 linked_repo = "home_ops"  # the Komodo Repo resource; its branch and git account apply
 run_directory = "stacks/traefik"
+
+[[stack]]
+name = "backrest"
+deploy = true
+after = ["traefik-omv"]  # joins the traefik network, which that stack creates
+[stack.config]
+server = "omv"
+linked_repo = "home_ops"
+run_directory = "stacks/backrest"
