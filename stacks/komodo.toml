@@ -38,3 +38,11 @@ deploy = true
 server = "docker"
 linked_repo = "home_ops"  # the Komodo Repo resource; its branch and git account apply
 run_directory = "stacks/traefik"
+
+[[stack]]
+name = "traefik-omv"
+deploy = true
+[stack.config]
+server = "omv"
+linked_repo = "home_ops"  # the Komodo Repo resource; its branch and git account apply
+run_directory = "stacks/traefik"

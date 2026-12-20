@@ -1,5 +1,7 @@
 ansible_user: root
 
+omv_webgui_port: 8000
+
 # The NAS (knowledge/decisions/2026-12-17-one-nas-vm-for-shares-and-backups.md). It mounts the whole file system
 # until its shares move into `share` subvolumes (knowledge/storage/cephfs.md, migration step 3). Then list each
 # subvolume, mark the root mount absent, and narrow client.omv's caps to those paths in the Ceph dashboard:
