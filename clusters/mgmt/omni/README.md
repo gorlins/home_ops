@@ -3,7 +3,7 @@
 Omni and its own Dex, installed by Flux from Sidero's Helm chart on the `mgmt` cluster
 ([decision](../../../knowledge/decisions/2026-12-21-omni-from-sideros-helm-chart.md)).
 Nothing reconciles this folder yet: the `mgmt` cluster, its Flux sync and what it needs from the shared infrastructure
-(cert-manager with the `letsencrypt-production` ClusterIssuer, a default storage class) come in their own PRs.
+(cert-manager with the `letsencrypt-production` ClusterIssuer) come in their own PRs.
 `stacks/omni`, the older Compose version, stays until Omni runs here.
 
 The `mgmt` cluster is one Talos node with Talos's default networking and no ingress or LoadBalancer. Omni and Dex
