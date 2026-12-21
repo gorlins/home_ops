@@ -1,0 +1,15 @@
+---
+# Sidero's v2 chart; its version is Omni's with major 2 (chart 2.15.1 = Omni v1.15.1), and it uses that image tag.
+# yaml-language-server: $schema=https://raw.githubusercontent.com/fluxcd-community/flux2-schemas/main/ocirepository-source-v1.json
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: omni
+spec:
+  interval: 15m
+  layerSelector:
+    mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
+    operation: copy
+  ref:
+    tag: 2.15.1
+  url: oci://ghcr.io/siderolabs/charts/omni

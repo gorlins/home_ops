@@ -1,0 +1,76 @@
+---
+# Omni from Sidero's Helm chart: values are Omni's config file (https://docs.siderolabs.com/omni/reference/omni-configuration).
+# Secrets and personal details are merged in from the `omni-config` Secret (additionalConfigSources), see ../README.md.
+# yaml-language-server: $schema=https://raw.githubusercontent.com/fluxcd-community/flux2-schemas/main/helmrelease-helm-v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app omni
+spec:
+  interval: 1h
+  chartRef:
+    kind: OCIRepository
+    name: omni
+  values:
+    config:
+      account:
+        # Fixed for the life of this Omni instance: never change it.
+        id: c79124d6-997a-4c77-b64a-da704853a438
+        name: home-ops
+      # One level under the domain, not the chart's kubernetes.omni.<domain>, so the Gateway's wildcard certificate covers them.
+      services:
+        api:
+          advertisedURL: "https://omni.${SECRET_DOMAIN}"
+        kubernetesProxy:
+          advertisedURL: "https://omni-k8s.${SECRET_DOMAIN}"
+        machineAPI:
+          advertisedURL: "https://omni-siderolink.${SECRET_DOMAIN}"
+        siderolink:
+          wireGuard:
+            # Must be an IP. The WireGuard Service below gets it from Cilium's LB IPAM pool.
+            advertisedEndpoint: "${OMNI_WIREGUARD_IP}:50180"
+      auth:
+        auth0:
+          enabled: false
+        oidc:
+          enabled: true
+          providerURL: "https://omni-dex.${SECRET_DOMAIN}"
+          clientID: omni
+          scopes: [openid, profile, email]
+          # clientSecret comes from the omni-config Secret.
+        # Dex's one static user (../dex/helmrelease.yaml).
+        initialUsers:
+          - "admin@${SECRET_DOMAIN}"
+      # TODO: back up the managed clusters' etcd to S3 (s3Enabled) once mgmt has External Secrets for the S3 key.
+      # Until then backups stay on Omni's PVC.
+    additionalConfigSources:
+      - existingSecret: omni-config
+    etcdEncryptionKey:
+      existingSecret: omni-etcd-key
+    # Omni's own state (embedded etcd, SQLite). On the single-node mgmt cluster the default class is a local volume on
+    # the VM's disk, which lives on Ceph RBD and moves with the VM under Proxmox HA.
+    persistence:
+      size: 16Gi
+    service:
+      wireguard:
+        type: LoadBalancer
+        loadBalancerIP: "${OMNI_WIREGUARD_IP}"
+    gatewayApi:
+      ui:
+        enabled: true
+        parentRefs: &parentRefs
+          - name: cilium
+            namespace: kube-system
+            sectionName: websecure
+        hostnames:
+          - "omni.${SECRET_DOMAIN}"
+      kubernetesProxy:
+        enabled: true
+        parentRefs: *parentRefs
+        hostnames:
+          - "omni-k8s.${SECRET_DOMAIN}"
+      siderolinkApi:
+        enabled: true
+        parentRefs: *parentRefs
+        hostnames:
+          - "omni-siderolink.${SECRET_DOMAIN}"

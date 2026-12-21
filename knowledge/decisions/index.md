@@ -21,6 +21,10 @@ How to add one: [Recording decisions](../okf/decision-records.md).
 * [One CephFS file system, and Proxmox keeps its defaults](2026-12-11-one-cephfs-proxmox-keeps-defaults.md) - Keep the single Proxmox-made CephFS with Proxmox's storage at its root; everything else goes under /volumes; no dedicated file system for Proxmox.
 * [Every CephFS mount is a subvolume, grouped by data type](2026-12-11-cephfs-mounts-are-subvolumes-grouped-by-data-type.md) - Each non-Proxmox CephFS mount is one subvolume; groups are kinds of data (share, apps, csi), not consumers; access is granted per subvolume.
 
+# Kubernetes
+
+* [Omni runs from Sidero's Helm chart on the management cluster, not as a Komodo stack](2026-12-21-omni-from-sideros-helm-chart.md) - Flux installs Omni and its own Dex from Sidero's Helm chart on the mgmt Talos cluster; stacks/omni retires once that runs.
+
 # Proposed (not yet decided)
 
 * [Proposed: Talos clusters managed by Omni from a small management cluster](2026-12-13-kubernetes-platform-and-hardware.md) - Draft: a single-node Talos management cluster in a Proxmox HA VM runs Omni, which manages a Talos prod cluster and an on-demand Talos dev cluster; k3s retired; Optiplex back to Proxmox/Ceph; 7050 Micro a bare-metal Talos worker; Mac mini a Proxmox node if it can be, else Pi 4 as a QDevice.

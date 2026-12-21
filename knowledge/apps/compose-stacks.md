@@ -3,7 +3,7 @@ type: Application
 title: Compose stacks
 description: Services that run as Docker Compose stacks outside Kubernetes (Omni + Dex, Nextcloud AIO, Paperless, cloudflared), deployed with Komodo, and why.
 tags: [docker, services]
-generated: { by: "process:claude-code", at: "2026-12-09T04:20:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-21T03:32:00Z" }
 verified: { by: "human:gorlins", at: "2026-11-30T03:22:35Z" }
 sources:
   - id: stacks
@@ -16,7 +16,7 @@ The stacks live in [`stacks/`](../../stacks) and are deployed with **Komodo**.
 
 | Stack | Why it's outside Kubernetes | Future |
 |-------|-----------------------------|--------|
-| Omni + Dex | It manages Talos clusters, so it shouldn't run inside one | Depends on the Talos management decision ([Talos cluster](../clusters/talos-cluster.md)) |
+| Omni + Dex | It manages Talos clusters, so it shouldn't run inside one | Moves to the `mgmt` cluster as a Helm release ([`clusters/mgmt/omni`](../../clusters/mgmt/omni), [decision](../decisions/2026-12-21-omni-from-sideros-helm-chart.md)); this stack goes once that runs |
 | Nextcloud AIO | AIO has features the Helm release doesn't, including its built-in backup | Would consider moving to Kubernetes later |
 | Paperless | There's no official Helm chart | Considering moving to Kubernetes |
 | cloudflared | The tunnel for the Docker apps. The Kubernetes cluster has its own tunnel | Would consider merging the two tunnels, but keeping Docker apps independent of Kubernetes is worth something |

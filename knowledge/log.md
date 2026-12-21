@@ -1,5 +1,9 @@
 # Directory Update Log
 
+## 2026-12-21
+* **Decision**: Omni runs from Sidero's Helm chart on the `mgmt` cluster, not as a Komodo stack: Sidero recommends the chart for new installations ([Omni runs from Sidero's Helm chart on the management cluster, not as a Komodo stack](decisions/2026-12-21-omni-from-sideros-helm-chart.md)).
+* **Creation**: `clusters/mgmt/omni`: Omni 1.15.1 and its own Dex as Flux Helm releases, not yet reconciled by any cluster (`apps/compose-stacks`).
+
 ## 2026-12-13
 * **Creation**: Draft decision record [Proposed: Talos clusters managed by Omni from a small management cluster](decisions/2026-12-13-kubernetes-platform-and-hardware.md), weighing Talos (Omni, Cluster API, Rancher, talstomize, topf, Terraform) against k3s (CoreOS, MicroOS, Flatcar), with a management/prod/dev cluster split and a hardware plan. Not decided; linked from `clusters/talos-cluster` and `open-questions`.
 * **Update**: `hardware/nodes` lists every bare-metal machine, the platform it runs directly, its CPU, memory, disks and NICs, and how the Proxmox nodes use their disks.
