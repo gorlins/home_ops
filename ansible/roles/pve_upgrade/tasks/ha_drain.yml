@@ -1,0 +1,13 @@
+# Put the node into HA maintenance mode and wait until HA has live-migrated every running HA resource off it.
+# Rebooting without this would leave it to the cluster's HA shutdown_policy, whose default ('conditional') stops
+# HA VMs on a reboot and starts them again when the node is back, rather than moving them.
+# VMs that aren't HA resources aren't moved; the reboot shuts them down as before.
+- name: Enable HA maintenance mode
+  ansible.builtin.command: ha-manager crm-command node-maintenance enable {{ pve_upgrade_ha_node }}
+  changed_when: true
+
+- name: Wait for HA to move this node's resources to the other nodes
+  ansible.builtin.include_tasks: ha_status.yml
+  vars:
+    pve_upgrade_ha_wait_name: Wait for the node to be in maintenance with no HA resources left running on it
+    pve_upgrade_ha_node_state: maintenance

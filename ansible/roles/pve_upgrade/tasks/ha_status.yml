@@ -1,0 +1,35 @@
+# Wait until the HA manager reports this node in pve_upgrade_ha_node_state, and no HA resource is migrating:
+# - maintenance: no HA resource is left running on the node;
+# - online: every HA resource moved off for maintenance is back.
+# Retries while the cluster has no quorum yet after a reboot. Field names are the HA manager's own
+# (https://github.com/proxmox/pve-ha-manager, src/PVE/HA/Manager.pm).
+- name: "{{ pve_upgrade_ha_wait_name }}"
+  ansible.builtin.command: pvesh get /cluster/ha/status/manager_status --output-format json
+  register: pve_upgrade_ha_status
+  changed_when: false
+  vars:
+    pve_upgrade_ms: "{{ (pve_upgrade_ha_status.stdout | from_json).manager_status }}"
+    # HA resources on this node that are still running or about to; stopped and errored ones aren't moved.
+    pve_upgrade_ha_on_node: >-
+      {{ pve_upgrade_ms.service_status | default({}) | dict2items
+         | selectattr('value.node', 'equalto', pve_upgrade_ha_node)
+         | rejectattr('value.state', 'in', ['stopped', 'error', 'fence', 'freeze'])
+         | map(attribute='key') | list }}
+    # HA resources that HA moved off this node for maintenance and hasn't moved back yet.
+    pve_upgrade_ha_returning: >-
+      {{ pve_upgrade_ms.service_status | default({}) | dict2items
+         | selectattr('value.maintenance_node', 'defined')
+         | selectattr('value.maintenance_node', 'equalto', pve_upgrade_ha_node)
+         | map(attribute='key') | list }}
+    pve_upgrade_ha_moving: >-
+      {{ pve_upgrade_ms.service_status | default({}) | dict2items
+         | selectattr('value.state', 'in', ['migrate', 'relocate'])
+         | map(attribute='key') | list }}
+  until: >-
+    pve_upgrade_ha_status.rc == 0 and
+    pve_upgrade_ms.node_status[pve_upgrade_ha_node] | default('') == pve_upgrade_ha_node_state and
+    (pve_upgrade_ha_node_state != 'maintenance' or pve_upgrade_ha_on_node | length == 0) and
+    (pve_upgrade_ha_node_state != 'online' or pve_upgrade_ha_returning | length == 0) and
+    pve_upgrade_ha_moving | length == 0
+  retries: "{{ pve_upgrade_ha_retries }}"
+  delay: 10

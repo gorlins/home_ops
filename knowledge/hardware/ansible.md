@@ -3,7 +3,7 @@ type: Platform Component
 title: Ansible
 description: How non-Talos hosts are configured with Ansible, and how the inventory combines static bare metal with Proxmox VMs discovered by tag.
 tags: [ansible, inventory, proxmox, iac]
-generated: { by: "process:claude-code", at: "2026-12-21T11:49:34Z" }
+generated: { by: "process:claude-code", at: "2026-12-21T12:58:47Z" }
 verified:
   - { by: "human:gorlins", at: "2026-12-21T11:55:47Z", x-home-ops-via: pr }
   - { by: "human:gorlins", at: "2026-12-19T01:47:50Z", x-home-ops-via: pr }
@@ -66,6 +66,7 @@ session: `traefik` (the Cloudflare token). `certbot`, the first to do so, was re
 
 # Decisions
 
+- [Proxmox node reboots live-migrate HA VMs](../decisions/2026-12-21-node-reboots-migrate-ha-vms.md) (2026-12-21)
 - [One site playbook, and each host gets each role once](../decisions/2026-12-21-one-site-playbook-each-role-once.md) (2026-12-21)
 
 ## Static inventory for bare metal, Proxmox tags for VMs
@@ -133,7 +134,9 @@ The play runs with `serial: 1`, not `throttle: 1`: `throttle` limits each task, 
 waited for Ceph, and a run left `noout` set. `noout` is now unset right after recovery, and also from another node if
 the upgrade fails.
 
-**Trade-offs:** VMs on a node are shut down while it reboots; nothing migrates them first.
+**Trade-offs:** Each node's HA VMs are live-migrated off before it reboots and back after Ceph recovers
+([Proxmox node reboots live-migrate HA VMs](../decisions/2026-12-21-node-reboots-migrate-ha-vms.md)); VMs that aren't HA
+resources are shut down while it reboots.
 
 **Previously:** The private repo rebooted nodes one at a time without waiting for Ceph, and only when `/var/run/reboot-required` existed.
 

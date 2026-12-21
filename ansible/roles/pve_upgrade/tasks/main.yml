@@ -1,4 +1,5 @@
-# Upgrade a Proxmox node. They are also the Ceph cluster, so each reboot runs with noout set, and the play waits
+# Upgrade a Proxmox node. Before a reboot, HA maintenance mode live-migrates its HA VMs to the other nodes, and they
+# come back once it is done. The nodes are also the Ceph cluster, so each reboot runs with noout set, and the play waits
 # until Ceph has recovered before the next node. Run it with `serial: 1` and any_errors_fatal (see
 # playbooks/update_all.yml): `throttle` only limits each task, so with it every node rebooted back to back.
 - name: Update the apt cache
@@ -23,9 +24,12 @@
       register: pve_upgrade_newest_kernel
       changed_when: false
 
-    - name: Reboot with Ceph noout set
+    - name: Reboot in HA maintenance mode with Ceph noout set
       when: pve_upgrade_newest_kernel.stdout != ansible_facts['kernel']
       block:
+        - name: Move the HA VMs off the node
+          ansible.builtin.include_tasks: ha_drain.yml
+
         - name: Set noout so Ceph doesn't rebalance while the node is down
           ansible.builtin.command: ceph osd set noout
           changed_when: true
@@ -44,9 +48,14 @@
         - name: Unset noout
           ansible.builtin.include_tasks: ceph_unset_noout.yml
 
+        # Only once Ceph has recovered, so the VMs don't come back to a node whose OSDs are still catching up.
+        - name: Let the HA VMs come back
+          ansible.builtin.include_tasks: ha_restore.yml
+
       # Also unset it if anything above failed, so a failed run doesn't leave it set. Run from another node,
       # since this one may be down. Ansible skips this if the node becomes unreachable; noout then stays set
       # and the play stops, so check `ceph osd dump | grep flags` after a failed run.
+      # HA maintenance mode is left on, so HA keeps its VMs off a node that failed; `ha-manager status` shows it.
       rescue:
         - name: Unset noout after a failure
           ansible.builtin.include_tasks: ceph_unset_noout.yml
@@ -55,7 +64,10 @@
 
         - name: Fail the run
           ansible.builtin.fail:
-            msg: The upgrade of {{ inventory_hostname }} failed; noout was unset. See the error above.
+            msg: >-
+              The upgrade of {{ inventory_hostname }} failed; noout was unset. See the error above.
+              If it reached HA maintenance mode, it is still in it: once the node is fixed, run
+              `ha-manager crm-command node-maintenance disable {{ pve_upgrade_ha_node }}`.
 
 - name: Remove packages that are no longer needed
   ansible.builtin.apt:
