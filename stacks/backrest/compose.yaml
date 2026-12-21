@@ -6,7 +6,7 @@ services:
     container_name: backrest
     hostname: backrest  # restic records it on every snapshot; keep it stable across rebuilds
     restart: unless-stopped
-    env_file: /etc/backrest/secrets.env  # AWS_* for restic, from the backrest role; read only at start
+    env_file: /etc/backrest/secrets.env  # restic's variables, from the backrest role; read only at start
     environment:
       BACKREST_DATA: /data
       BACKREST_CONFIG: /config/config.json
