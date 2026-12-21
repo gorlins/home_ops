@@ -3,10 +3,10 @@ type: Backlog
 title: Open questions and loose ends
 description: Migrations in progress, decisions still to make, and the few facts worth recording.
 tags: [backlog]
-generated: { by: "process:claude-code", at: "2026-12-18T22:14:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-21T03:31:59Z" }
 verified:
+  - { by: "human:gorlins", at: "2026-12-21T03:34:08Z", x-home-ops-via: pr }
   - { by: "human:gorlins", at: "2026-12-18T22:22:25Z", x-home-ops-via: pr }
-  - { by: "human:gorlins", at: "2026-12-18T03:48:12Z", x-home-ops-via: pr }
 ---
 
 # Open questions and loose ends
@@ -37,7 +37,7 @@ This bundle doesn't try to document everything: only what is worth knowing later
       middleware) and Cilium Gateway (no ext auth). Simplest wins. ([Ingress and DNS](networking/ingress-and-dns.md))
 - [ ] **Identity provider.** Keep Authentik, or move to something simpler (Dex, Authelia), possibly with a Samba AD DC
       and social logins. Best decided together with the gateway, since both affect forward auth. ([Identity](security/identity.md))
-- [ ] **Replace talhelper (abandoned).** Manage Talos with Omni or Terraform (`talos.tf` and `modules/talos_cluster` already exist),
+- [ ] **Replace talhelper (archived 2026-08-26).** Draft: [Talos clusters managed by Omni from a small management cluster](decisions/2026-12-13-kubernetes-platform-and-hardware.md). Manage Talos with Omni or Terraform (`talos.tf` and `modules/talos_cluster` already exist),
       or drop Talos for k3s. Whatever is picked decides the fate of `stacks/omni` and the Terraform Talos module.
       ([Talos cluster](clusters/talos-cluster.md))
 - [ ] **A cohesive storage plan.** Longhorn lacks bitrot protection and can't span disks. Proxmox-managed Ceph is awkward
