@@ -7,6 +7,8 @@ status: stable
 x-home-ops-decided: 2026-12-18
 x-home-ops-confidence: confirmed
 generated: { by: "process:claude-code", at: "2026-12-21T02:48:51Z" }
+verified:
+  - { by: "human:gorlins", at: "2026-12-21T02:50:57Z", x-home-ops-via: pr }
 sources:
   - id: topic
     resource: ../hardware/proxmox.md
