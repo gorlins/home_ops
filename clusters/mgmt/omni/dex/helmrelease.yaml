@@ -1,0 +1,55 @@
+---
+# Omni's own Dex, so signing in to Omni doesn't depend on Authentik in the clusters Omni manages.
+# One static user; its password hash and Omni's client secret come from the `omni-dex` Secret (../omni/secret.sops.yaml).
+# Served with Omni's certificate on node port 30556: the mgmt cluster has no ingress (see ../omni/helmrelease.yaml).
+# yaml-language-server: $schema=https://raw.githubusercontent.com/fluxcd-community/flux2-schemas/main/helmrelease-helm-v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app omni-dex
+spec:
+  interval: 1h
+  chartRef:
+    kind: OCIRepository
+    name: dex
+  values:
+    envFrom:
+      - secretRef:
+          name: omni-dex
+    https:
+      enabled: true
+    config:
+      issuer: "https://omni.${SECRET_DOMAIN}:30556"
+      web:
+        https: 0.0.0.0:5554
+        tlsCert: /tls/tls.crt
+        tlsKey: /tls/tls.key
+      # Static client and user only, so there's nothing to keep; a restart just signs everyone out.
+      storage:
+        type: memory
+      enablePasswordDB: true
+      staticClients:
+        - id: omni
+          name: Omni
+          secretEnv: OMNI_CLIENT_SECRET
+          redirectURIs:
+            - "https://omni.${SECRET_DOMAIN}/oidc/consume"
+      staticPasswords:
+        # Not a mailbox: Omni identifies users by email, and this must match Omni's initialUsers.
+        - email: "admin@${SECRET_DOMAIN}"
+          username: admin
+          userID: 84f2951a-7c0e-4c8d-a8c2-1c6c6a29d85a
+          hashFromEnv: ADMIN_PASSWORD_HASH
+    volumes:
+      - name: tls
+        secret:
+          secretName: omni-tls # ../omni/certificate.yaml
+    volumeMounts:
+      - name: tls
+        mountPath: /tls
+        readOnly: true
+    service:
+      type: NodePort
+      ports:
+        https:
+          nodePort: 30556

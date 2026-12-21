@@ -37,6 +37,10 @@ How to add one: [Recording decisions](../okf/decision-records.md).
 
 * [Remote admin access through UniFi Teleport](2026-12-20-remote-access-through-unifi-teleport.md) - The admin laptop reaches every VLAN and LAN DNS through UniFi Teleport on the gateway; no code, no inbound port.
 
+# Kubernetes
+
+* [Omni runs from Sidero's Helm chart on the management cluster, not as a Komodo stack](2026-12-21-omni-from-sideros-helm-chart.md) - Flux installs Omni and its own Dex from Sidero's Helm chart on the mgmt Talos cluster; stacks/omni retires once that runs.
+
 # Proposed (not yet decided)
 
 * [Proposed: Talos clusters managed by Omni from a small management cluster](2026-12-13-kubernetes-platform-and-hardware.md) - Draft: a single-node Talos management cluster in a Proxmox HA VM runs Omni, which manages a Talos prod cluster and an on-demand Talos dev cluster; k3s retired; Optiplex back to Proxmox/Ceph; 7050 Micro a bare-metal Talos worker; Mac mini a Proxmox node if it can be, else Pi 4 as a QDevice.

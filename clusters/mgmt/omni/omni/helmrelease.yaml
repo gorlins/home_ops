@@ -1,0 +1,89 @@
+---
+# Omni from Sidero's Helm chart: values are Omni's config file (https://docs.siderolabs.com/omni/reference/omni-configuration).
+# Secrets and personal details are merged in from the `omni-config` Secret (additionalConfigSources), see ../README.md.
+#
+# The mgmt cluster is one node with Talos's default networking and no ingress or LoadBalancer, so Omni runs in the host
+# network and serves TLS itself on the node's ports, as the old Compose stack did: 443 (UI and API), 8090 (SideroLink
+# machine API), 8095 (Kubernetes proxy) and 50180/udp (SideroLink WireGuard).
+# yaml-language-server: $schema=https://raw.githubusercontent.com/fluxcd-community/flux2-schemas/main/helmrelease-helm-v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app omni
+spec:
+  interval: 1h
+  chartRef:
+    kind: OCIRepository
+    name: omni
+  values:
+    hostNetwork: true
+    config:
+      account:
+        # The account id comes from the omni-config Secret with the other instance identifiers.
+        name: home-ops
+      services:
+        api:
+          endpoint: 0.0.0.0:443
+          advertisedURL: "https://omni.${SECRET_DOMAIN}"
+          certFile: &cert /tls/tls.crt
+          keyFile: &key /tls/tls.key
+        machineAPI:
+          endpoint: 0.0.0.0:8090
+          advertisedURL: "https://omni.${SECRET_DOMAIN}:8090"
+          certFile: *cert
+          keyFile: *key
+        kubernetesProxy:
+          endpoint: 0.0.0.0:8095
+          advertisedURL: "https://omni.${SECRET_DOMAIN}:8095"
+          certFile: *cert
+          keyFile: *key
+        siderolink:
+          wireGuard:
+            endpoint: 0.0.0.0:50180
+            # Must be an IP, not a name.
+            advertisedEndpoint: "${MGMT_NODE_IP}:50180"
+      auth:
+        auth0:
+          enabled: false
+        oidc:
+          enabled: true
+          providerURL: "https://omni.${SECRET_DOMAIN}:30556" # Dex (../dex/helmrelease.yaml)
+          clientID: omni
+          scopes: [openid, profile, email]
+          # clientSecret comes from the omni-config Secret.
+        # Dex's one static user.
+        initialUsers:
+          - "admin@${SECRET_DOMAIN}"
+      # TODO: back up the managed clusters' etcd to S3 (s3Enabled) once mgmt has External Secrets for the S3 key.
+      # Until then backups stay on Omni's PVC.
+    additionalConfigSources:
+      - existingSecret: omni-config
+    etcdEncryptionKey:
+      existingSecret: omni-etcd-key
+    # Port 443 in the host network needs NET_BIND_SERVICE; NET_ADMIN is the chart's, for the WireGuard interface.
+    securityContext:
+      allowPrivilegeEscalation: false
+      capabilities:
+        drop: [ALL]
+        add: [NET_ADMIN, NET_BIND_SERVICE]
+    readinessProbe:
+      httpGet:
+        path: /healthz
+        port: 443
+        scheme: HTTPS
+    extraVolumes:
+      - name: tls
+        secret:
+          secretName: omni-tls # ./certificate.yaml
+    extraVolumeMounts:
+      - name: tls
+        mountPath: /tls
+        readOnly: true
+    # Omni's own state (embedded etcd, SQLite), on the default storage class: a local volume on the VM's disk, which
+    # lives on Ceph RBD and moves with the VM under Proxmox HA.
+    persistence:
+      size: 16Gi
+    service:
+      # Reached on the node's ports, not through Services.
+      wireguard:
+        type: ClusterIP

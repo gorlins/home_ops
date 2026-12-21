@@ -1,0 +1,9 @@
+---
+kind: Namespace
+apiVersion: v1
+metadata:
+  name: omni
+  labels:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+    # Omni creates SideroLink's WireGuard interface inside its pod, which needs NET_ADMIN.
+    pod-security.kubernetes.io/enforce: privileged
