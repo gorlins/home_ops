@@ -1,6 +1,8 @@
 # Directory Update Log
 
 ## 2026-12-21
+* **Decision**: Terraform builds the `mgmt` Talos node and owns its config and upgrades with the `siderolabs/talos` provider; its PKI is a SOPS bundle read ephemerally, never in the state. Replaces talstomize in the platform draft ([Terraform builds the mgmt Talos node and owns its config, with the PKI kept out of state](decisions/2026-12-21-mgmt-node-in-terraform.md)).
+* **Creation**: `mgmt.tf` and `talos/mgmt/`: the `talos-mgmt` VM (Proxmox HA, Ceph) and its Talos config. Not applied yet; the secrets bundle comes first.
 * **Decision**: Omni runs from Sidero's Helm chart on the `mgmt` cluster, not as a Komodo stack: Sidero recommends the chart for new installations ([Omni runs from Sidero's Helm chart on the management cluster, not as a Komodo stack](decisions/2026-12-21-omni-from-sideros-helm-chart.md)).
 * **Creation**: `clusters/mgmt/omni`: Omni 1.15.1 and its own Dex as Flux Helm releases, not yet reconciled by any cluster (`apps/compose-stacks`).
 * **Verification**: The owner signed off on PR 356 (review, 2026-12-21T03:34:08Z), as a draft: `clusters/k3s-cluster`, `clusters/talos-cluster`, `hardware/nodes`, `open-questions`, [Proposed: Talos clusters managed by Omni from a small management cluster](decisions/2026-12-13-kubernetes-platform-and-hardware.md).
