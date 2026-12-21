@@ -21,6 +21,10 @@ Where documentation goes:
 - **The knowledge bundle is for the higher level:** decisions that affect many places, priorities, preferences,
   trade-offs between options, and how the pieces fit together. A concept should point to the code rather than
   repeat its comments. Don't move existing knowledge into comments unless asked; apply this to what you write.
+- **One concept, one place.** Document only what the code doesn't already make obvious, mostly the non-obvious why.
+  Don't restate config (e.g. which roles a host runs, beside the play that assigns them) or compile lists of things
+  defined elsewhere (every stack, every role that reads a store): they go stale and turn each change into edits in
+  several files. Each concept is documented once, in its one obvious place; elsewhere, link to it.
 - **Mark workarounds as temporary.** A workaround for an upstream bug or missing feature gets a `TODO:` comment
   at the code that says what it works around, links the upstream issue or source if there is one, and says
   when it can be removed (e.g. `# TODO: remove once <project> fixes <bug> (<link>)`).
@@ -44,12 +48,19 @@ When you make a change:
   judgement, before the sign-off, or for changes pushed after it
   (see [`knowledge/okf/trust.md`](./knowledge/okf/trust.md)).
 - Add a dated entry to `knowledge/log.md` for meaningful changes.
+- Adding or removing a dependency that doesn't come from its official source (a mirror, rebuild, generic chart,
+  fork, or one-person project): update [`knowledge/security/third-party-dependencies.md`](./knowledge/security/third-party-dependencies.md).
 - If it resolves something in `knowledge/open-questions.md`, remove that bullet.
 - Keep `index.md` files in sync when adding or moving concepts.
+- Keep each PR to one concern. Work that depends on another PR is a separate PR stacked on it, retargeted to `main`
+  once that one merges. A migration done app by app is one PR per app.
+- No hanging branches: when an approach is dropped, still merge what was learned (knowledge, the code removed,
+  commented out or switched off) rather than leaving the PR open.
 - Work on a branch named for the change, `<type>/<short-description>` with a conventional-commit type
   (e.g. `fix/rook-cephcsi-pin-x86-64-v2`), not a generated or random name. If your environment assigned
   a random branch name, create a meaningful one before pushing.
 - Run `scripts/okf/validate.sh` before pushing. CI runs it too (`OKF Validate`).
+- Label your PRs by hand with the repo's existing `area/*` labels where it helps; no workflow labels them.
 - **This repo is public**, and so are the knowledge bundle, PRs and commit messages. Weaknesses that can be read from the repo
   itself may be documented. Never write live state the repo doesn't show (forwarded ports, actual token scopes, firewall rules,
   firmware versions or patch state, personal details, or where keys and secrets are backed up or stored outside the repo,
@@ -62,4 +73,13 @@ When you make a change:
 Layout: the Talos cluster's apps live in `kubernetes/apps/<namespace>/<app>/` (`ks.yaml` + `app/`).
 The k3s cluster lives in `clusters/k3s` + `clusters/infra`, which is the layout to converge on.
 Talos config is in `talos/` (talhelper), Proxmox templates in `proxmox.tf`, disabled apps in `archived/`,
-and runbook snippets in `NOTES.md`.
+and old runbook snippets in `NOTES.md`, which is legacy: don't add to it; how-tos go in the knowledge bundle.
+
+How the owner wants infrastructure built:
+
+- **Declarative.** Infrastructure changes go through code (Ansible, Terraform, Flux), never ad-hoc commands; read-only
+  inspection is fine. The exception is a dedicated UI built for the job (the Ceph dashboard, OMV, Backrest): rare or
+  complex one-off settings are made there and may live on the host, rather than in tasks that wrap raw commands.
+- **Judge options on the ideal end state**, not on the cost of migrating to it.
+- **Nothing depends on one machine:** no single-node cluster on bare metal; a single node is fine as a Proxmox HA VM.
+- **Config close to upstream defaults**, overriding only on purpose.

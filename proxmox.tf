@@ -35,6 +35,7 @@ locals {
   shared_datastore = "cephy"
   shared_fs        = "cephfs"
 
+  home_bridge    = "home"
   cluster_bridge = "cluster"
 
   # online_nodes = [
@@ -233,31 +234,6 @@ module "uk3s" {
   }
 }
 
-module "alexandria" {
-  source    = "./modules/proxmox/vm_from_image"
-  node_name = local.template_node
-  name      = "alexandria"
-
-  tags = ["ubuntu"]
-
-  import_from  = module.ubuntu_template["jammy"].img.id # 45 drives repos aren't updated :(
-  datastore_id = local.shared_datastore
-  description  = "Ubuntu NAS runnin Jammy"
-
-  cpu_cores       = 4
-  memory          = 4096
-  memory_floating = 2048
-
-  vendor_data_file_id = local.ci_vendor_data
-  user_account        = local.user_account
-  ha                  = true
-
-  network_devices = [
-    { bridge = local.cluster_bridge },
-    { bridge = "home" }
-  ]
-}
-
 module "komodo" {
   source    = "./modules/proxmox/vm_from_image"
   node_name = local.template_node
@@ -311,6 +287,33 @@ module "docker" {
 
   network_devices = [{ bridge = local.cluster_bridge }]
 }
+# Import would destroy to recreate - wait until later
+# module "nextcloud-aio" {
+#   source    = "./modules/proxmox/vm_from_image"
+#   node_name = local.template_node
+#   name      = "nextcloud-aio"
+#
+#   tags = ["debian", "komodo-agent"]
+#
+#   import_from  = module.debian_template["trixie"].img.id
+#   datastore_id = local.shared_datastore
+#
+#   # Docker's data directory (/var/lib/docker), moved onto it by ansible/roles/docker_data_disk. The VM owns this disk:
+#   # replacing or deleting the VM deletes it, so move it off first (AGENTS.md, NOTES.md).
+#   additional_disks = {
+#     scsi1 = { size = 64, serial = "docker-data" }
+#   }
+#
+#   cpu_sockets = 2
+#   cpu_cores   = 4
+#   memory      = 16384
+#
+#   vendor_data_file_id = local.ci_vendor_data
+#   user_account        = local.user_account
+#   ha                  = true
+#
+#   network_devices = [{ bridge = local.home_bridge }, { bridge = local.cluster_bridge }]
+# }
 
 # HA
 resource "proxmox_harule" "racks_v3" {
@@ -318,7 +321,6 @@ resource "proxmox_harule" "racks_v3" {
   type    = "node-affinity"
   comment = "Run VM's on x86-64v3 and above"
   resources = [
-    module.alexandria.ha_resource_id,
     module.komodo.ha_resource_id,
     module.docker.ha_resource_id,
   ]

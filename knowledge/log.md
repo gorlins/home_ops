@@ -1,6 +1,38 @@
 # Directory Update Log
 
+## 2026-12-20
+* **Verification**: The owner signed off on PR 399 (review, 2026-12-21T02:03:16Z): `networking/remote-access`, [Rejected: Tailscale on the Proxmox hosts as a backup](decisions/2026-12-20-tailscale-backup-rejected.md).
+* **Decision**: [Rejected: Tailscale on the Proxmox hosts as a backup to Teleport](decisions/2026-12-20-tailscale-backup-rejected.md): drafted in PR 399, not adopted; Teleport alone is enough.
+* **Verification**: The owner signed off on PR 407 (review, 2026-12-21T01:46:31Z): `security/third-party-dependencies`.
+* **Verification**: The owner signed off on PR 403 (review, 2026-12-20T19:43:43Z): `security/third-party-dependencies`.
+* **Verification**: The owner signed off on PR 405 (review, 2026-12-20T19:47:22Z): `security/third-party-dependencies`.
+* **Verification**: The owner signed off on PR 402 (review, 2026-12-20T19:42:13Z): `security/third-party-dependencies`.
+* **Verification**: The owner signed off on PR 401 (review, 2026-12-20T19:37:36Z): `hardware/external-services`, `networking/ingress-and-dns`, `networking/remote-access`, `security/exposure`, [Remote admin access through UniFi Teleport](decisions/2026-12-20-remote-access-through-unifi-teleport.md).
+* **Decision**: [Remote admin access through UniFi Teleport](decisions/2026-12-20-remote-access-through-unifi-teleport.md): new [Remote access](networking/remote-access.md) concept; no code. Tailscale on the Proxmox hosts follows as a backup on trial, in its own PR.
+* **Verification**: The owner signed off on PR 400 (review, 2026-12-20T17:59:31Z): `security/third-party-dependencies`.
+* **Update**: [Unofficial and single-maintainer dependencies](security/third-party-dependencies.md), a watchlist of what doesn't come from its official source, with the reason and the way off each.
+* **Verification**: The owner signed off on PR 398 (review, 2026-12-20T13:36:38Z): `apps/compose-stacks`, `storage/cephfs`, [Backrest backs up the NAS's own mounts](decisions/2026-12-20-backrest-backs-up-the-nas-mounts.md).
+* **Decision**: [Backrest backs up the NAS's own mounts](decisions/2026-12-20-backrest-backs-up-the-nas-mounts.md), replacing its own `client.backup` group mounts; the `backrest` Stack moves into `stacks/komodo.toml`.
+
+## 2026-12-19
+* **Verification**: The owner signed off on PR 393 (review, 2026-12-19T14:09:11Z): `apps/compose-stacks`, [Komodo follows git by polling](decisions/2026-12-19-komodo-gitops-by-polling.md).
+* **Decision**: [Komodo follows git by polling](decisions/2026-12-19-komodo-gitops-by-polling.md): `stacks/komodo.toml` declares Stacks and a 5-minute `gitops` Procedure.
+* **Verification**: The owner signed off on PR 391 (review, 2026-12-19T01:47:50Z): `hardware/ansible`.
+* **Update**: Every Komodo agent gets Traefik's per-host files from `komodo.yml`, so the `docker` host moves to `stacks/traefik` too; Paperless joins the `traefik` network.
+* **Verification**: The owner signed off on PR 390 (review, 2026-12-19T01:28:27Z): [The Traefik stack owns its network](decisions/2026-12-19-traefik-stack-owns-its-network.md).
+* **Decision**: [The Traefik stack owns its network](decisions/2026-12-19-traefik-stack-owns-its-network.md) (`traefik`), replacing the Ansible-made `public` network; Traefik leaves host networking.
+* **Verification**: The owner signed off on PR 387 (review, 2026-12-19T00:49:52Z): `apps/compose-stacks`, [Ansible deploys Traefik on the Komodo host](decisions/2026-12-19-ansible-deploys-traefik-on-the-komodo-host.md).
+* **Decision**: [Ansible deploys Traefik on the Komodo host](decisions/2026-12-19-ansible-deploys-traefik-on-the-komodo-host.md), since Komodo can't redeploy the Traefik its own UI is behind.
+
 ## 2026-12-18
+* **Verification**: The owner signed off on PR 385 (review, 2026-12-19T00:27:25Z): `hardware/ansible`, `okf/decision-records`.
+* **Update**: The owner's standing preferences, kept until now in agent memory, move into the repo: documentation rules, PR scope and infrastructure principles in `AGENTS.md`, how Ansible roles are written in [Ansible](hardware/ansible.md), and what deserves a decision record in [Recording decisions](okf/decision-records.md).
+* **Verification**: The owner signed off on PR 383 (review, 2026-12-18T22:22:25Z): `apps/compose-stacks`, `hardware/ansible`, `open-questions`, [Traefik on each Docker host](decisions/2026-12-18-traefik-on-each-docker-host.md) and [Playbooks per host or host group](decisions/2026-12-18-playbooks-per-host-or-host-group.md).
+* **Decision**: Ansible playbooks are organised by host or host group, each play listing every role its hosts need, not one playbook per service; clusters keep one playbook per layer ([decision](decisions/2026-12-18-playbooks-per-host-or-host-group.md)). The `traefik` role runs in `omv`'s play; OMV's UI moves to port 8000.
+* **Decision**: Traefik runs on each Docker host from one Komodo stack in git (`stacks/traefik`, one Stack per host); Ansible writes only per-host files (the Cloudflare token from Parameter Store, `traefik_host_routes` for services outside Docker). On `omv` it takes 443 and serves OMV's UI (moved to 8000 by the `omv` role), and the File Browser plugin. Supersedes certbot plus the OMV RPC hook, both removed (the `omv` role cleans them off the host) ([decision](decisions/2026-12-18-traefik-on-each-docker-host.md)).
+* **Verification**: The owner signed off on PR 384 (review, 2026-12-19T00:20:12Z): `apps/compose-stacks`, `storage/cephfs`, [Backrest is a Komodo stack on the NAS](decisions/2026-12-18-backrest-komodo-stack-with-its-own-mounts.md).
+* **Decision**: [Backrest is a Komodo stack on the NAS, reading its own read-only mounts](decisions/2026-12-18-backrest-komodo-stack-with-its-own-mounts.md); replaces the Backrest part of the NAS record.
+* **Update**: `omv` joins the Komodo Periphery agents (`komodo_agents` group, which replaces `tag_komodo_agent` in `komodo.yml`), keeping OMV's own Docker.
 * **Verification**: The owner signed off on PR 378 (review, 2026-12-18T13:00:24Z): [OMV's certificate](decisions/2026-12-18-omv-certificate-from-certbot-on-the-host.md).
 * **Decision**: [OMV's certificate](decisions/2026-12-18-omv-certificate-from-certbot-on-the-host.md) is decided (was a draft): the owner reviewed and merged PR 377.
 * **Verification**: The owner signed off on PR 377 (review, 2026-12-18T03:48:12Z): `hardware/ansible`, `open-questions`, [Machine-specific roles by host name; Proxmox tags for categories](decisions/2026-12-18-machine-roles-by-name-tags-for-categories.md) and [OMV's certificate](decisions/2026-12-18-omv-certificate-from-certbot-on-the-host.md).

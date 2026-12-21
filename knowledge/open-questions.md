@@ -3,10 +3,10 @@ type: Backlog
 title: Open questions and loose ends
 description: Migrations in progress, decisions still to make, and the few facts worth recording.
 tags: [backlog]
-generated: { by: "process:claude-code", at: "2026-12-18T03:35:44Z" }
+generated: { by: "process:claude-code", at: "2026-12-18T22:14:00Z" }
 verified:
+  - { by: "human:gorlins", at: "2026-12-18T22:22:25Z", x-home-ops-via: pr }
   - { by: "human:gorlins", at: "2026-12-18T03:48:12Z", x-home-ops-via: pr }
-  - { by: "human:gorlins", at: "2026-12-16T01:16:14Z", x-home-ops-via: pr }
 ---
 
 # Open questions and loose ends
@@ -68,7 +68,7 @@ Questions about live state (ports, token scopes, firewall rules) are tracked in 
 - [ ] Finish the age key split: move the Talos PKI to the infra key, and rotate the Proxmox token and cloud-init password. ([Secrets](gitops/secrets.md))
 - [ ] Allow only labelled namespaces on `envoy-external`, and default-deny NetworkPolicies where apps are public.
 - [ ] Move credentials that work from the internet (tunnel token, B2, Cloudflare tokens, Authentik's key) out of the repo into
-      AWS Parameter Store and rotate them, one app per PR. The k3s cluster doesn't read the store yet; Ansible reads it with the admin's AWS session (`certbot` role). ([Where secrets go](security/secret-inventory.md), [Secrets](gitops/secrets.md))
+      AWS Parameter Store and rotate them, one app per PR. The k3s cluster doesn't read the store yet; Ansible reads it with the admin's AWS session (`traefik` role). ([Where secrets go](security/secret-inventory.md), [Secrets](gitops/secrets.md))
 - [ ] **CRDs on a fresh cluster.** `cluster-apps` applies the `cnpg-backup` component's `ObjectStore` (and, once B2 moves, its `ExternalSecret`) directly,
       before the charts that define them are installed, so a cluster built from scratch would fail that apply. Add their CRDs to
       `bootstrap/helmfile.d/00-crds.yaml`, or move the component into a Flux Kustomization with `dependsOn`.

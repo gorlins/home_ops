@@ -38,6 +38,7 @@ description: How this homelab is built and why. Covers hardware, clusters, GitOp
 
 * [Cilium](networking/cilium.md) - CNI, kube-proxy replacement, LoadBalancer IPs
 * [Ingress and DNS](networking/ingress-and-dns.md) - Gateways, Cloudflare tunnel, split DNS, certificates
+* [Remote access](networking/remote-access.md) - Admin laptop away from home through UniFi Teleport
 * [LAN and VLANs](networking/lan.md) - Network segments and how they should be isolated (draft)
 
 # Storage
@@ -51,6 +52,7 @@ description: How this homelab is built and why. Covers hardware, clusters, GitOp
 * [Exposure and threat model](security/exposure.md) - What is reachable from where, security principles, findings from config
 * [Where secrets go](security/secret-inventory.md) - Which kind of secret goes in which store, and the few kept by hand
 * [Identity and SSO](security/identity.md) - Authentik, Dex
+* [Unofficial and single-maintainer dependencies](security/third-party-dependencies.md) - Third-party charts, images, tools and providers, why each is used, and the way off it
 
 # Observability
 
