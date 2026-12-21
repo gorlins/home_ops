@@ -71,10 +71,11 @@ module "vm" {
   datastore_id = var.datastore_id
   ha           = var.ha
 
-  cpu_cores       = var.cpu_cores
-  memory          = var.memory
-  memory_floating = null
-  boot_disk       = { size = var.boot_disk_gib }
+  cpu_cores        = var.cpu_cores
+  memory           = var.memory
+  memory_floating  = null
+  boot_disk        = { size = var.boot_disk_gib }
+  additional_disks = var.additional_disks
 
   network_devices = [for i, n in var.networks : {
     bridge  = n.bridge

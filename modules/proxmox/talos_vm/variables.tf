@@ -44,6 +44,20 @@ variable "boot_disk_gib" {
   type = number
 }
 
+variable "additional_disks" {
+  description = "Extra disks by interface (e.g. scsi1), passed to vm_from_image. Talos mounts them through a UserVolumeConfig in the machine config; set serial to find them by ID."
+  type = map(object({
+    size     = number
+    cache    = optional(string)
+    iothread = optional(bool, true)
+    ssd      = optional(bool, true)
+    discard  = optional(string, "on")
+    backup   = optional(bool, true)
+    serial   = optional(string)
+  }))
+  default = {}
+}
+
 variable "networks" {
   description = "NICs in order. With a cidr, a NIC's address is <VM ID> in that subnet; without one, DHCP. The first is the node's address (output ip), so it needs a cidr."
   type = list(object({
