@@ -3,6 +3,7 @@
 ## 2026-12-21
 * **Verification**: The owner signed off on PR 409 (review, 2026-12-21T11:55:47Z): `hardware/ansible`, [One site playbook, and each host gets each role once](decisions/2026-12-21-one-site-playbook-each-role-once.md).
 * **Decision**: [One site playbook, and each host gets each role once](decisions/2026-12-21-one-site-playbook-each-role-once.md): `site.yml` runs `proxmox.yml`, `ceph.yml`, `hosts.yml` (was `vms.yml`) and `komodo.yml`, which stays its own playbook; `docker` no longer runs two or three times per Docker host, or at all on `omv`.
+* **Verification**: The owner signed off on PR 356 (review, 2026-12-21T03:34:08Z), as a draft: `clusters/k3s-cluster`, `clusters/talos-cluster`, `hardware/nodes`, `open-questions`, [Proposed: Talos clusters managed by Omni from a small management cluster](decisions/2026-12-13-kubernetes-platform-and-hardware.md).
 
 ## 2026-12-20
 * **Verification**: The owner signed off on PR 399 (review, 2026-12-21T02:03:16Z): `networking/remote-access`, [Rejected: Tailscale on the Proxmox hosts as a backup](decisions/2026-12-20-tailscale-backup-rejected.md).
@@ -68,6 +69,8 @@
 * **Update**: `storage/storage-classes` says Longhorn backups are opt-in and points to `jobs.yaml` for how to label a PVC.
 
 ## 2026-12-13
+* **Creation**: Draft decision record [Proposed: Talos clusters managed by Omni from a small management cluster](decisions/2026-12-13-kubernetes-platform-and-hardware.md), weighing Talos (Omni, Cluster API, Rancher, talstomize, topf, Terraform) against k3s (CoreOS, MicroOS, Flatcar), with a management/prod/dev cluster split and a hardware plan. Not decided; linked from `clusters/talos-cluster` and `open-questions`.
+* **Update**: `hardware/nodes` lists every bare-metal machine, the platform it runs directly, its CPU, memory, disks and NICs, and how the Proxmox nodes use their disks.
 * **Verification**: The owner signed off on PR 354 (review, 2026-12-13T05:48:02Z): `storage/cephfs`, `security/secret-inventory`, and [Serve CephFS shares over SMB from a samba-container pod on Kubernetes](decisions/2026-12-12-smb-gateway-samba-container-on-kubernetes.md).
 * **Update**: LAN DNS is split: the UniFi gateway answers its own records first and forwards the rest of the domain to k8s-gateway (added 2026-12-13, tested with `dig`), so Talos apps need no hand-made records. An earlier version of `networking/ingress-and-dns` described this before it existed (`networking/ingress-and-dns`).
 * **Verification**: The owner signed off on this text of `networking/ingress-and-dns` in a review of PR 354 (2026-12-13T05:48:02Z), before it moved to its own PR.
