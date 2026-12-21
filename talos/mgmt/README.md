@@ -1,7 +1,7 @@
 # mgmt cluster: Talos
 
 A single-node Talos cluster in a Proxmox HA VM that runs Omni ([`clusters/mgmt`](../../clusters/mgmt)). Terraform
-builds the VM and owns its Talos config, upgrades and bootstrap ([`mgmt.tf`](../../mgmt.tf)), with the
+builds the VM and owns its Talos config, upgrades and bootstrap (`module "talos_mgmt"` in [`talos.tf`](../../talos.tf), built on [`modules/talos_single_node`](../../modules/talos_single_node)), with the
 `siderolabs/talos` provider. Omni can't manage the cluster it runs on, so this is the one cluster outside it.
 
 ## Secrets
@@ -29,6 +29,6 @@ talosctl --talosconfig talosconfig -e 10.10.10.120 -n 10.10.10.120 kubeconfig
 
 ## Upgrades
 
-- Talos: change `local.mgmt.talos_version` in `mgmt.tf`. `talos_machine` upgrades the node to the new installer image.
-- Kubernetes: change `local.mgmt.kubernetes_version`. `talos_cluster` runs Talos's `upgrade-k8s`.
+- Talos: change `talos_version` in `talos.tf`. `talos_machine` upgrades the node to the new installer image.
+- Kubernetes: change `kubernetes_version`. `talos_cluster` runs Talos's `upgrade-k8s`.
 - Config: change a patch; `talos_machine` re-applies it.

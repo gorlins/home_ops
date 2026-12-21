@@ -89,3 +89,40 @@
 # #   client_configuration = talos_machine_secrets.this.client_configuration
 # #   node                 = [for k, v in var.node_data.controlplanes : k][0]
 # # }
+
+# The mgmt cluster: one Talos VM under Proxmox HA that runs Omni (talos/mgmt/README.md, clusters/mgmt).
+module "talos_mgmt" {
+  source       = "./modules/talos_single_node"
+  cluster_name = "mgmt"
+  secrets_file = "talos/mgmt/secrets.enc.yaml" # created once with talosctl gen secrets (talos/mgmt/README.md)
+  schematic    = file("talos/schematics/proxmox_vm.yaml")
+
+  talos_version      = "v1.14.8"
+  config_contract    = "v1.14"
+  kubernetes_version = "v1.36.7"
+
+  # Matches the VM ID (knowledge/networking/lan.md). Talos gets it by DHCP: reserve it for the MAC in UniFi first.
+  ip          = "10.10.10.120"
+  mac_address = "BC:24:11:77:A5:0C"
+
+  vm = {
+    name          = "talos-mgmt"
+    vm_id         = 120
+    node_name     = local.template_node
+    datastore_id  = local.shared_datastore
+    image_store   = local.shared_fs
+    bridge        = local.cluster_bridge
+    cpu_cores     = 4
+    memory        = 8192
+    boot_disk_gib = 64
+    description   = "Talos mgmt cluster (Omni)"
+  }
+
+  config_patches = [
+    file("talos/patches/global/cilium.yaml"),
+    file("talos/patches/global/machine-kubelet.yaml"),
+    file("talos/patches/global/machine-network.yaml"),
+    file("talos/patches/controller/cluster.yaml"),
+    file("talos/mgmt/patch.yaml"),
+  ]
+}

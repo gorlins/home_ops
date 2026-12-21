@@ -1,7 +1,4 @@
-# The mgmt cluster's own settings, applied after the shared patches in talos/patches (see mgmt.tf).
-cluster:
-  # One node that is both control plane and worker.
-  allowSchedulingOnControlPlanes: true
+# The mgmt cluster's own settings, applied after the shared patches in talos/patches (see talos.tf).
 machine:
   network:
     hostname: talos-mgmt
