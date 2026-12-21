@@ -15,10 +15,16 @@
       - komodo_database_password | length > 0
       - komodo_jwt_secret | length > 0
       - komodo_webhook_secret | length > 0
+      # secrets.env single-quotes each value; a single quote inside would end it early.
+      - >-
+        [komodo_database_password, komodo_jwt_secret, komodo_webhook_secret, komodo_init_admin_password,
+        komodo_aws_access_key_id, komodo_aws_secret_access_key] | select('search', "'") | list | length == 0
     fail_msg: >-
       Set komodo_database_password, komodo_jwt_secret and komodo_webhook_secret in
-      ansible/inventory/host_vars/{{ inventory_hostname }}.sops.yaml (ansible/README.md, "Komodo secrets").
+      ansible/inventory/host_vars/{{ inventory_hostname }}.sops.yaml (ansible/README.md, "Komodo secrets"),
+      none containing a single quote.
     quiet: true
+  no_log: true
 
 - name: Write the secrets
   become: true
