@@ -12,9 +12,9 @@ output "ips" {
   value       = local.ips
 }
 
-output "installer_image" {
-  description = "Installer for this VM's schematic and talos_version, for talos_cluster's nodes."
-  value       = data.talos_image_factory_urls.this.urls.installer_secureboot
+output "installer" {
+  description = "Installer image for this VM's schematic, without a tag: talos_cluster adds the cluster's Talos version."
+  value       = trimsuffix(data.talos_image_factory_urls.this.urls.installer_secureboot, ":${var.talos_version}")
 }
 
 output "ha_resource_id" {

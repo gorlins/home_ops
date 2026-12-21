@@ -45,7 +45,7 @@ data "talos_image_factory_urls" "this" {
   disk_image_format = "qcow2"
 }
 
-# Only the first boot uses this image; later versions arrive through the installer image (talos_cluster's talos_machine).
+# Only the first boot uses this image; after that the node runs the version talos_cluster installs.
 resource "proxmox_download_file" "image" {
   datastore_id = var.image_store
   content_type = "import"

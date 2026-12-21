@@ -91,6 +91,11 @@
 # # }
 
 # The mgmt cluster: one Talos VM under Proxmox HA that runs Omni (clusters/mgmt/talos/README.md, clusters/mgmt).
+locals {
+  # The mgmt cluster's Talos version: talos_mgmt upgrades the node to it. The VM boots it only at creation.
+  talos_mgmt_version = "v1.14.8"
+}
+
 module "talos_mgmt_vm" {
   source      = "./modules/proxmox/talos_vm"
   name        = "talos-mgmt"
@@ -108,7 +113,7 @@ module "talos_mgmt_vm" {
   # The address is 10.10.10.<VM ID> (terraform output talos_mgmt_ip).
   networks = [{ bridge = local.cluster_bridge, cidr = "10.10.10.0/24", gateway = "10.10.10.1" }]
 
-  talos_version = "v1.14.8"
+  talos_version = local.talos_mgmt_version # first boot only
   # Only the Proxmox guest agent; nothing of prod's proxmox_vm schematic (storage tools for Longhorn) is needed here.
   schematic = yamlencode({
     customization = { systemExtensions = { officialExtensions = ["siderolabs/qemu-guest-agent"] } }
@@ -121,14 +126,15 @@ module "talos_mgmt" {
   endpoint     = "https://${module.talos_mgmt_vm.ip}:6443"
   secrets_file = "clusters/mgmt/talos/secrets.enc.yaml" # created once with talosctl gen secrets (clusters/mgmt/talos/README.md)
 
+  talos_version      = local.talos_mgmt_version
   config_contract    = "v1.14"
   kubernetes_version = "v1.36.7"
 
   nodes = {
     talos-mgmt = {
-      ip              = module.talos_mgmt_vm.ip
-      controlplane    = true
-      installer_image = module.talos_mgmt_vm.installer_image
+      ip           = module.talos_mgmt_vm.ip
+      controlplane = true
+      installer    = module.talos_mgmt_vm.installer
     }
   }
   # One node: it is the control plane and runs the workloads. Talos defaults otherwise.

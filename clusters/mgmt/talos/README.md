@@ -38,6 +38,6 @@ talosctl --talosconfig talosconfig -e $IP -n $IP kubeconfig
 
 ## Upgrades
 
-- Talos: change `talos_version` in `talos.tf`. `talos_machine` upgrades the node to the new installer image.
+- Talos: change `talos_mgmt_version` in `talos.tf`. `talos_machine` upgrades the node to the installer at that version; the VM itself is untouched.
 - Kubernetes: change `kubernetes_version`. `talos_cluster` runs Talos's `upgrade-k8s`.
 - Config: change a patch; `talos_machine` re-applies it.

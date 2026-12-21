@@ -25,11 +25,16 @@ variable "kubernetes_version" {
 variable "nodes" {
   description = "Nodes by hostname."
   type = map(object({
-    ip              = string
-    controlplane    = bool
-    installer_image = string # its Talos version is the node's: changing it upgrades the node
-    patches         = optional(list(string), [])
+    ip           = string
+    controlplane = bool
+    installer    = string # installer image without its tag, e.g. factory.talos.dev/nocloud-installer-secureboot/<schematic>
+    patches      = optional(list(string), [])
   }))
+}
+
+variable "talos_version" {
+  description = "Talos version of every node (the installer tag). Changing it upgrades the nodes in place."
+  type        = string
 }
 
 variable "patches" {

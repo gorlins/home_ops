@@ -71,9 +71,9 @@ resource "talos_machine" "nodes" {
   node                     = each.value.ip
   client_configuration_wo  = ephemeral.talos_client_configuration.this.client_configuration
   machine_configuration_wo = ephemeral.talos_machine_configuration.nodes[each.key].machine_configuration
-  # Changing the installer (its Talos version) upgrades the node in place.
+  # The node's installer (its schematic) at the cluster's Talos version: changing either upgrades the node in place.
   # TODO: drain and order upgrades (drain_on_upgrade, kubeconfig_wo) once a cluster has more than one node.
-  image = each.value.installer_image
+  image = "${each.value.installer}:${var.talos_version}"
   # Kubernetes versions belong to talos_cluster.
   ignore_kubernetes_upgrade_drift = true
 }

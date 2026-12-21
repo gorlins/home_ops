@@ -80,6 +80,6 @@ variable "schematic" {
 }
 
 variable "talos_version" {
-  description = "Talos version of the first-boot image, and of the installer image in the outputs."
+  description = "Talos version of the first-boot image only. Changing it later does nothing: talos_cluster sets the running version."
   type        = string
 }
