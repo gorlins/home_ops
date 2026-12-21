@@ -14,8 +14,7 @@ spec:
   values:
     config:
       account:
-        # Fixed for the life of this Omni instance: never change it.
-        id: c79124d6-997a-4c77-b64a-da704853a438
+        # The account id comes from the omni-config Secret with the other instance identifiers.
         name: home-ops
       # One level under the domain, not the chart's kubernetes.omni.<domain>, so the Gateway's wildcard certificate covers them.
       services:

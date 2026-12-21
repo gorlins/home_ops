@@ -34,7 +34,8 @@ gpg --batch --passphrase '' --quick-gen-key "Omni" default default never
 gpg --batch --passphrase '' --armor --export-secret-keys "Omni" > omni.asc
 rm -rf "$GNUPGHOME"
 
-# Omni's Dex client secret, and the bcrypt hash of the Dex admin password
+# Omni's account id (generated once), Dex client secret, and the bcrypt hash of the Dex admin password
+uuidgen | tr A-Z a-z
 openssl rand -hex 32
 htpasswd -bnBC 10 "" '<password>' | tr -d ':\n'
 ```
@@ -55,6 +56,8 @@ metadata:
   name: omni-config # merged over the chart's config (additionalConfigSources)
 stringData:
   config.yaml: |
+    account:
+      id: <uuid> # identifies this Omni instance for life: never change it
     auth:
       oidc:
         clientSecret: <client secret>
