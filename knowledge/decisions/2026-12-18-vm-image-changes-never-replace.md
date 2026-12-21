@@ -6,7 +6,7 @@ tags: [decision, proxmox, terraform, os]
 status: stable
 x-home-ops-decided: 2026-12-18
 x-home-ops-confidence: confirmed
-generated: { by: "process:claude-code", at: "2026-12-21T02:20:29Z" }
+generated: { by: "process:claude-code", at: "2026-12-21T02:48:51Z" }
 sources:
   - id: topic
     resource: ../hardware/proxmox.md
@@ -18,9 +18,10 @@ sources:
 
 Every Terraform-built VM boots from a disk imported from a template image (`import_from` in
 [`vm_from_image`](../../modules/proxmox/vm_from_image/main.tf)). Changing that image replaced the VM, and replacing a VM
-deletes every disk it owns, including Docker data disks (`AGENTS.md`). komodo was built from Ubuntu 24.04 and needs
-26.04 for its CephFS key. The owner accepts upgrading it in place, as long as that doesn't conflict with Terraform and
-the code still says which image the VM is on, so the metadata is right and a rebuild starts from the current release.
+deletes every disk it owns, including Docker data disks (`AGENTS.md`). Moving komodo from Ubuntu 24.04 to 26.04 raised
+the question (it turned out not to need the upgrade yet). The owner accepts upgrading VMs in place, as long as that
+doesn't conflict with Terraform and the code still says which image the VM is on, so the metadata is right and a rebuild
+starts from the current release.
 
 # Considered options
 

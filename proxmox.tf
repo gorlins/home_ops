@@ -241,10 +241,7 @@ module "komodo" {
 
   tags = ["docker", "docker-data", "ubuntu"]
 
-  # Built from noble (24.04) and release-upgraded in place to 26.04 (knowledge/hardware/proxmox.md, "Upgrade a VM to
-  # a newer Ubuntu release in place"). The module ignores import_from changes, so this only says what a rebuild
-  # starts from.
-  import_from  = module.ubuntu_template["resolute"].img.id
+  import_from  = module.ubuntu_template["noble"].img.id
   datastore_id = local.shared_datastore
 
   # Docker's data directory (/var/lib/docker), moved onto it by ansible/roles/docker_data_disk. The VM owns this disk:

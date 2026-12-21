@@ -3,7 +3,7 @@ type: Platform Component
 title: Proxmox
 description: The Proxmox VE cluster, its Ceph storage, and the Terraform-built VM templates.
 tags: [proxmox, ceph, terraform, iac]
-generated: { by: "process:claude-code", at: "2026-12-21T02:20:29Z" }
+generated: { by: "process:claude-code", at: "2026-12-21T02:48:51Z" }
 verified: { by: "human:gorlins", at: "2026-11-30T03:42:24Z" }
 sources:
   - id: proxmox-tf
@@ -45,7 +45,7 @@ sources:
 - Templates are defined in [`proxmox.tf`](../../proxmox.tf): Ubuntu 20/22/24/26 LTS, Debian 12/13, openSUSE MicroOS.
   A cloud-init vendor snippet installs `qemu-guest-agent`.
 - A VM's `import_from` names the image a rebuild would start from. Terraform ignores changes to it, so a VM upgraded
-  in place (komodo, 24.04 to 26.04) is never replaced by an image bump; see the steps below.
+  in place is never replaced by an image bump; see the steps below.
 - [`coreos.tf`](../../coreos.tf) can build a Fedora CoreOS image and a test VM, configured from a Butane template in
   [`butane/`](../../butane) that Terraform turns into Ignition and passes as cloud-init vendor data. It is switched off
   (`fcos_enabled = false`) and kept for a possible move of the k3s nodes; what it taught is in `butane/README.md`.

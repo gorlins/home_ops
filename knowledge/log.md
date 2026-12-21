@@ -25,7 +25,7 @@
 * **Decision**: [Ansible deploys Traefik on the Komodo host](decisions/2026-12-19-ansible-deploys-traefik-on-the-komodo-host.md), since Komodo can't redeploy the Traefik its own UI is behind.
 
 ## 2026-12-18
-* **Decision**: [A new image never replaces a VM](decisions/2026-12-18-vm-image-changes-never-replace.md). `vm_from_image` ignores `import_from` changes; komodo points at Ubuntu 26.04 and is upgraded in place (steps in `hardware/proxmox`) (`hardware/proxmox`).
+* **Decision**: [A new image never replaces a VM](decisions/2026-12-18-vm-image-changes-never-replace.md). `vm_from_image` ignores `import_from` changes, so a VM can be release-upgraded in place; steps in `hardware/proxmox`.
 * **Verification**: The owner signed off on PR 385 (review, 2026-12-19T00:27:25Z): `hardware/ansible`, `okf/decision-records`.
 * **Update**: The owner's standing preferences, kept until now in agent memory, move into the repo: documentation rules, PR scope and infrastructure principles in `AGENTS.md`, how Ansible roles are written in [Ansible](hardware/ansible.md), and what deserves a decision record in [Recording decisions](okf/decision-records.md).
 * **Verification**: The owner signed off on PR 383 (review, 2026-12-18T22:22:25Z): `apps/compose-stacks`, `hardware/ansible`, `open-questions`, [Traefik on each Docker host](decisions/2026-12-18-traefik-on-each-docker-host.md) and [Playbooks per host or host group](decisions/2026-12-18-playbooks-per-host-or-host-group.md).
