@@ -1,6 +1,8 @@
 # Directory Update Log
 
 ## 2026-12-21
+* **Update**: `AGENTS.md` asks for one concept per line (semantic line breaks) in docs and comments,
+  so a change to one idea shows in a diff as that line only.
 * **Verification**: The owner signed off on PR 414 (review, 2026-12-21T13:15:50Z): `hardware/ansible`, `hardware/proxmox`, [Proxmox node reboots live-migrate HA VMs](decisions/2026-12-21-node-reboots-migrate-ha-vms.md).
 * **Decision**: [Proxmox node reboots live-migrate HA VMs](decisions/2026-12-21-node-reboots-migrate-ha-vms.md): `pve_upgrade` drains each node with HA maintenance mode before rebooting it; the HA `shutdown_policy` is `migrate`, set by a new `proxmox_cluster_options` in `proxmox.tf`.
 * **Verification**: The owner signed off on PR 409 (review, 2026-12-21T11:55:47Z): `hardware/ansible`, [One site playbook, and each host gets each role once](decisions/2026-12-21-one-site-playbook-each-role-once.md).
