@@ -1,0 +1,57 @@
+#:schema https://komodo.soybagel.com/schema/resources.json
+# Komodo resources, applied by the `home-ops` Resource Sync (bootstrap: README.md).
+# Stacks not declared here are still set up by hand in the UI; the sync doesn't delete them (delete = false).
+
+[[resource_sync]]
+name = "home-ops"
+[resource_sync.config]
+linked_repo = "home_ops"
+resource_path = ["stacks/komodo.toml"]
+
+# Komodo isn't reachable from the internet, so GitHub can't send webhooks: this polls instead.
+[[procedure]]
+name = "gitops"
+[procedure.config]
+# Cron, not English: "Every 5 minutes" converts to `0/5`, which Komodo's cron parser rejects.
+schedule_format = "Cron"
+schedule = "0 */5 * * * *"  # second minute hour day month weekday
+schedule_timezone = "America/New_York"
+schedule_alert = false
+failure_alert = true
+
+[[procedure.config.stage]]
+name = "Apply this file"
+executions = [
+  { execution.type = "RunSync", execution.params.sync = "home-ops" },
+]
+
+[[procedure.config.stage]]
+name = "Redeploy stacks whose files changed"
+executions = [
+  { execution.type = "BatchDeployStackIfChanged", execution.params.pattern = "*" },
+]
+
+[[stack]]
+name = "traefik-docker"
+deploy = true
+[stack.config]
+server = "docker"
+linked_repo = "home_ops"  # the Komodo Repo resource; its branch and git account apply
+run_directory = "stacks/traefik"
+
+[[stack]]
+name = "traefik-omv"
+deploy = true
+[stack.config]
+server = "omv"
+linked_repo = "home_ops"  # the Komodo Repo resource; its branch and git account apply
+run_directory = "stacks/traefik"
+
+[[stack]]
+name = "backrest"
+deploy = true
+after = ["traefik-omv"]  # joins the traefik network, which that stack creates
+[stack.config]
+server = "omv"
+linked_repo = "home_ops"
+run_directory = "stacks/backrest"

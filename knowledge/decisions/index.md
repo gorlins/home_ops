@@ -16,7 +16,11 @@ How to add one: [Recording decisions](../okf/decision-records.md).
 
 * [A new image never replaces a VM; rebuilds are explicit](2026-12-18-vm-image-changes-never-replace.md) - Terraform ignores changes to a VM's boot image (import_from), so it records what a rebuild starts from; VMs can be release-upgraded in place, and a rebuild is an explicit terraform apply -replace.
 * [Machine-specific roles by host name; Proxmox tags for categories](2026-12-18-machine-roles-by-name-tags-for-categories.md) - A role for one particular VM is assigned by naming the host in the playbook; Proxmox tags only mark broad categories many VMs share (OS, cephfs-client, docker-data).
-* [OMV's web UI certificate comes from certbot on the NAS, imported through OMV's RPC](2026-12-18-omv-certificate-from-certbot-on-the-host.md) - Certbot on the OMV host renews a Let's Encrypt certificate by Cloudflare DNS-01 and a deploy hook imports it into OMV; no reverse proxy in front of OMV. First Ansible role to read AWS Parameter Store.
+* [Playbooks are organised by host or host group, not by service](2026-12-18-playbooks-per-host-or-host-group.md) - A play names a host or host group and lists every role it needs; a shared service is a role added to each host's play; clusters (Proxmox, Ceph, k3s) keep one playbook per layer.
+* [Traefik on each Docker host, in front of OMV's UI and plugins too](2026-12-18-traefik-on-each-docker-host.md) - Every Docker host runs its own Traefik from one Komodo stack in git, with per-host files (token, host routes) from Ansible; on omv it serves OMV's UI, its plugins and Docker apps; supersedes certbot plus the OMV RPC hook.
+* [The Traefik stack owns its network](2026-12-19-traefik-stack-owns-its-network.md) - stacks/traefik declares the `traefik` network routed stacks join; Traefik leaves host networking and reaches host services at host.docker.internal.
+* [Komodo follows git by polling](2026-12-19-komodo-gitops-by-polling.md) - stacks/komodo.toml declares Stacks and a 5-minute Procedure that applies it and redeploys changed Stacks; no webhooks, Komodo is LAN-only.
+* [Ansible deploys Traefik on the Komodo host](2026-12-19-ansible-deploys-traefik-on-the-komodo-host.md) - On the komodo host the traefik role runs the stack itself, since Komodo's UI is behind that Traefik; other hosts keep the Komodo Stack.
 
 # Security
 
@@ -27,8 +31,16 @@ How to add one: [Recording decisions](../okf/decision-records.md).
 * [Longhorn backs up only volumes that opt in](2026-12-14-longhorn-backups-opt-in.md) - Only Longhorn volumes labelled into the backup recurring-job group go to B2; the monthly system backup keeps Longhorn's resources but no volume data; local snapshots still cover every volume.
 * [One CephFS file system, and Proxmox keeps its defaults](2026-12-11-one-cephfs-proxmox-keeps-defaults.md) - Keep the single Proxmox-made CephFS with Proxmox's storage at its root; everything else goes under /volumes; no dedicated file system for Proxmox.
 * [Every CephFS mount is a subvolume, grouped by data type](2026-12-11-cephfs-mounts-are-subvolumes-grouped-by-data-type.md) - Each non-Proxmox CephFS mount is one subvolume; groups are kinds of data (share, apps, csi), not consumers; access is granted per subvolume.
+* [Backrest backs up the NAS's own mounts, chosen in its compose file](2026-12-20-backrest-backs-up-the-nas-mounts.md) - Backrest runs on omv as a Komodo stack and bind-mounts the NAS's CephFS mounts read-only, one per source; no cephx user of its own.
 * [OpenMediaVault on one VM is the NAS](2026-12-17-one-nas-vm-for-shares-and-backups.md) - One OMV VM serves CephFS share subvolumes over SMB from its UI, with the trixie-backports kernel for aes256k mounts, subvolume mounts from Ansible and Backrest (restic to B2); supersedes the Kubernetes Samba pod.
+
+# Networking
+
+* [Remote admin access through UniFi Teleport](2026-12-20-remote-access-through-unifi-teleport.md) - The admin laptop reaches every VLAN and LAN DNS through UniFi Teleport on the gateway; no code, no inbound port.
 
 # Superseded and rejected
 
+* [Rejected: Tailscale on the Proxmox hosts as a backup to Teleport](2026-12-20-tailscale-backup-rejected.md) - drafted, not adopted: Teleport alone is enough for non-critical remote access.
+* [Superseded: Backrest is a Komodo stack on the NAS, reading its own read-only mounts](2026-12-18-backrest-komodo-stack-with-its-own-mounts.md) - replaced by [Backrest backs up the NAS's own mounts](2026-12-20-backrest-backs-up-the-nas-mounts.md) before `client.backup` was set up.
+* [Superseded: OMV's web UI certificate comes from certbot on the NAS, imported through OMV's RPC](2026-12-18-omv-certificate-from-certbot-on-the-host.md) - replaced by [Traefik on each Docker host](2026-12-18-traefik-on-each-docker-host.md) once Docker apps (Backrest) and OMV's plugins on the NAS needed HTTPS too.
 * [Superseded: Serve CephFS shares over SMB from a samba-container pod on Kubernetes](2026-12-12-smb-gateway-samba-container-on-kubernetes.md) - replaced by [OpenMediaVault on one VM is the NAS](2026-12-17-one-nas-vm-for-shares-and-backups.md) before it was deployed.

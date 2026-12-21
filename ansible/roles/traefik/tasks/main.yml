@@ -1,0 +1,111 @@
+# Per-host files for the Traefik stack (stacks/traefik), which Komodo deploys. Run before the stack's first deploy.
+
+- name: Check that Docker is installed
+  ansible.builtin.stat:
+    path: /usr/bin/docker
+  register: traefik_docker
+
+- name: Refuse to run without Docker
+  ansible.builtin.assert:
+    that: traefik_docker.stat.exists
+    fail_msg: "{{ inventory_hostname }} has no Docker; install it first (the docker role, or OMV's compose plugin on omv)."
+
+- name: Create /etc/traefik and its routes directory
+  become: true
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0755"
+  loop:
+    - /etc/traefik
+    - /etc/traefik/dynamic
+
+# Traefik reads it only at start: after a change, redeploy the stack in Komodo.
+- name: Write the Cloudflare token
+  become: true
+  vars:
+    traefik_cloudflare_token: >-
+      {{ lookup('ansible.builtin.pipe',
+                'aws ssm get-parameter --with-decryption --output text --query Parameter.Value'
+                ~ ' --region ' ~ (traefik_aws_region | quote)
+                ~ ' --name ' ~ (traefik_cloudflare_token_parameter | quote)) }}
+  ansible.builtin.template:
+    src: secrets.env
+    dest: /etc/traefik/secrets.env
+    owner: root
+    group: root
+    mode: "0600"
+  register: traefik_secrets
+  no_log: true
+
+# Watched by Traefik: changes apply without a redeploy.
+- name: Write the routes to services outside Docker
+  become: true
+  ansible.builtin.template:
+    src: dynamic.yml
+    dest: /etc/traefik/dynamic/host-routes.yml
+    mode: "0644"
+
+# The Docker SDK for Python, which community.docker's modules use on the host.
+- name: Install the Docker SDK for Python
+  become: true
+  ansible.builtin.apt:
+    pkg: python3-docker
+
+# TODO: remove these tasks once no host still runs the Traefik that gorlins/home_server's `traefik` role deployed.
+# That role ran a compose project from /etc/traefik (docker-compose.yml, .env with the Cloudflare token, traefik.yml)
+# outside Komodo. It holds ports 80 and 443, so it has to stop before the Komodo stack can start. Its `traefik_certs`
+# volume is left in place; delete it by hand once the new stack has issued its certificate.
+- name: Look for the Traefik compose project from home_server
+  become: true
+  ansible.builtin.stat:
+    path: /etc/traefik/docker-compose.yml
+  register: traefik_legacy_compose
+
+- name: Stop the Traefik compose project from home_server
+  become: true
+  community.docker.docker_compose_v2:
+    project_src: /etc/traefik
+    state: absent
+  when: traefik_legacy_compose.stat.exists
+
+- name: Remove the files of the Traefik compose project from home_server
+  become: true
+  ansible.builtin.file:
+    path: "/etc/traefik/{{ item }}"
+    state: absent
+  loop:
+    - docker-compose.yml
+    - .env
+    - traefik.yml
+
+# Only where Komodo can't deploy the stack: on the komodo host, Komodo's UI is behind this Traefik, so a stopped
+# Traefik couldn't be redeployed from it.
+- name: Create the stack's directory
+  become: true
+  when: traefik_deploy | bool
+  ansible.builtin.file:
+    path: /etc/traefik/stack
+    state: directory
+    mode: "0755"
+
+- name: Copy the stack's files
+  become: true
+  when: traefik_deploy | bool
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../../stacks/traefik/{{ item }}"
+    dest: /etc/traefik/stack/
+    mode: "0644"
+  loop:
+    - compose.yaml
+    - traefik.yml
+  register: traefik_stack_files
+
+- name: Run the stack
+  become: true
+  when: traefik_deploy | bool
+  community.docker.docker_compose_v2:
+    project_src: /etc/traefik/stack
+    project_name: traefik
+    recreate: "{{ 'always' if (traefik_stack_files is changed or traefik_secrets is changed) else 'auto' }}"
+

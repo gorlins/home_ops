@@ -6,14 +6,12 @@ tags: [decision, proxmox, terraform, os]
 status: stable
 x-home-ops-decided: 2026-12-18
 x-home-ops-confidence: confirmed
-generated: { by: "process:claude-code", at: "2026-12-18T13:07:53Z" }
+generated: { by: "process:claude-code", at: "2026-12-21T02:20:29Z" }
 sources:
   - id: topic
     resource: ../hardware/proxmox.md
   - id: module
     resource: ../../modules/proxmox/vm_from_image/main.tf
-  - id: notes
-    resource: ../../NOTES.md
 ---
 
 # Context and problem
@@ -41,7 +39,7 @@ the VM, and a later rebuild would start from the old release.
 # Consequences
 
 - Good: bumping a template can no longer delete a VM's disks by accident.
-- Good: the code says which release each VM runs; the in-place steps are in `NOTES.md`.
+- Good: the code says which release each VM runs; the in-place steps are in [Proxmox](../hardware/proxmox.md).
 - Bad: Terraform state keeps the image the VM was first built from; only the code shows the current one.
 - Bad: a VM built from an image never matches it exactly after upgrades; a rebuild is the way back to a clean one.
 

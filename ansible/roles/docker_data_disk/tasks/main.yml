@@ -1,19 +1,32 @@
 # Keeps /var/lib/docker on its own disk. Assumes the VM has the disk (serial docker-data).
-- name: Check that the data disk is attached
-  ansible.builtin.stat:
-    path: /dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_{{ docker_data_disk_serial }}
-  register: docker_data_disk_device
+# The disk is found by its QEMU serial through lsblk, which reads udev's ID_SCSI_SERIAL. The /dev/disk/by-id names
+# differ by release: Ubuntu links scsi-SQEMU_QEMU_HARDDISK_<serial>, while Debian 12 names the link after the QEMU drive
+# (scsi-0QEMU_QEMU_HARDDISK_drive-scsi0) and keeps the serial only in ID_SCSI_SERIAL.
+- name: List the disks and their serials
+  ansible.builtin.command: lsblk --json --nodeps --output PATH,SERIAL
+  changed_when: false
+  register: docker_data_disk_lsblk
 
-- name: Stop if it isn't
+- name: Find the data disk by its serial
+  ansible.builtin.set_fact:
+    docker_data_disk_matches: >-
+      {{ (docker_data_disk_lsblk.stdout | from_json).blockdevices
+         | selectattr('serial', 'equalto', docker_data_disk_serial) | map(attribute='path') | list }}
+
+- name: Stop unless exactly one disk has the serial
   ansible.builtin.assert:
-    that: docker_data_disk_device.stat.exists
+    that: docker_data_disk_matches | length == 1
     fail_msg: >-
-      {{ inventory_hostname }} has no disk with serial {{ docker_data_disk_serial }}. Add it first
-      (NOTES.md, "Move Docker's data directory to its own disk").
+      {{ inventory_hostname }} has {{ docker_data_disk_matches | length }} disks with serial {{ docker_data_disk_serial }}
+      (lsblk -o PATH,SERIAL), not one. Add it first (NOTES.md, "Move Docker's data directory to its own disk").
+
+- name: Remember the disk's path
+  ansible.builtin.set_fact:
+    docker_data_disk_path: "{{ docker_data_disk_matches | first }}"
 
 - name: Read the disk's file system
   become: true
-  ansible.builtin.command: blkid -o value -s TYPE /dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_{{ docker_data_disk_serial }}
+  ansible.builtin.command: blkid -o value -s TYPE {{ docker_data_disk_path }}
   changed_when: false
   failed_when: false
   register: docker_data_disk_fs
@@ -22,9 +35,17 @@
 - name: Format a new disk
   become: true
   ansible.builtin.command: >-
-    mkfs.ext4 -L {{ docker_data_disk_label }} /dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_{{ docker_data_disk_serial }}
+    mkfs.ext4 -L {{ docker_data_disk_label }} {{ docker_data_disk_path }}
   when: docker_data_disk_fs.stdout | length == 0
   changed_when: true
+
+# The migration renames the old /var/lib/docker away, and findmnt --target fails on a path that doesn't exist.
+- name: Create the mount point
+  become: true
+  ansible.builtin.file:
+    path: /var/lib/docker
+    state: directory
+    mode: "0710"
 
 - name: Check what /var/lib/docker is on
   become: true

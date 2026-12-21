@@ -1,0 +1,26 @@
+# Host side of the Traefik stack (stacks/traefik), which Komodo deploys on each Docker host
+# (knowledge/decisions/2026-12-18-traefik-on-each-docker-host.md). Everything the same on every host is in the stack;
+# this role writes only what is per host, under /etc/traefik.
+# Stacks Traefik routes join the `traefik` network and set labels such as:
+#   traefik.enable=true
+#   traefik.http.routers.<app>.rule=Host(`<app>.{{ home_domain }}`)
+#   traefik.http.routers.<app>.entrypoints=websecure
+#   traefik.http.routers.<app>.tls.certresolver=leresolver
+#   traefik.http.services.<app>.loadbalancer.server.port=<port>
+
+# The Cloudflare token for the wildcard certificate (DNS-01), read on the controller from AWS SSM Parameter Store with
+# the admin's own AWS session (`aws` CLI), as the removed certbot role did, and written only to /etc/traefik/secrets.env.
+# It is the token cert-manager and external-dns share, so it stays one credential to rotate. Revoke it in Cloudflare.
+traefik_cloudflare_token_parameter: /home-ops/kubernetes/cloudflare/CF_DNS_API_TOKEN
+traefik_aws_region: us-east-1  # keep in sync with aws.tf
+
+# Services on the host itself, outside Docker, routed by the file provider: a list of {name, host, url}.
+# E.g. OMV's web UI on omv:
+#   traefik_host_routes:
+#     - name: omv
+#       host: omv.{{ home_domain }}
+#       url: http://host.docker.internal:8000
+traefik_host_routes: []
+
+# Run the stack from Ansible instead of Komodo (the komodo host only; see tasks/main.yml).
+traefik_deploy: false

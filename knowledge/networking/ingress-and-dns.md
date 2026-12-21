@@ -3,10 +3,10 @@ type: Platform Component
 title: Ingress and DNS
 description: How traffic reaches apps. Envoy Gateway with internal and external Gateways, a Cloudflare tunnel, split DNS (UniFi records, then k8s-gateway as fallback), and cert-manager.
 tags: [network, ingress, dns, gateway-api]
-generated: { by: "process:claude-code", at: "2026-12-13T05:40:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-20T14:54:06Z" }
 verified:
+  - { by: "human:gorlins", at: "2026-12-20T19:37:36Z", x-home-ops-via: pr }
   - { by: "human:gorlins", at: "2026-12-13T05:48:02Z", x-home-ops-via: pr }
-  - { by: "human:gorlins", at: "2026-12-12T05:33:56Z", x-home-ops-via: pr }
 sources:
   - id: envoy
     resource: ../../kubernetes/apps/network/envoy-gateway/envoy.yaml
@@ -63,7 +63,10 @@ Authentik, which is why Traefik hasn't been retired. How each implementation han
 **Why:** Nothing should be directly reachable from the internet without a good reason. The tunnel needs no port
 forwarding and doesn't expose the home IP.
 
-**Alternatives:** A VPN (Tailscale/WireGuard) hasn't been tried. Some apps are hosted for family, and pointing
-them at a web page is much easier than setting up a VPN on their machines. There is no other remote access.
+**Alternatives:** A VPN for the apps themselves. Some apps are hosted for family, and pointing them at a web page is
+much easier than setting up a VPN on their machines. The owner's own remote access to internal apps does go over a VPN
+([Remote access](remote-access.md), [decision](../decisions/2026-12-20-remote-access-through-unifi-teleport.md)).
+
+**Previously:** "A VPN hasn't been tried. There is no other remote access." (until 2026-12-20)
 
 **Trade-offs:** Public access depends on Cloudflare.

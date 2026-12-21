@@ -5,6 +5,7 @@ cephfs_client_user: "{{ inventory_hostname }}"
 
 # Normally unset: the key is read from the Ceph cluster at run time (see tasks/main.yml), so it is never
 # committed. Set it only for a host whose key can't be read that way, from an inventory *.sops.yaml file.
+# It is cephfs_client_user's key; a mount with its own user always reads that user's key from the cluster.
 # cephfs_client_key: ""
 
 # Proxmox node used to read the key and a minimal ceph.conf. It needs the admin keyring, which every
@@ -12,13 +13,18 @@ cephfs_client_user: "{{ inventory_hostname }}"
 cephfs_client_ceph_host: "{{ groups['proxmox'] | first }}"
 
 cephfs_client_fs: cephfs
-# What this host mounts: a list of {target, path, state}. target is the directory in the file system (a subvolume's
-# path, UUID included, as `ceph fs subvolume getpath` or the dashboard shows it), path is where it is mounted here, and
-# state is an ansible.posix.mount state ("mounted" by default; "absent" removes a mount and its fstab line).
-# The cephx user's caps must cover every target (see tasks/main.yml).
+# What this host mounts: a list of {target, path, state, user, opts}. target is the directory in the file system (a
+# subvolume's path, UUID included, as `ceph fs subvolume getpath` or the dashboard shows it), path is where it is
+# mounted here, and state is an ansible.posix.mount state ("mounted" by default; "absent" removes a mount and its fstab
+# line). user is the cephx user for this mount (default cephfs_client_user); opts are mount options (default
+# "defaults"). Each user's caps must cover its targets (see tasks/main.yml).
 #   cephfs_client_mounts:
 #     - target: /volumes/share/photos/<uuid>
 #       path: /srv/share/photos
+#     - target: /volumes/share
+#       path: /mnt/backup/share
+#       user: backup
+#       opts: ro
 #     - target: /
 #       path: /mnt/cephfs
 #       state: absent
