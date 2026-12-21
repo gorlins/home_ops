@@ -30,6 +30,17 @@
     group: root
   no_log: true
 
+# komodo_backups_path and komodo_keys_path are each either a Docker named volume or a host path, told apart by a
+# leading "/", as Docker itself does for the source of a volume mount. Docker creates a named volume itself; a host
+# path is created here, so only values starting with "/" are kept.
+- name: Create host directories for the backups and keys
+  become: true
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0700"
+  loop: "{{ [komodo_backups_path, komodo_keys_path] | select('match', '/') | list }}"
+
 - name: Render the compose files
   become: true
   ansible.builtin.template:

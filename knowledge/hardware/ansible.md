@@ -3,7 +3,10 @@ type: Platform Component
 title: Ansible
 description: How non-Talos hosts are configured with Ansible, and how the inventory combines static bare metal with Proxmox VMs discovered by tag.
 tags: [ansible, inventory, proxmox, iac]
-generated: { by: "process:claude-code", at: "2026-12-11T05:00:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-19T01:44:13Z" }
+verified:
+  - { by: "human:gorlins", at: "2026-12-19T01:47:50Z", x-home-ops-via: pr }
+  - { by: "human:gorlins", at: "2026-12-19T00:27:25Z", x-home-ops-via: pr }
 sources:
   - id: ansible-dir
     resource: ../../ansible
@@ -24,18 +27,37 @@ covers day-to-day use.
 | [`00-static.yml`](../../ansible/inventory/00-static.yml) | Bare metal (Proxmox hosts, the backup server, `rpi`, `mini`) and the k3s cluster | `bare_metal`, `proxmox`, `k3s_cluster`, ... |
 | [`10-pve.proxmox.yml`](../../ansible/inventory/10-pve.proxmox.yml) | Every running Proxmox VM except templates and Talos, from the Proxmox API | `tag_<tag>` per Proxmox tag, `pve_vms` |
 
+Plays are organised by host or host group, each listing every role its hosts need, except clusters, which get one
+playbook per layer (Proxmox, Ceph, k3s)
+([decision](../decisions/2026-12-18-playbooks-per-host-or-host-group.md)).
+
 | Playbook | Hosts | Roles |
 |----------|-------|-------|
 | [`proxmox.yml`](../../ansible/playbooks/proxmox.yml) | Proxmox nodes, the backup server | `pve`, `pbs` |
 | [`ceph.yml`](../../ansible/playbooks/ceph.yml) | Proxmox nodes (run after `proxmox.yml`, which sets up nginx) | `pve_ceph` (dashboard, Ceph RGW) |
 | [`update_all.yml`](../../ansible/playbooks/update_all.yml) | Proxmox nodes, then other bare metal, then `tag_debian`/`tag_ubuntu` VMs | `pve_upgrade`, `rolling_upgrade` |
-| [`vms.yml`](../../ansible/playbooks/vms.yml) | `tag_debian`/`tag_ubuntu` VMs, `nextcloud-aio`, `tag_docker_data` | `qemu_vm`, `common`, `nextcloud_aio`, `docker_data_disk` |
-| [`komodo.yml`](../../ansible/playbooks/komodo.yml) | `komodo`, `tag_komodo_agent` VMs | `komodo`, `komodo_periphery`, `docker` |
+| [`vms.yml`](../../ansible/playbooks/vms.yml) | `tag_debian`/`tag_ubuntu` VMs, `nextcloud-aio`, `omv`, `tag_cephfs_client`, `tag_docker_data` | `qemu_vm`, `common`, `nextcloud_aio`, `cephfs_client`, `omv`, `backrest`, `docker_data_disk` |
+| [`komodo.yml`](../../ansible/playbooks/komodo.yml) | `komodo`, `komodo_agents` (`tag_komodo_agent` VMs and `omv`) | `komodo`, `komodo_periphery`, `traefik`, `docker` |
 | [`k3s/`](../../ansible/playbooks/k3s) | The k3s cluster | see [k3s cluster](../clusters/k3s-cluster.md) |
 
 The roles of the old private Ansible repo are still being moved in, one PR at a time, with their secrets converted to SOPS
 or moved out of git (see [open questions](../open-questions.md)). The Proxmox, backup server, upgrade, VM base and Komodo roles have moved.
 Terraform-built VMs log in with the cloud-init user from Terraform's SOPS file, so there is one copy of it.
+
+Credentials that work from the internet come from AWS Parameter Store, read on the controller with the admin's own AWS
+session: `traefik` (the Cloudflare token). `certbot`, the first to do so, was removed
+([OMV's certificate](../decisions/2026-12-18-omv-certificate-from-certbot-on-the-host.md), superseded by
+[Traefik on each Docker host](../decisions/2026-12-18-traefik-on-each-docker-host.md)).
+
+## How roles are written
+
+- Use a module for every change; a `command` or `shell` task only reads state. Where no module exists, document the
+  UI or CLI step instead of wrapping it.
+- Generic roles (Docker, Traefik's host files) know nothing about the apps that use them; anything app-specific goes in
+  that app's own role (e.g. `omv`), and the host's play composes them.
+- A templated shell script over Python when Python isn't needed.
+- No third-party roles or dependencies that the upstream project doesn't maintain itself.
+- Variables shared across roles live in `inventory/group_vars/all.yml`, not in one role's defaults.
 
 # Decisions
 
@@ -47,7 +69,9 @@ Terraform-built VMs log in with the cloud-init user from Terraform's SOPS file, 
 from the Proxmox API means a new VM needs no inventory edit, and its tags decide which playbooks apply to it.
 Bare metal doesn't change often and Proxmox doesn't know about it, so it stays in a static file.
 
-**How:** Tags are the contract between Terraform and Ansible. Each becomes a group `tag_<tag>`. Ansible has one Proxmox API token,
+**How:** Tags are the contract between Terraform and Ansible. Each becomes a group `tag_<tag>`. Since 2026-12-18, tags only
+mark broad categories (OS, `cephfs-client`, `docker-data`); a role for one machine names the host in the playbook
+([decision](../decisions/2026-12-18-machine-roles-by-name-tags-for-categories.md)). Ansible has one Proxmox API token,
 separate from Terraform's, with the `Administrator` role: Ansible is trusted like root on the Proxmox hosts, which it
 already reaches as root over SSH (what each use needs is listed in `ansible/README.md`). If Proxmox or the token is unavailable, Ansible still runs against the static hosts.
 
@@ -74,7 +98,7 @@ Keeping `ansible.cfg` at the root means `ansible-playbook ansible/playbooks/...`
 **Why:** One encryption tool for the whole repo. Vault ciphertext depends on a password, and is weaker than age once public.
 Ansible secrets use the infra age key, so the Flux key in the cluster can't read them (see [Secrets](../gitops/secrets.md)).
 The `community.sops` vars plugin decrypts `*.sops.yaml` in `group_vars/` and `host_vars/`. Credentials that work from the
-internet stay out of git entirely (see [Secret inventory](../security/secret-inventory.md)).
+internet stay out of git entirely (see [Where secrets go](../security/secret-inventory.md)).
 
 **Previously:** Ansible Vault, in the private repo.
 

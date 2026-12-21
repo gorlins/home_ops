@@ -4,6 +4,8 @@
     pkg:
       - radosgw
       - ceph-mgr-dashboard
+      - cephfs-shell
+      - python3-distro # required by cephfs shell but not pulled automatically?
 
 # Every `ceph` call costs about a second (Python start-up and a monitor connection), so the config database is read
 # once here and compared in Jinja, rather than with a `ceph config get` per option. `config dump` lists only options

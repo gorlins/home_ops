@@ -1,0 +1,35 @@
+# Traefik, one per Docker host, deployed by Komodo: one Stack per host, all from this folder
+# (knowledge/decisions/2026-12-18-traefik-on-each-docker-host.md). Setup: README.md.
+# What differs per host is written by Ansible (ansible/roles/traefik) under /etc/traefik: the Cloudflare token
+# (secrets.env) and routes to services outside Docker (dynamic/).
+services:
+  traefik:
+    container_name: traefik
+    # TODO: pin by digest once Renovate covers stacks/ (it doesn't yet: knowledge/apps/compose-stacks.md).
+    image: docker.io/library/traefik:v3.8.3
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    networks:
+      - traefik
+    # Services on the host outside Docker (traefik_host_routes) are at host.docker.internal.
+    # TODO: if a route to OMV's podman plugins times out, Docker's FORWARD DROP policy is blocking traffic into
+    # podman's bridge; allow it in the DOCKER-USER chain.
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    env_file: /etc/traefik/secrets.env  # CF_DNS_API_TOKEN, read only at start: redeploy after rotating it
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./traefik.yml:/etc/traefik/traefik.yml:ro
+      # A directory, not the file: Ansible replaces files, and a single-file bind mount would keep the old one.
+      - /etc/traefik/dynamic:/etc/traefik/dynamic:ro
+      - certs:/certificates
+
+# Stacks Traefik routes join it as `external: true`, so deploy this stack first on each host.
+networks:
+  traefik:
+    name: traefik
+
+volumes:
+  certs:

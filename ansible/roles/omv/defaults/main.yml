@@ -1,0 +1,8 @@
+# OMV's own web UI listens on plain HTTP on this port, behind the host's Traefik, which serves it on 443 as
+# omv.<domain> (traefik_host_routes in host_vars/omv.yaml). 8000 so it is easy to remember when Traefik is down;
+# OMV's plugins pick other ports.
+omv_webgui_port: 8000
+
+# OMV modules to apply after the web UI settings change. Only these are applied, so unrelated changes pending in the
+# UI stay pending.
+omv_webgui_apply_modules: [nginx]

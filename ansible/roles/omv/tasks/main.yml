@@ -1,0 +1,55 @@
+# OpenMediaVault settings that have no UI, or that repeat, or that other config here depends on. Everything else is
+# set in OMV's own UI. Changes go through omv-rpc, the same calls the UI makes.
+
+- name: Check that this is an OpenMediaVault host
+  ansible.builtin.stat:
+    path: /usr/sbin/omv-rpc
+  register: omv_rpc
+
+- name: Refuse to run without OpenMediaVault
+  ansible.builtin.assert:
+    that: omv_rpc.stat.exists
+    fail_msg: "{{ inventory_hostname }} has no omv-rpc; the omv role only configures OpenMediaVault hosts."
+
+# Traefik owns 80 and 443 and terminates TLS (knowledge/decisions/2026-12-18-traefik-on-each-docker-host.md), so
+# OMV's nginx serves plain HTTP on omv_webgui_port, with no certificate and no HTTPS redirect.
+- name: Read the web UI settings
+  become: true
+  ansible.builtin.command:
+    argv: [omv-rpc, -u, admin, WebGui, getSettings]
+  changed_when: false
+  register: omv_webgui_current
+
+- name: Move the web UI behind Traefik
+  become: true
+  vars:
+    omv_webgui_settings: >-
+      {{ omv_webgui_current.stdout | from_json
+         | combine({'port': omv_webgui_port | int, 'enablessl': false, 'forcesslonly': false, 'sslcertificateref': ''}) }}
+  when: omv_webgui_settings != (omv_webgui_current.stdout | from_json)
+  block:
+    - name: Write the web UI settings
+      ansible.builtin.command:
+        argv: [omv-rpc, -u, admin, WebGui, setSettings, "{{ omv_webgui_settings | to_json }}"]
+
+    - name: Apply them
+      ansible.builtin.command:
+        argv: [omv-rpc, -u, admin, Config, applyChanges, "{{ {'modules': omv_webgui_apply_modules, 'force': true} | to_json }}"]
+
+# TODO: remove once these have run on omv. Leftovers of the certbot role and its hook into OMV's certificates,
+# replaced by Traefik (knowledge/decisions/2026-12-18-traefik-on-each-docker-host.md). Removing certbot also stops its
+# renewal timer; the Cloudflare token file goes with it.
+- name: Remove certbot and its OMV hook
+  become: true
+  ansible.builtin.apt:
+    pkg: [certbot, python3-certbot-dns-cloudflare]
+    state: absent
+
+- name: Remove certbot's leftover files
+  become: true
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop:
+    - /etc/letsencrypt/renewal-hooks/deploy/openmediavault
+    - /etc/letsencrypt/cloudflare.ini

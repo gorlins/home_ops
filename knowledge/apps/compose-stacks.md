@@ -1,10 +1,12 @@
 ---
 type: Application
 title: Compose stacks
-description: Services that run as Docker Compose stacks outside Kubernetes (Omni + Dex, Nextcloud AIO, Paperless, cloudflared), deployed with Komodo, and why.
+description: Services that run as Docker Compose stacks outside Kubernetes, deployed with Komodo, and why.
 tags: [docker, services]
-generated: { by: "process:claude-code", at: "2026-12-21T03:32:00Z" }
-verified: { by: "human:gorlins", at: "2026-11-30T03:22:35Z" }
+generated: { by: "process:claude-code", at: "2026-12-21T03:44:00Z" }
+verified:
+  - { by: "human:gorlins", at: "2026-12-20T13:36:38Z", x-home-ops-via: pr }
+  - { by: "human:gorlins", at: "2026-12-19T14:09:11Z", x-home-ops-via: pr }
 sources:
   - id: stacks
     resource: ../../stacks
@@ -12,16 +14,20 @@ sources:
 
 # Current state
 
-The stacks live in [`stacks/`](../../stacks) and are deployed with **Komodo**.
+The stacks live in [`stacks/`](../../stacks) and are deployed with **Komodo**, which follows `main` by polling
+([`stacks/komodo.toml`](../../stacks/komodo.toml), [decision](../decisions/2026-12-19-komodo-gitops-by-polling.md)).
 
 | Stack | Why it's outside Kubernetes | Future |
 |-------|-----------------------------|--------|
 | Omni + Dex | It manages Talos clusters, so it shouldn't run inside one | Moves to the `mgmt` cluster as a Helm release ([`clusters/mgmt/omni`](../../clusters/mgmt/omni), [decision](../decisions/2026-12-21-omni-from-sideros-helm-chart.md)); this stack goes once that runs |
 | Nextcloud AIO | AIO has features the Helm release doesn't, including its built-in backup | Would consider moving to Kubernetes later |
 | Paperless | There's no official Helm chart | Considering moving to Kubernetes |
+| Backrest | Backups must keep running when a cluster is down ([decision](../decisions/2026-12-20-backrest-backs-up-the-nas-mounts.md)) | Stays |
+| Traefik (each Docker host) | It fronts the host's other stacks; per-host files come from Ansible ([decision](../decisions/2026-12-18-traefik-on-each-docker-host.md); on the komodo host Ansible deploys it, [decision](../decisions/2026-12-19-ansible-deploys-traefik-on-the-komodo-host.md)) | Stays |
 | cloudflared | The tunnel for the Docker apps. The Kubernetes cluster has its own tunnel | Would consider merging the two tunnels, but keeping Docker apps independent of Kubernetes is worth something |
 
-Every Docker host (the Komodo hosts: komodo, docker, nextcloud-aio) is to keep Docker's data directory on its own
+Komodo also deploys to the NAS, `omv`, whose Docker comes from OMV's compose plugin. Every other
+Docker host (komodo, docker, nextcloud-aio) is to keep Docker's data directory on its own
 Ceph RBD disk, a second disk of that VM tagged `docker-data`. Terraform adds it to komodo and docker; nextcloud-aio, built by
 hand, gets it by hand. The [`docker_data_disk`](../../ansible/roles/docker_data_disk) role keeps it mounted; moving the
 existing data is a manual step (in [`NOTES.md`](../../NOTES.md)). App data that stacks bind-mount stays on CephFS, including the

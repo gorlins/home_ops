@@ -7,4 +7,7 @@ components:
   - ../../components/common
 resources:
   - ./rook-ceph-pve/ks.yaml
+  # Switched off: the NAS is an OMV VM instead (knowledge/decisions/2026-12-17-one-nas-vm-for-shares-and-backups.md).
+  # Kept as a reference for a host-less Samba; the one-time setup in ./samba/README.md would be needed first.
+  # - ./samba/ks.yaml
   - ./namespace.yaml

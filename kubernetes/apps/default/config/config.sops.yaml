@@ -1,3 +1,4 @@
+# SECRET_DOMAIN and other cluster settings. Not a credential; encrypted only because the upstream template did so.
 apiVersion: v1
 kind: ConfigMap
 metadata:

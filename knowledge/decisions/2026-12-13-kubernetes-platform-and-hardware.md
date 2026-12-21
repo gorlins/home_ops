@@ -7,6 +7,8 @@ status: draft
 x-home-ops-decided: 2026-12-13
 x-home-ops-confidence: inferred
 generated: { by: "process:claude-code", at: "2026-12-14T00:12:48Z" }
+verified:
+  - { by: "human:gorlins", at: "2026-12-21T03:34:08Z", x-home-ops-via: pr }
 sources:
   - id: talos-topic
     resource: ../clusters/talos-cluster.md

@@ -3,9 +3,10 @@ type: Guide
 title: External Secrets with AWS Parameter Store
 description: How to load External Secrets' AWS key into a cluster, add a parameter, and read it from an app.
 tags: [secrets, external-secrets, aws, runbook]
-generated: { by: "process:claude-code", at: "2026-12-12T04:38:33Z" }
+generated: { by: "process:claude-code", at: "2026-12-17T05:09:50Z" }
 verified:
-  - { by: "human:gorlins", at: "2026-12-12T04:43:41Z", x-home-ops-via: pr }
+  - { by: "human:gorlins", at: "2026-12-17T05:10:37Z", x-home-ops-via: pr }
+  - { by: "human:gorlins", at: "2026-12-17T02:34:58Z", x-home-ops-via: pr }
 sources:
   - id: aws-tf
     resource: ../../aws.tf
@@ -41,9 +42,20 @@ kubectl get clustersecretstore aws-ssm
 In the AWS console: [Systems Manager > Parameter Store > Create parameter](https://us-east-1.console.aws.amazon.com/systems-manager/parameters/create?region=us-east-1)
 (region `us-east-1`, matching [`aws.tf`](../../aws.tf)).
 
-- **Name:** `/home-ops/kubernetes/<name>`, e.g. `/home-ops/kubernetes/cloudflare-tunnel`.
+- **Name:** `/home-ops/kubernetes/<name>`, where `<name>` is:
+  - for one value, `<group>/<NAME>`. The group is a logical one: the app's namespace by default
+    (e.g. `authentik/AUTHENTIK_SECRET_KEY`), or something that doesn't say how the secret is used when that isn't one
+    app, such as the provider for credentials several apps get from it (e.g. `cloudflare/TUNNEL_TOKEN`). NAME is the
+    usual environment variable name for the value, e.g. `cloudflare/CF_DNS_API_TOKEN`, one token that cert-manager,
+    Traefik and external-dns share. The Secret's key has the same NAME, loaded with `envFrom` where the app reads that
+    variable; an app that reads another name maps it with `env`;
+  - for values a provider issues together (JSON, below), the name of the Kubernetes Secret it becomes, with the
+    namespace in front when only one namespace uses it, e.g. `backblaze-credentials`, which five namespaces share.
 - **Tier:** Standard (free, up to 4 KB). **Type:** `SecureString`, **KMS key source:** My current account, `alias/aws/ssm` (the default).
-- **Value:** one secret as plain text, or several keys of one app as JSON, e.g. `{"TUNNEL_TOKEN": "..."}`.
+- **Data type:** `text`, also for JSON. The console's JSON data type needs the paid Advanced tier; External Secrets parses
+  the JSON itself.
+- **Value:** one value, as is (e.g. the tunnel token). Use JSON only when the provider issues several values together,
+  e.g. `{"ACCESS_KEY_ID": "...", "ACCESS_SECRET_KEY": "..."}` for a B2 key.
 
 Or from the CLI, without the value landing in shell history:
 
@@ -53,18 +65,31 @@ read -rs VALUE && aws ssm put-parameter --region us-east-1 --type SecureString \
 ```
 
 Then an `ExternalSecret` in the app reads it (the store adds the `/home-ops/kubernetes/` prefix), and the app's Flux
-Kustomization gets `dependsOn: [{name: external-secrets-stores, namespace: external-secrets}]`:
+Kustomization gets `dependsOn: [{name: external-secrets-stores, namespace: external-secrets}]`. The Secret takes the
+`ExternalSecret`'s name when `target` is left out.
 
 ```yaml
 apiVersion: external-secrets.io/v1
 kind: ExternalSecret
 metadata:
-  name: cloudflare-tunnel
+  name: cloudflare-tunnel-secret
 spec:
   secretStoreRef: {kind: ClusterSecretStore, name: aws-ssm}
-  target:
-    name: cloudflare-tunnel-secret
+  data: # one plain value
+    - secretKey: TUNNEL_TOKEN
+      remoteRef:
+        key: cloudflare/TUNNEL_TOKEN
+```
+
+For a JSON value, each of its keys becomes a key of the Secret. A YAML anchor keeps the parameter's name equal to the
+Secret's:
+
+```yaml
+metadata:
+  name: &name backblaze-credentials
+spec:
+  secretStoreRef: {kind: ClusterSecretStore, name: aws-ssm}
   dataFrom:
     - extract:
-        key: cloudflare-tunnel # JSON value: each key becomes a key of the Secret
+        key: *name
 ```
