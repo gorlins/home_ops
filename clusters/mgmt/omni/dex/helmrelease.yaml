@@ -1,12 +1,12 @@
 ---
 # Omni's own Dex, so signing in to Omni doesn't depend on Authentik in the clusters Omni manages.
-# One static user; its password hash and Omni's client secret come from the `omni-dex` Secret (../omni/secret.sops.yaml).
+# One static user; its password hash and Omni's client secret come from the `dex` Secret (../omni/secret.sops.yaml).
 # Served with Omni's certificate on node port 30556: the mgmt cluster has no ingress (see ../omni/helmrelease.yaml).
 # yaml-language-server: $schema=https://raw.githubusercontent.com/fluxcd-community/flux2-schemas/main/helmrelease-helm-v2.json
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
-  name: &app omni-dex
+  name: &app dex
 spec:
   interval: 1h
   chartRef:
@@ -15,7 +15,7 @@ spec:
   values:
     envFrom:
       - secretRef:
-          name: omni-dex
+          name: dex
     https:
       enabled: true
     config:
