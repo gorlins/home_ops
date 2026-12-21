@@ -100,6 +100,7 @@ volumes:
   # Mongo
   mongo-data:
   mongo-config:
+{# A value starting with "/" is a host path (bind mount); anything else is a named volume, declared here. #}
 {% if not komodo_keys_path.startswith('/') %}
   # Core / Periphery keys (komodo_keys_path)
   {{ komodo_keys_path }}:
