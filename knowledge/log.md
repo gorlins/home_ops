@@ -1,5 +1,8 @@
 # Directory Update Log
 
+## 2026-12-21
+* **Decision**: [One site playbook, and each host gets each role once](decisions/2026-12-21-one-site-playbook-each-role-once.md): `site.yml` runs `proxmox.yml`, `ceph.yml` and `vms.yml`; `komodo.yml` folds into `vms.yml`; `docker` no longer runs two or three times per Docker host, or at all on `omv`.
+
 ## 2026-12-20
 * **Verification**: The owner signed off on PR 399 (review, 2026-12-21T02:03:16Z): `networking/remote-access`, [Rejected: Tailscale on the Proxmox hosts as a backup](decisions/2026-12-20-tailscale-backup-rejected.md).
 * **Decision**: [Rejected: Tailscale on the Proxmox hosts as a backup to Teleport](decisions/2026-12-20-tailscale-backup-rejected.md): drafted in PR 399, not adopted; Teleport alone is enough.

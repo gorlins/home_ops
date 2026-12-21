@@ -1,11 +1,46 @@
 # Configure the Proxmox VMs, which the dynamic inventory finds and groups by their Proxmox tags.
 #   ansible-playbook ansible/playbooks/vms.yml [--limit <vm>]
+# Part of site.yml, which runs every playbook in order.
+#
+# Each play names a host or host group and lists the roles it needs, in the order that host needs them
+# (knowledge/decisions/2026-12-18-playbooks-per-host-or-host-group.md). A host can be in several plays, but never gets
+# the same role from two of them: a role listed in more than one play (docker, traefik, komodo_periphery) is listed
+# only in plays whose host patterns exclude each other, and no role pulls in another through meta dependencies.
 
+# Base setup for every Debian/Ubuntu VM. These roles are listed nowhere else.
 - name: Debian and Ubuntu VMs
   hosts: tag_debian:tag_ubuntu:!microos
   roles:
     - qemu_vm
     - common
+
+# Komodo Core, Traefik and Core's local Periphery (in Core's compose project) on the komodo VM. Ansible deploys
+# Traefik here itself (knowledge/decisions/2026-12-19-ansible-deploys-traefik-on-the-komodo-host.md).
+# Before the agents, which connect to Core.
+- name: Komodo Core
+  hosts: komodo
+  roles:
+    - role: docker_data_disk
+      tags: [docker_data_disk]  # NOTES.md, "Move Docker's data directory to its own disk", runs it alone
+    - docker
+    - role: traefik
+      vars:
+        traefik_deploy: true
+    - komodo
+
+# Docker hosts managed by Komodo: Docker (on its own disk on VMs tagged docker-data), Periphery, and Traefik's
+# per-host files (the Traefik stack itself is deployed by Komodo). Adding the data disk and moving existing data are
+# manual: NOTES.md, "Move Docker's data directory to its own disk". komodo has Core's own Periphery, and omv has its
+# own play below, since its Docker comes from OMV.
+- name: Komodo agents
+  hosts: komodo_agents:!komodo:!omv
+  roles:
+    - role: docker_data_disk
+      when: "'tag_docker_data' in group_names"
+      tags: [docker_data_disk]
+    - docker
+    - komodo_periphery
+    - traefik
 
 - name: Nextcloud AIO
   hosts: nextcloud-aio
@@ -13,18 +48,13 @@
     - nextcloud_aio
 
 # The OpenMediaVault NAS, named here rather than by a Proxmox tag: tags are for broad categories (OS, cephfs-client),
-# machine-specific roles are assigned by host name. Traefik's files come from komodo.yml, with the other Docker hosts.
+# machine-specific roles are assigned by host name. Docker comes from OMV's compose plugin (omv-extras), not the docker
+# role, so it has no docker or docker_data_disk. The omv role frees ports 80 and 443 before Traefik's files are written.
 - name: OpenMediaVault
   hosts: omv
   roles:
     - cephfs_client
     - omv
     - backrest
-
-# Docker's data directory on its own disk (roles/docker_data_disk) on VMs tagged docker-data. Adding the disk and
-# moving existing data are manual: NOTES.md, "Move Docker's data directory to its own disk".
-- name: Docker data disks
-  hosts: tag_docker_data
-  tags: [docker_data_disk]
-  roles:
-    - docker_data_disk
+    - komodo_periphery
+    - traefik

@@ -137,8 +137,7 @@ sudo rsync -aHAXS --numeric-ids /var/lib/docker.pre-disk/ /var/lib/docker/   # 4
 ansible-playbook ansible/playbooks/vms.yml --limit <vm>            # 5. (from the repo) starts Docker; then the containers
 ```
 
-Step 3 runs only the `docker_data_disk` role, without its last task, which keeps Docker running; no other role in
-`vms.yml` touches Docker. Step 5 is the normal run, which starts Docker again. Check the apps; after a day of normal
+Step 3 runs only the `docker_data_disk` role, without its last task, which keeps Docker running. Step 5 is the normal run, which starts Docker again. Check the apps; after a day of normal
 running, delete `/var/lib/docker.pre-disk`. The role refuses to mount over a
 `/var/lib/docker` that still holds data, so skipping step 2 fails safely.
 
