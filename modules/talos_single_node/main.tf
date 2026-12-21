@@ -116,9 +116,13 @@ ephemeral "talos_machine_configuration" "this" {
   machine_secrets    = local.machine_secrets
   talos_version      = var.config_contract
   kubernetes_version = var.kubernetes_version
-  config_patches = concat(var.config_patches, [
-    yamlencode({ cluster = { allowSchedulingOnControlPlanes = true } }),
-  ])
+  # Talos defaults otherwise: only what a single node needs, plus any patches the caller adds.
+  config_patches = concat([
+    yamlencode({
+      cluster = { allowSchedulingOnControlPlanes = true }
+      machine = { network = { hostname = var.vm.name } }
+    }),
+  ], var.config_patches)
 }
 
 ephemeral "talos_client_configuration" "this" {

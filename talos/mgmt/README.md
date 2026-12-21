@@ -9,6 +9,9 @@ both with `terraform output talos_mgmt_ip`. Terraform sets the address on the VM
 reads it from there before Talos has a config, so nothing depends on a DHCP reservation. The node runs Talos's
 default networking (Flannel, kube-proxy); with one node there is nothing for another CNI to add.
 
+It shares nothing with the prod cluster's talhelper config elsewhere in `talos/`: the config is Talos's defaults plus
+the few settings a single node needs, inline in the module, and the image has only the QEMU guest agent.
+
 ## Secrets
 
 The cluster's PKI is a `talosctl gen secrets` bundle, SOPS-encrypted with the admin key (`secrets.enc.yaml`). Terraform

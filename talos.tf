@@ -95,7 +95,10 @@ module "talos_mgmt" {
   source       = "./modules/talos_single_node"
   cluster_name = "mgmt"
   secrets_file = "talos/mgmt/secrets.enc.yaml" # created once with talosctl gen secrets (talos/mgmt/README.md)
-  schematic    = file("talos/schematics/proxmox_vm.yaml")
+  # Only the Proxmox guest agent; nothing else of prod's proxmox_vm schematic (storage tools for Longhorn) is needed here.
+  schematic = yamlencode({
+    customization = { systemExtensions = { officialExtensions = ["siderolabs/qemu-guest-agent"] } }
+  })
 
   talos_version      = "v1.14.8"
   config_contract    = "v1.14"
@@ -115,13 +118,6 @@ module "talos_mgmt" {
     boot_disk_gib = 64
     description   = "Talos mgmt cluster (Omni)"
   }
-
-  config_patches = [
-    file("talos/patches/global/machine-kubelet.yaml"),
-    file("talos/patches/global/machine-network.yaml"),
-    file("talos/patches/controller/cluster.yaml"),
-    file("talos/mgmt/patch.yaml"),
-  ]
 }
 
 output "talos_mgmt_ip" {
