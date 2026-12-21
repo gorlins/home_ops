@@ -1,6 +1,7 @@
-# Where Core keeps its database backups and the Core/Periphery keys: a named Docker volume (on Docker's data disk, the
-# default) or an absolute host path, e.g. a CephFS mount, which the role creates if missing. Moving either means
-# copying its contents there first; Core and Periphery need the same keys they were onboarded with.
+# Where Core keeps its database backups and the Core/Periphery keys. A value starting with "/" is a host path (bind
+# mount), e.g. a CephFS mount, which the role creates if missing; anything else is a named Docker volume, on Docker's
+# data disk (the default). Moving either means copying its contents there first; Core and Periphery need the same keys
+# they were onboarded with.
 komodo_backups_path: backups
 komodo_keys_path: keys
 
