@@ -22,7 +22,7 @@ must not depend on a cluster it manages.
 
 ## Settings it expects from the cluster
 
-`cluster-secrets` (substituted by Flux): `SECRET_DOMAIN`, and `MGMT_NODE_IP`, the node's address (set in `talos.tf`).
+`cluster-secrets` (substituted by Flux): `SECRET_DOMAIN`, and `MGMT_NODE_IP`, the node's address (`terraform output talos_mgmt_ip`).
 
 ## Secrets
 
