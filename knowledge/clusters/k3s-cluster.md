@@ -5,6 +5,8 @@ description: A second cluster, still being built, running k3s on openSUSE MicroO
 tags: [kubernetes, k3s, microos, ansible]
 status: draft
 generated: { by: "process:claude-code", at: "2026-12-13T17:22:25Z" }
+verified:
+  - { by: "human:gorlins", at: "2026-12-21T03:34:08Z", x-home-ops-via: pr }
 sources:
   - id: ansible-inventory
     resource: ../../ansible/inventory/00-static.yml

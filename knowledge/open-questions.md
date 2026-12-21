@@ -5,8 +5,8 @@ description: Migrations in progress, decisions still to make, and the few facts 
 tags: [backlog]
 generated: { by: "process:claude-code", at: "2026-12-21T03:31:59Z" }
 verified:
+  - { by: "human:gorlins", at: "2026-12-21T03:34:08Z", x-home-ops-via: pr }
   - { by: "human:gorlins", at: "2026-12-18T22:22:25Z", x-home-ops-via: pr }
-  - { by: "human:gorlins", at: "2026-12-18T03:48:12Z", x-home-ops-via: pr }
 ---
 
 # Open questions and loose ends

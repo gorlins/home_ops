@@ -4,7 +4,9 @@ title: Talos cluster
 description: The main Kubernetes cluster, named kubernetes. Talos Linux on Proxmox VMs plus one bare-metal node, configured with talhelper.
 tags: [kubernetes, talos, secureboot]
 generated: { by: "process:claude-code", at: "2026-12-13T14:21:50Z" }
-verified: { by: "human:gorlins", at: "2026-11-30T03:42:24Z" }
+verified:
+  - { by: "human:gorlins", at: "2026-12-21T03:34:08Z", x-home-ops-via: pr }
+  - { by: "human:gorlins", at: "2026-11-30T03:42:24Z" }
 sources:
   - id: talconfig
     resource: ../../talos/talconfig.yaml

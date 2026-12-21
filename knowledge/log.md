@@ -1,5 +1,8 @@
 # Directory Update Log
 
+## 2026-12-21
+* **Verification**: The owner signed off on PR 356 (review, 2026-12-21T03:34:08Z), as a draft: `clusters/k3s-cluster`, `clusters/talos-cluster`, `hardware/nodes`, `open-questions`, [Proposed: Talos clusters managed by Omni from a small management cluster](decisions/2026-12-13-kubernetes-platform-and-hardware.md).
+
 ## 2026-12-20
 * **Verification**: The owner signed off on PR 399 (review, 2026-12-21T02:03:16Z): `networking/remote-access`, [Rejected: Tailscale on the Proxmox hosts as a backup](decisions/2026-12-20-tailscale-backup-rejected.md).
 * **Decision**: [Rejected: Tailscale on the Proxmox hosts as a backup to Teleport](decisions/2026-12-20-tailscale-backup-rejected.md): drafted in PR 399, not adopted; Teleport alone is enough.
