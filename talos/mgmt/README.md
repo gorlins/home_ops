@@ -1,7 +1,7 @@
 # mgmt cluster: Talos
 
 A single-node Talos cluster in a Proxmox HA VM that runs Omni ([`clusters/mgmt`](../../clusters/mgmt)). Terraform
-builds the VM and owns its Talos config, upgrades and bootstrap (`module "talos_mgmt"` in [`talos.tf`](../../talos.tf), built on [`modules/talos_single_node`](../../modules/talos_single_node)), with the
+builds the VM and owns its Talos config, upgrades and bootstrap ([`talos.tf`](../../talos.tf): the VM from [`modules/proxmox/talos_vm`](../../modules/proxmox/talos_vm), the cluster from [`modules/talos_cluster`](../../modules/talos_cluster)), with the
 `siderolabs/talos` provider. Omni can't manage the cluster it runs on, so this is the one cluster outside it.
 
 The node's address is static, `10.10.10.<VM ID>`; the VM ID is the lowest free one when the VM is created, so read
@@ -10,7 +10,7 @@ reads it from there before Talos has a config, so nothing depends on a DHCP rese
 default networking (Flannel, kube-proxy); with one node there is nothing for another CNI to add.
 
 It shares nothing with the prod cluster's talhelper config elsewhere in `talos/`: the config is Talos's defaults plus
-the few settings a single node needs, inline in the module, and the image has only the QEMU guest agent.
+the few settings a single node needs, inline in `talos.tf`, and the image has only the QEMU guest agent.
 
 ## Secrets
 

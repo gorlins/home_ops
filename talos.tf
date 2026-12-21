@@ -91,36 +91,51 @@
 # # }
 
 # The mgmt cluster: one Talos VM under Proxmox HA that runs Omni (talos/mgmt/README.md, clusters/mgmt).
-module "talos_mgmt" {
-  source       = "./modules/talos_single_node"
-  cluster_name = "mgmt"
-  secrets_file = "talos/mgmt/secrets.enc.yaml" # created once with talosctl gen secrets (talos/mgmt/README.md)
-  # Only the Proxmox guest agent; nothing else of prod's proxmox_vm schematic (storage tools for Longhorn) is needed here.
+module "talos_mgmt_vm" {
+  source      = "./modules/proxmox/talos_vm"
+  name        = "talos-mgmt"
+  description = "Talos mgmt cluster (Omni)"
+
+  node_name    = local.template_node
+  datastore_id = local.shared_datastore # on Ceph, so Proxmox HA can restart it on any node
+  image_store  = local.shared_fs
+  ha           = true
+
+  cpu_cores     = 4
+  memory        = 8192
+  boot_disk_gib = 64
+
+  # The address is 10.10.10.<VM ID> (terraform output talos_mgmt_ip).
+  network = { bridge = local.cluster_bridge, cidr = "10.10.10.0/24", gateway = "10.10.10.1" }
+
+  talos_version = "v1.14.8"
+  # Only the Proxmox guest agent; nothing of prod's proxmox_vm schematic (storage tools for Longhorn) is needed here.
   schematic = yamlencode({
     customization = { systemExtensions = { officialExtensions = ["siderolabs/qemu-guest-agent"] } }
   })
+}
 
-  talos_version      = "v1.14.8"
+module "talos_mgmt" {
+  source       = "./modules/talos_cluster"
+  cluster_name = "mgmt"
+  endpoint     = "https://${module.talos_mgmt_vm.ip}:6443"
+  secrets_file = "talos/mgmt/secrets.enc.yaml" # created once with talosctl gen secrets (talos/mgmt/README.md)
+
   config_contract    = "v1.14"
   kubernetes_version = "v1.36.7"
 
-  # Cluster Public; the node's address is 10.10.10.<VM ID> (terraform output talos_mgmt_ip).
-  network = { cidr = "10.10.10.0/24", gateway = "10.10.10.1" }
-
-  vm = {
-    name          = "talos-mgmt"
-    node_name     = local.template_node
-    datastore_id  = local.shared_datastore
-    image_store   = local.shared_fs
-    bridge        = local.cluster_bridge
-    cpu_cores     = 4
-    memory        = 8192
-    boot_disk_gib = 64
-    description   = "Talos mgmt cluster (Omni)"
+  nodes = {
+    talos-mgmt = {
+      ip              = module.talos_mgmt_vm.ip
+      controlplane    = true
+      installer_image = module.talos_mgmt_vm.installer_image
+    }
   }
+  # One node: it is the control plane and runs the workloads. Talos defaults otherwise.
+  patches = [yamlencode({ cluster = { allowSchedulingOnControlPlanes = true } })]
 }
 
 output "talos_mgmt_ip" {
   description = "The mgmt node's address: MGMT_NODE_IP in clusters/mgmt, and the target of omni.<domain>."
-  value       = module.talos_mgmt.ip
+  value       = module.talos_mgmt_vm.ip
 }

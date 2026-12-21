@@ -6,12 +6,14 @@ tags: [decision, talos, terraform, kubernetes, secrets]
 status: stable
 x-home-ops-decided: 2026-12-21
 x-home-ops-confidence: confirmed
-generated: { by: "process:claude-code", at: "2026-12-21T11:20:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-21T16:44:00Z" }
 sources:
   - id: platform-draft
     resource: 2026-12-13-kubernetes-platform-and-hardware.md
-  - id: mgmt-module
-    resource: ../../modules/talos_single_node
+  - id: talos-vm
+    resource: ../../modules/proxmox/talos_vm
+  - id: talos-cluster
+    resource: ../../modules/talos_cluster
   - id: mgmt-talos
     resource: ../../talos/mgmt
   - id: talos-provider-ephemeral
