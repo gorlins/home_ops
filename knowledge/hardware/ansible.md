@@ -5,8 +5,8 @@ description: How non-Talos hosts are configured with Ansible, and how the invent
 tags: [ansible, inventory, proxmox, iac]
 generated: { by: "process:claude-code", at: "2026-12-21T11:49:34Z" }
 verified:
+  - { by: "human:gorlins", at: "2026-12-21T11:55:47Z", x-home-ops-via: pr }
   - { by: "human:gorlins", at: "2026-12-19T01:47:50Z", x-home-ops-via: pr }
-  - { by: "human:gorlins", at: "2026-12-19T00:27:25Z", x-home-ops-via: pr }
 sources:
   - id: ansible-dir
     resource: ../../ansible
