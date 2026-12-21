@@ -30,6 +30,14 @@ raspberrypi:
   vars:
     ansible_user: pi
 
+# Docker hosts with Komodo Periphery (playbooks/komodo.yml): Terraform-built VMs tagged komodo-agent, plus VMs that
+# Terraform doesn't build, named here (knowledge/decisions/2026-12-18-machine-roles-by-name-tags-for-categories.md).
+komodo_agents:
+  children:
+    tag_komodo_agent:
+  hosts:
+    omv:  # the OpenMediaVault NAS
+
 microos:
   hosts:
     mini:

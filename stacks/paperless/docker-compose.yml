@@ -61,7 +61,7 @@ services:
       - "traefik.http.routers.paperless.tls.certresolver=leresolver"
     networks:
       - backend
-      - public
+      - traefik
     volumes:
       - /mnt/app_data/paperless/f94e44e6-525a-404e-95f7-e43cabe3dedc/data:/usr/src/paperless/data
       - /mnt/app_data/paperless/f94e44e6-525a-404e-95f7-e43cabe3dedc/media:/usr/src/paperless/media
@@ -79,6 +79,6 @@ volumes:
   redisdata:
 
 networks:
-  public:
+  traefik:
     external: true
   backend:

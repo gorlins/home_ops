@@ -1,12 +1,78 @@
 # Directory Update Log
 
+## 2026-12-20
+* **Verification**: The owner signed off on PR 399 (review, 2026-12-21T02:03:16Z): `networking/remote-access`, [Rejected: Tailscale on the Proxmox hosts as a backup](decisions/2026-12-20-tailscale-backup-rejected.md).
+* **Decision**: [Rejected: Tailscale on the Proxmox hosts as a backup to Teleport](decisions/2026-12-20-tailscale-backup-rejected.md): drafted in PR 399, not adopted; Teleport alone is enough.
+* **Verification**: The owner signed off on PR 407 (review, 2026-12-21T01:46:31Z): `security/third-party-dependencies`.
+* **Verification**: The owner signed off on PR 403 (review, 2026-12-20T19:43:43Z): `security/third-party-dependencies`.
+* **Verification**: The owner signed off on PR 405 (review, 2026-12-20T19:47:22Z): `security/third-party-dependencies`.
+* **Verification**: The owner signed off on PR 402 (review, 2026-12-20T19:42:13Z): `security/third-party-dependencies`.
+* **Verification**: The owner signed off on PR 401 (review, 2026-12-20T19:37:36Z): `hardware/external-services`, `networking/ingress-and-dns`, `networking/remote-access`, `security/exposure`, [Remote admin access through UniFi Teleport](decisions/2026-12-20-remote-access-through-unifi-teleport.md).
+* **Decision**: [Remote admin access through UniFi Teleport](decisions/2026-12-20-remote-access-through-unifi-teleport.md): new [Remote access](networking/remote-access.md) concept; no code. Tailscale on the Proxmox hosts follows as a backup on trial, in its own PR.
+* **Verification**: The owner signed off on PR 400 (review, 2026-12-20T17:59:31Z): `security/third-party-dependencies`.
+* **Update**: [Unofficial and single-maintainer dependencies](security/third-party-dependencies.md), a watchlist of what doesn't come from its official source, with the reason and the way off each.
+* **Verification**: The owner signed off on PR 398 (review, 2026-12-20T13:36:38Z): `apps/compose-stacks`, `storage/cephfs`, [Backrest backs up the NAS's own mounts](decisions/2026-12-20-backrest-backs-up-the-nas-mounts.md).
+* **Decision**: [Backrest backs up the NAS's own mounts](decisions/2026-12-20-backrest-backs-up-the-nas-mounts.md), replacing its own `client.backup` group mounts; the `backrest` Stack moves into `stacks/komodo.toml`.
+
+## 2026-12-19
+* **Verification**: The owner signed off on PR 393 (review, 2026-12-19T14:09:11Z): `apps/compose-stacks`, [Komodo follows git by polling](decisions/2026-12-19-komodo-gitops-by-polling.md).
+* **Decision**: [Komodo follows git by polling](decisions/2026-12-19-komodo-gitops-by-polling.md): `stacks/komodo.toml` declares Stacks and a 5-minute `gitops` Procedure.
+* **Verification**: The owner signed off on PR 391 (review, 2026-12-19T01:47:50Z): `hardware/ansible`.
+* **Update**: Every Komodo agent gets Traefik's per-host files from `komodo.yml`, so the `docker` host moves to `stacks/traefik` too; Paperless joins the `traefik` network.
+* **Verification**: The owner signed off on PR 390 (review, 2026-12-19T01:28:27Z): [The Traefik stack owns its network](decisions/2026-12-19-traefik-stack-owns-its-network.md).
+* **Decision**: [The Traefik stack owns its network](decisions/2026-12-19-traefik-stack-owns-its-network.md) (`traefik`), replacing the Ansible-made `public` network; Traefik leaves host networking.
+* **Verification**: The owner signed off on PR 387 (review, 2026-12-19T00:49:52Z): `apps/compose-stacks`, [Ansible deploys Traefik on the Komodo host](decisions/2026-12-19-ansible-deploys-traefik-on-the-komodo-host.md).
+* **Decision**: [Ansible deploys Traefik on the Komodo host](decisions/2026-12-19-ansible-deploys-traefik-on-the-komodo-host.md), since Komodo can't redeploy the Traefik its own UI is behind.
+
+## 2026-12-18
+* **Verification**: The owner signed off on PR 385 (review, 2026-12-19T00:27:25Z): `hardware/ansible`, `okf/decision-records`.
+* **Update**: The owner's standing preferences, kept until now in agent memory, move into the repo: documentation rules, PR scope and infrastructure principles in `AGENTS.md`, how Ansible roles are written in [Ansible](hardware/ansible.md), and what deserves a decision record in [Recording decisions](okf/decision-records.md).
+* **Verification**: The owner signed off on PR 383 (review, 2026-12-18T22:22:25Z): `apps/compose-stacks`, `hardware/ansible`, `open-questions`, [Traefik on each Docker host](decisions/2026-12-18-traefik-on-each-docker-host.md) and [Playbooks per host or host group](decisions/2026-12-18-playbooks-per-host-or-host-group.md).
+* **Decision**: Ansible playbooks are organised by host or host group, each play listing every role its hosts need, not one playbook per service; clusters keep one playbook per layer ([decision](decisions/2026-12-18-playbooks-per-host-or-host-group.md)). The `traefik` role runs in `omv`'s play; OMV's UI moves to port 8000.
+* **Decision**: Traefik runs on each Docker host from one Komodo stack in git (`stacks/traefik`, one Stack per host); Ansible writes only per-host files (the Cloudflare token from Parameter Store, `traefik_host_routes` for services outside Docker). On `omv` it takes 443 and serves OMV's UI (moved to 8000 by the `omv` role), and the File Browser plugin. Supersedes certbot plus the OMV RPC hook, both removed (the `omv` role cleans them off the host) ([decision](decisions/2026-12-18-traefik-on-each-docker-host.md)).
+* **Verification**: The owner signed off on PR 384 (review, 2026-12-19T00:20:12Z): `apps/compose-stacks`, `storage/cephfs`, [Backrest is a Komodo stack on the NAS](decisions/2026-12-18-backrest-komodo-stack-with-its-own-mounts.md).
+* **Decision**: [Backrest is a Komodo stack on the NAS, reading its own read-only mounts](decisions/2026-12-18-backrest-komodo-stack-with-its-own-mounts.md); replaces the Backrest part of the NAS record.
+* **Update**: `omv` joins the Komodo Periphery agents (`komodo_agents` group, which replaces `tag_komodo_agent` in `komodo.yml`), keeping OMV's own Docker.
+* **Verification**: The owner signed off on PR 378 (review, 2026-12-18T13:00:24Z): [OMV's certificate](decisions/2026-12-18-omv-certificate-from-certbot-on-the-host.md).
+* **Decision**: [OMV's certificate](decisions/2026-12-18-omv-certificate-from-certbot-on-the-host.md) is decided (was a draft): the owner reviewed and merged PR 377.
+* **Verification**: The owner signed off on PR 377 (review, 2026-12-18T03:48:12Z): `hardware/ansible`, `open-questions`, [Machine-specific roles by host name; Proxmox tags for categories](decisions/2026-12-18-machine-roles-by-name-tags-for-categories.md) and [OMV's certificate](decisions/2026-12-18-omv-certificate-from-certbot-on-the-host.md).
+* **Decision**: Proxmox tags assign only broad categories of VM (OS, `cephfs-client`); a role for one particular machine is assigned by naming the host in the playbook ([decision](decisions/2026-12-18-machine-roles-by-name-tags-for-categories.md)).
+* **Decision (draft)**: OMV's web UI certificate comes from certbot on the NAS, with a deploy hook that imports each renewal into OMV through its RPC, instead of a reverse proxy. The old snap certbot never updated OMV, so the certificate expired ([OMV's certificate](decisions/2026-12-18-omv-certificate-from-certbot-on-the-host.md)).
+* **Update**: New `certbot` role (Let's Encrypt by Cloudflare DNS-01) and `omv` role (the hook into OMV), run together in `vms.yml` on `omv`, named in the playbook. `certbot` is the first Ansible role to read AWS Parameter Store, for the shared Cloudflare DNS token (`hardware/ansible`).
+
+## 2026-12-17
+* **Verification**: The owner signed off on PR 354 (review, 2026-12-18T03:49:08Z): `storage/cephfs`, [OpenMediaVault on one VM is the NAS](decisions/2026-12-17-one-nas-vm-for-shares-and-backups.md) and the superseded pod record.
+* **Decision**: The NAS is one OpenMediaVault VM: a 7.0+ kernel from trixie-backports for aes256k mounts, `share` subvolumes mounted by Ansible, shares and users in OMV's UI, Backrest (restic to B2) beside it. Settings in a dedicated NAS UI may stay on the host. Supersedes the Kubernetes Samba pod, which stays in git switched off ([OpenMediaVault on one VM is the NAS](decisions/2026-12-17-one-nas-vm-for-shares-and-backups.md)).
+* **Update**: `storage/cephfs`: SMB comes from the OMV VM; migration step 3 moves shares onto it.
+* **Update**: `cephfs_client` mounts a list of paths per host (`cephfs_client_mounts`, root by default) and fails early on a kernel older than 7.0; `omv` keeps its root mount until its shares move (`storage/cephfs` migration step 1).
+* **Verification**: The owner signed off on PR 376 (review, 2026-12-17T05:10:37Z): `gitops/external-secrets`.
+* **Update**: `gitops/external-secrets`: the example single-value name is now the shared `cloudflare/CF_DNS_API_TOKEN`; the Secret's key uses the same NAME, mapped with `env` when an app reads another variable.
+* **Verification**: The owner signed off on PR 374 (review, 2026-12-17T02:34:58Z): `gitops/external-secrets`.
+* **Update**: `gitops/external-secrets`: a single value goes under a logical group: the namespace by default, or e.g. the provider when several apps use its credentials (`cloudflare/TUNNEL_TOKEN`).
+* **Verification**: The owner signed off on PR 372 (review, 2026-12-17T02:01:28Z): `gitops/external-secrets`.
+* **Update**: `gitops/external-secrets`: a secret with one value is a plain parameter named `<namespace>/<ENV_VAR_NAME>`, read with `data`; JSON only for values a provider issues together (such as a B2 key), named after its Secret.
+
+## 2026-12-16
+* **Verification**: The owner signed off on PR 371 (review, 2026-12-16T02:13:28Z): `gitops/external-secrets`.
+* **Update**: `gitops/external-secrets`: a parameter is named after the Kubernetes Secret it becomes (the `ExternalSecret` shares the name through a YAML anchor), and its Data type is `text`, also for JSON.
+* **Verification**: The owner signed off on PR 362 (review, 2026-12-16T01:16:14Z).
+* **Update**: `security/secret-inventory` is now "Where secrets go": which kind of secret goes in which store, and only the secrets kept by hand outside code. Each secret's grant, revocation and scope belong in a comment where it is defined.
+
+## 2026-12-14
+* **Verification**: The owner signed off on PR 359 (review, 2026-12-14T22:41:48Z): `storage/storage-classes` and [Longhorn backs up only volumes that opt in](decisions/2026-12-14-longhorn-backups-opt-in.md).
+* **Decision**: Longhorn backs up only volumes that opt in to the `backup` group. The monthly system backup had `volume-backup-policy: if-not-present`, which sent every volume to B2; it is now `disabled` ([Longhorn backs up only volumes that opt in](decisions/2026-12-14-longhorn-backups-opt-in.md)).
+* **Update**: `storage/storage-classes` says Longhorn backups are opt-in and points to `jobs.yaml` for how to label a PVC.
+
 ## 2026-12-13
 * **Creation**: Draft decision record [Proposed: Talos clusters managed by Omni from a small management cluster](decisions/2026-12-13-kubernetes-platform-and-hardware.md), weighing Talos (Omni, Cluster API, Rancher, talstomize, topf, Terraform) against k3s (CoreOS, MicroOS, Flatcar), with a management/prod/dev cluster split and a hardware plan. Not decided; linked from `clusters/talos-cluster` and `open-questions`.
 * **Update**: `hardware/nodes` lists every bare-metal machine, the platform it runs directly, its CPU, memory, disks and NICs, and how the Proxmox nodes use their disks.
+* **Verification**: The owner signed off on PR 354 (review, 2026-12-13T05:48:02Z): `storage/cephfs`, `security/secret-inventory`, and [Serve CephFS shares over SMB from a samba-container pod on Kubernetes](decisions/2026-12-12-smb-gateway-samba-container-on-kubernetes.md).
 * **Update**: LAN DNS is split: the UniFi gateway answers its own records first and forwards the rest of the domain to k8s-gateway (added 2026-12-13, tested with `dig`), so Talos apps need no hand-made records. An earlier version of `networking/ingress-and-dns` described this before it existed (`networking/ingress-and-dns`).
 * **Verification**: The owner signed off on this text of `networking/ingress-and-dns` in a review of PR 354 (2026-12-13T05:48:02Z), before it moved to its own PR.
 
 ## 2026-12-12
+* **Decision**: SMB shares of CephFS come from the Samba project's samba-server container with sambacc, deployed by Flux in Kubernetes (the Talos worker VMs today) and reaching CephFS through `vfs_ceph_new` as `client.smb`, the way Ceph's smb mgr module does under cephadm. Flatcar was ruled out because no channel's kernel reads aes256k keys ([Serve CephFS shares over SMB from a samba-container pod on Kubernetes](decisions/2026-12-12-smb-gateway-samba-container-on-kubernetes.md)).
+* **Update**: Added the `rook-ceph-pve/samba` app, switched off until its one-time setup is done (`storage/cephfs`, `security/secret-inventory`).
 * **Verification**: The owner signed off on PR 352 (review, 2026-12-12T05:33:56Z): `gitops/flux`, `overview`, `conventions`, `networking/cilium`, `networking/ingress-and-dns`, `networking/lan`, `security/exposure`, `security/identity`, `security/secret-inventory`, `storage/storage-classes`, `hardware/external-services`.
 * **Verification**: The owner verified [One Flux Kustomization per app, shared settings set once](decisions/2026-12-12-flux-kustomization-per-app.md) with a file comment on PR 352 (2026-12-12T05:32:28Z).
 * **Decision**: Keep one Flux Kustomization per app in the Talos cluster, with settings every app shares patched in once by `cluster-apps` ([One Flux Kustomization per app, shared settings set once](decisions/2026-12-12-flux-kustomization-per-app.md)).

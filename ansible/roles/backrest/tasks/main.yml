@@ -1,0 +1,25 @@
+- name: Create /etc/backrest
+  become: true
+  ansible.builtin.file:
+    path: /etc/backrest
+    state: directory
+    owner: root
+    group: root
+    mode: "0700"
+
+# Read only when the container is created: after a change, redeploy the stack in Komodo.
+- name: Write the backup repository's credentials
+  become: true
+  vars:
+    _ssm: >-
+      aws ssm get-parameter --with-decryption --output text --query Parameter.Value
+      --region {{ backrest_aws_region | quote }} --name
+    backrest_s3_access_key_id: "{{ lookup('ansible.builtin.pipe', _ssm ~ ' ' ~ (backrest_s3_access_key_id_parameter | quote)) }}"
+    backrest_s3_secret_access_key: "{{ lookup('ansible.builtin.pipe', _ssm ~ ' ' ~ (backrest_s3_secret_access_key_parameter | quote)) }}"
+  ansible.builtin.template:
+    src: secrets.env
+    dest: /etc/backrest/secrets.env
+    owner: root
+    group: root
+    mode: "0600"
+  no_log: true
