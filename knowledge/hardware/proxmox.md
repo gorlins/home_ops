@@ -3,8 +3,10 @@ type: Platform Component
 title: Proxmox
 description: The Proxmox VE cluster, its Ceph storage, and the Terraform-built VM templates.
 tags: [proxmox, ceph, terraform, iac]
-generated: { by: "process:claude-code", at: "2026-12-11T02:55:00Z" }
-verified: { by: "human:gorlins", at: "2026-11-30T03:42:24Z" }
+generated: { by: "process:claude-code", at: "2026-12-21T02:48:51Z" }
+verified:
+  - { by: "human:gorlins", at: "2026-12-21T02:50:57Z", x-home-ops-via: pr }
+  - { by: "human:gorlins", at: "2026-11-30T03:42:24Z" }
 sources:
   - id: proxmox-tf
     resource: ../../proxmox.tf
@@ -44,6 +46,8 @@ sources:
 - The cluster VMs use the `cluster` bridge.
 - Templates are defined in [`proxmox.tf`](../../proxmox.tf): Ubuntu 20/22/24/26 LTS, Debian 12/13, openSUSE MicroOS.
   A cloud-init vendor snippet installs `qemu-guest-agent`.
+- A VM's `import_from` names the image a rebuild would start from. Terraform ignores changes to it, so a VM upgraded
+  in place is never replaced by an image bump; see the steps below.
 - [`coreos.tf`](../../coreos.tf) can build a Fedora CoreOS image and a test VM, configured from a Butane template in
   [`butane/`](../../butane) that Terraform turns into Ignition and passes as cloud-init vendor data. It is switched off
   (`fcos_enabled = false`) and kept for a possible move of the k3s nodes; what it taught is in `butane/README.md`.
@@ -53,7 +57,22 @@ sources:
   configures RGW only; S3 users and buckets are made by hand or by other roles.
 - Terraform state lives in HCP Terraform (org `soybagel`, workspace `local`). Secrets come from SOPS (see [Secrets](../gitops/secrets.md)).
 
+# Upgrade a VM to a newer Ubuntu release in place
+
+A Terraform-built VM can move to a newer Ubuntu LTS without a rebuild, keeping all its disks
+([decision](../decisions/2026-12-18-vm-image-changes-never-replace.md)).
+
+1. Point the VM's `import_from` in [`proxmox.tf`](../../proxmox.tf) at the new release's template image.
+   `terraform plan` must show no change to the VM; merge and apply.
+2. Back up or snapshot the VM in Proxmox.
+3. On the VM: `sudo apt update && sudo apt full-upgrade`, reboot if asked, then `sudo do-release-upgrade`.
+   LTS-to-LTS upgrades are offered from the new release's first point release (x.04.1).
+4. After the reboot, check `lsb_release -d` and `uname -r`, then run the host's playbook in
+   [`ansible/playbooks`](../../ansible/playbooks), which picks up the new release.
+
 # Decisions
+
+- [A new image never replaces a VM; rebuilds are explicit](../decisions/2026-12-18-vm-image-changes-never-replace.md) (2026-12-18)
 
 ## Float a keepalived VIP across the Proxmox nodes for the web UIs
 
