@@ -2,6 +2,9 @@
 # Rebooting without this would leave it to the cluster's HA shutdown_policy, whose default ('conditional') stops
 # HA VMs on a reboot and starts them again when the node is back, rather than moving them.
 # VMs that aren't HA resources aren't moved; the reboot shuts them down as before.
+# TODO: use a community.proxmox module once one sets node maintenance mode. Proxmox exposes it only through the
+# ha-manager CLI, not the REST API (node-maintenance-set in src/PVE/CLI/ha_manager.pm,
+# https://github.com/proxmox/pve-ha-manager), so no module can yet.
 - name: Enable HA maintenance mode
   ansible.builtin.command: ha-manager crm-command node-maintenance enable {{ pve_upgrade_ha_node }}
   changed_when: true

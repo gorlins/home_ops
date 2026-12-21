@@ -1,5 +1,6 @@
 # Take the node out of HA maintenance mode once it is back and Ceph has recovered. HA then moves the resources it
 # moved off back to this node (upstream default); wait for that, so the next node's drain doesn't overlap it.
+# TODO: use a community.proxmox module once one exists (see ha_drain.yml).
 - name: Disable HA maintenance mode
   ansible.builtin.command: ha-manager crm-command node-maintenance disable {{ pve_upgrade_ha_node }}
   register: pve_upgrade_ha_disable
