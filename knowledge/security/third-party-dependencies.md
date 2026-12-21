@@ -6,10 +6,8 @@ tags: [security, supply-chain, dependencies, renovate]
 status: draft
 generated: { by: "process:claude-code", at: "2026-12-20T19:57:00Z" }
 verified:
+  - { by: "human:gorlins", at: "2026-12-21T01:46:31Z", x-home-ops-via: pr }
   - { by: "human:gorlins", at: "2026-12-20T19:47:22Z", x-home-ops-via: pr }
-  - { by: "human:gorlins", at: "2026-12-20T19:43:43Z", x-home-ops-via: pr }
-  - { by: "human:gorlins", at: "2026-12-20T19:42:13Z", x-home-ops-via: pr }
-  - { by: "human:gorlins", at: "2026-12-20T17:59:31Z", x-home-ops-via: pr }
 sources:
   - id: renovate-config
     resource: ../../.renovaterc.jsonc
