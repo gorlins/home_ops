@@ -38,7 +38,7 @@ description: How this homelab is built and why. Covers hardware, clusters, GitOp
 
 * [Cilium](networking/cilium.md) - CNI, kube-proxy replacement, LoadBalancer IPs
 * [Ingress and DNS](networking/ingress-and-dns.md) - Gateways, Cloudflare tunnel, split DNS, certificates
-* [Remote access](networking/remote-access.md) - Admin laptop away from home: UniFi Teleport, Tailscale as a backup on trial
+* [Remote access](networking/remote-access.md) - Admin laptop away from home through UniFi Teleport
 * [LAN and VLANs](networking/lan.md) - Network segments and how they should be isolated (draft)
 
 # Storage

@@ -60,6 +60,7 @@ When you make a change:
   (e.g. `fix/rook-cephcsi-pin-x86-64-v2`), not a generated or random name. If your environment assigned
   a random branch name, create a meaningful one before pushing.
 - Run `scripts/okf/validate.sh` before pushing. CI runs it too (`OKF Validate`).
+- Label your PRs by hand with the repo's existing `area/*` labels where it helps; no workflow labels them.
 - **This repo is public**, and so are the knowledge bundle, PRs and commit messages. Weaknesses that can be read from the repo
   itself may be documented. Never write live state the repo doesn't show (forwarded ports, actual token scopes, firewall rules,
   firmware versions or patch state, personal details, or where keys and secrets are backed up or stored outside the repo,

@@ -4,7 +4,7 @@ title: External exposure and threat model
 description: What may be reachable from the internet, the LAN and the management plane, the principles for each, and the design-level hardening plan.
 tags: [security, exposure, threat-model, cloudflare, network]
 status: draft
-generated: { by: "process:claude-code", at: "2026-12-20T19:39:09Z" }
+generated: { by: "process:claude-code", at: "2026-12-20T14:54:06Z" }
 verified:
   - { by: "human:gorlins", at: "2026-12-20T19:37:36Z", x-home-ops-via: pr }
   - { by: "human:gorlins", at: "2026-12-12T05:33:56Z", x-home-ops-via: pr }
@@ -96,7 +96,7 @@ Everything else is attached to `envoy-internal` (or Traefik) and served only on 
 | Omni, Dex for Omni, Docker hosts | Admin devices only |
 
 Admin devices away from home count as admin devices only over the VPN ([Remote access](../networking/remote-access.md)):
-what the Teleport network may reach is set in the gateway's firewall, and for Tailscale by the tailnet policy in [`tailscale.tf`](../../tailscale.tf).
+what the Teleport network may reach is set in the gateway's firewall.
 
 # Findings from config (2026-12 review)
 

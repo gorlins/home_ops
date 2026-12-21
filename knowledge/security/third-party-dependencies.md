@@ -4,9 +4,10 @@ title: Unofficial and single-maintainer dependencies
 description: Charts, images, tools and providers that come from a third party or a one-person project instead of the official route, why each is used, and the way off it.
 tags: [security, supply-chain, dependencies, renovate]
 status: draft
-generated: { by: "process:claude-code", at: "2026-12-20T17:55:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-20T19:57:00Z" }
 verified:
-  - { by: "human:gorlins", at: "2026-12-20T17:59:31Z", x-home-ops-via: pr }
+  - { by: "human:gorlins", at: "2026-12-21T01:46:31Z", x-home-ops-via: pr }
+  - { by: "human:gorlins", at: "2026-12-20T19:47:22Z", x-home-ops-via: pr }
 sources:
   - id: renovate-config
     resource: ../../.renovaterc.jsonc
@@ -42,8 +43,6 @@ The software is official; the package around it isn't.
 
 | What | Where | Why it's used | Way off it |
 |---|---|---|---|
-| `ghcr.io/home-operations/charts-mirror` (metrics-server, external-dns) | [metrics-server](../../kubernetes/apps/kube-system/metrics-server/ocirepository.yaml), [cloudflare-dns](../../kubernetes/apps/network/cloudflare-dns/ocirepository.yaml) | Inherited from the cluster template. Upstream (kubernetes-sigs) publishes these charts only as classic HTTP Helm repos, and the mirror re-publishes them as OCI so every app looks the same. | **Easy, recommended.** Switch to a `HelmRepository` on the upstream URL, as Longhorn, Rook and CloudNativePG already do. |
-| `home-operations/k8s-sidecar` image | Grafana, Loki and Gatus sidecars | Inherited from the template; a rebuild of `kiwigrid/k8s-sidecar`, which is what the Grafana and Loki charts use by default. | **Easy.** Drop the image override in Grafana and Loki to get the chart's default; point Gatus at the kiwigrid image. |
 | `bjw-s-labs` `app-template` chart | [Gatus](../../kubernetes/apps/observability/gatus), [cloudflare-tunnel](../../kubernetes/apps/network/cloudflare-tunnel), [samba](../../kubernetes/apps/rook-ceph-pve/samba) | None of these apps had a chart that fit, and the Flux decision is Helm-first ([Flux](../gitops/flux.md)). One generic chart, mostly by one maintainer, very widely used in home-ops repos. | Per app: an upstream chart if one now fits (Cloudflare publishes its own tunnel charts), otherwise plain manifests in a Flux `Kustomization`. Revisit if the chart stalls. |
 | `piraeusdatastore` snapshot-controller chart | [snapshot-controller](../../kubernetes/apps/kube-system/snapshot-controller/ocirepository.yaml) | Upstream (`kubernetes-csi/external-snapshotter`) ships kustomize manifests, not a chart. Piraeus (LINBIT) maintains the de-facto chart. | A Flux `GitRepository` + `Kustomization` on upstream's tagged manifests. Low urgency. |
 | `k8s-gateway` chart and image | [k8s-gateway](../../kubernetes/apps/network/k8s-gateway) | Split DNS for the internal gateway ([Ingress and DNS](../networking/ingress-and-dns.md)). The original `ori-edge/k8s_gateway` is abandoned; this is the community fork it points to, run by a small group. | external-dns writing to the LAN's own DNS server (it already runs for Cloudflare), which also removes a DNS hop inside the cluster. |
@@ -60,8 +59,8 @@ The software is official; the package around it isn't.
 | `carlpett/sops` Terraform provider | [`proxmox.tf`](../../proxmox.tf) | Reads `*.enc.yaml` secrets. One maintainer. | Read the same secrets from AWS Parameter Store with the `hashicorp/aws` provider already in use, in line with [internet credentials in Parameter Store](../decisions/2026-12-12-internet-credentials-in-aws-parameter-store.md). |
 | `poseidon/ct` Terraform provider | [`coreos.tf`](../../coreos.tf) | Renders Butane to Ignition for the Fedora CoreOS test VM. One maintainer. | Drop it with the CoreOS test, or render with the official `butane` CLI. |
 | kube-vip | [k3s_server role](../../ansible/roles/k3s_server) | API VIP for the k3s cluster ([k3s cluster](../clusters/k3s-cluster.md)). Official image, small project. | keepalived on the servers, as the Proxmox hosts already use. |
-| GitHub Actions `tj-actions/changed-files`, `mshick/add-pr-comment`, `EndBug/label-sync` | [`.github/workflows`](../../.github/workflows) | Convenience steps in CI. All pinned by digest. `tj-actions/changed-files` was hijacked in March 2025 to leak CI secrets. | Replace `changed-files` with a `git diff` step or `actions/github-script`; the others are optional. CI only: a takeover reaches the repo token, not the clusters directly. |
-| `flux-local` (allenporter) | [`.github/workflows/flux-local.yaml`](../../.github/workflows/flux-local.yaml) | Renders and diffs HelmReleases in CI. One maintainer, pinned by tag, not digest. | `flux build` / `helm template` in a script. Pin by digest meanwhile. |
+| GitHub Action `mshick/add-pr-comment` | [`.github/workflows/flux-local.yaml`](../../.github/workflows/flux-local.yaml) | Posts the flux-local diff on the PR. Pinned by digest. CI only: a takeover reaches the repo token, not the clusters directly. (`tj-actions/changed-files`, hijacked in March 2025, was replaced by a `git diff` step; `EndBug/label-sync` went with the unused PR labeler.) | Optional: `actions/github-script` or `gh` in a `run` step. |
+| `flux-local` (allenporter) | [`.github/workflows/flux-local.yaml`](../../.github/workflows/flux-local.yaml) | Renders and diffs HelmReleases in CI. One maintainer, pinned by digest. | `flux build` / `helm template` in a script. |
 | OKF validator | [`scripts/okf/validate.sh`](../../scripts/okf/validate.sh) | The format's reference validator, fetched at a pinned commit. CI only. | Pinned already; nothing to do. |
 
 # Official, but kept alive by one person or a small team
@@ -79,4 +78,4 @@ The route is the official one; the risk is the project's bus factor. Watch for s
 # Ideas, not decided
 
 - Leave third-party entries above out of Renovate's auto-merge, so a hijacked small upstream needs a human to merge.
-- Pin every image here by digest, including CI's `flux-local`.
+- Pin every image here by digest.
