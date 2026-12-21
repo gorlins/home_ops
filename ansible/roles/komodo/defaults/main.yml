@@ -5,12 +5,18 @@
 komodo_backups_path: backups
 komodo_keys_path: keys
 
-# Secrets, set in SOPS (inventory/host_vars/komodo.sops.yaml). Komodo is LAN-only, so they follow the rule for
-# LAN secrets: encrypted in the repo with the infra key. Required:
+# Secrets, set in SOPS (inventory/host_vars/komodo.sops.yaml). Komodo's UI and API are LAN-only, so these follow the
+# rule for LAN secrets: encrypted in the repo with the infra key. Required:
 komodo_database_password: ""  # Mongo keeps the password it was created with: never change it on its own
 komodo_jwt_secret: ""
-komodo_webhook_secret: ""
 # Optional:
 komodo_init_admin_password: ""  # only used when Core creates its first admin user
 komodo_aws_access_key_id: ""  # AWS builders
 komodo_aws_secret_access_key: ""
+
+# KOMODO_WEBHOOK_SECRET works from the internet, since GitHub's webhook reaches Komodo through the Compose stacks'
+# tunnel (knowledge/decisions/2026-12-21-komodo-gitops-by-webhook.md), so it isn't committed. It is read on the
+# controller from AWS SSM Parameter Store with the admin's own AWS session (`aws` CLI), as the traefik role reads its
+# token, and written only to /etc/komodo/secrets.env. The same value is the GitHub webhook's secret: rotate both together.
+komodo_webhook_secret_parameter: /home-ops/komodo/KOMODO_WEBHOOK_SECRET
+komodo_aws_region: us-east-1  # keep in sync with aws.tf
