@@ -1,49 +1,44 @@
 variable "cluster_name" {
-  description = "A name to provide for the Talos cluster"
+  type = string
+}
+
+variable "endpoint" {
+  description = "Kubernetes API URL, e.g. https://<control plane or VIP>:6443."
   type        = string
 }
 
-variable "talos_version" {
-  type    = string
-  default = "v1.13.9"
+variable "secrets_file" {
+  description = "SOPS-encrypted talosctl gen secrets bundle: the cluster's PKI. Never regenerate it for a running cluster."
+  type        = string
 }
 
-variable "schematic_id" {
-  description = "Default schematic id for nodes, unless overridden"
+variable "config_contract" {
+  description = "Talos config contract: keep it at the version the cluster was created with (bumping it regenerates the config)."
   type        = string
-  default     = null
 }
 
-variable "vip" {
-  description = "VIP address"
+variable "kubernetes_version" {
+  description = "Installed Kubernetes version; changing it runs Talos's upgrade-k8s."
   type        = string
-  default     = null
 }
 
 variable "nodes" {
-  description = "List of node data"
+  description = "Nodes by hostname."
   type = map(object({
-    install_disk = optional(string, "/dev/sda")
-    hostname     = optional(string)
-    schematic_id = optional(string)
-    secureboot   = optional(bool, false)
-    controlplane = optional(bool, false)
+    ip           = string
+    controlplane = bool
+    installer    = string # installer image without its tag, e.g. factory.talos.dev/nocloud-installer-secureboot/<schematic>
     patches      = optional(list(string), [])
-    platform     = optional(string, "metal")
   }))
 }
 
-variable "global_patches" {
-  type    = list(string)
-  default = []
+variable "talos_version" {
+  description = "Talos version of every node (the installer tag). Changing it upgrades the nodes in place."
+  type        = string
 }
 
-variable "controlplane_patches" {
-  type    = list(string)
-  default = []
-}
-
-variable "worker_patches" {
-  type    = list(string)
-  default = []
+variable "patches" {
+  description = "Config patches for every node, on top of Talos's defaults."
+  type        = list(string)
+  default     = []
 }

@@ -156,6 +156,7 @@ variable "network_devices" {
     mtu         = optional(number)
     vlan_id     = optional(number)
     address     = optional(string, "dhcp")
+    gateway     = optional(string) # with a static address
     mac_address = optional(string)
   }))
   default = [{}]

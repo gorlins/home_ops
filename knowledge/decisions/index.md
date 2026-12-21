@@ -40,6 +40,7 @@ How to add one: [Recording decisions](../okf/decision-records.md).
 # Kubernetes
 
 * [Omni runs from Sidero's Helm chart on the management cluster, not as a Komodo stack](2026-12-21-omni-from-sideros-helm-chart.md) - Flux installs Omni and its own Dex from Sidero's Helm chart on the mgmt Talos cluster; stacks/omni retires once that runs.
+* [Terraform builds the mgmt Talos node and owns its config, with the PKI kept out of state](2026-12-21-mgmt-node-in-terraform.md) - The mgmt VM, its Talos config and its upgrades are Terraform resources (siderolabs/talos); the PKI is a SOPS talosctl bundle read ephemerally, never in state; replaces talstomize in the draft.
 
 # Proposed (not yet decided)
 
