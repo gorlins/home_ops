@@ -32,15 +32,14 @@ variable "config_patches" {
   default = []
 }
 
-variable "ip" {
-  description = "The node's static address, set through Proxmox cloud-init (nocloud) so Talos has it before its first config."
-  type        = string
-}
-
 variable "network" {
+  description = <<-EOT
+    The node's subnet and gateway. Its address is the host number equal to its VM ID (knowledge/networking/lan.md),
+    set through Proxmox cloud-init (nocloud) so Talos has it before its first config.
+  EOT
   type = object({
-    prefix_length = number
-    gateway       = string
+    cidr    = string
+    gateway = string
   })
 }
 

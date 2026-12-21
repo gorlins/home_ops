@@ -101,9 +101,8 @@ module "talos_mgmt" {
   config_contract    = "v1.14"
   kubernetes_version = "v1.36.7"
 
-  # Static, from the low (static) range of Cluster Public (knowledge/networking/lan.md).
-  ip      = "10.10.10.120"
-  network = { prefix_length = 24, gateway = "10.10.10.1" }
+  # Cluster Public; the node's address is 10.10.10.<VM ID> (terraform output talos_mgmt_ip).
+  network = { cidr = "10.10.10.0/24", gateway = "10.10.10.1" }
 
   vm = {
     name          = "talos-mgmt"
@@ -123,4 +122,9 @@ module "talos_mgmt" {
     file("talos/patches/controller/cluster.yaml"),
     file("talos/mgmt/patch.yaml"),
   ]
+}
+
+output "talos_mgmt_ip" {
+  description = "The mgmt node's address: MGMT_NODE_IP in clusters/mgmt, and the target of omni.<domain>."
+  value       = module.talos_mgmt.ip
 }

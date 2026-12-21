@@ -16,8 +16,22 @@ terraform {
   }
 }
 
+# The VM ID is the lowest free one at creation, Proxmox's own rule, chosen here rather than by Proxmox because the
+# address derives from it and has to be on the cloud-init drive of the same VM. It's kept once chosen.
+data "proxmox_virtual_environment_vms" "all" {}
+
+resource "terraform_data" "vm_id" {
+  input = min(setsubtract(range(100, 255), data.proxmox_virtual_environment_vms.all.vms[*].vm_id)...)
+
+  lifecycle {
+    ignore_changes = [input]
+  }
+}
+
 locals {
-  endpoint = "https://${var.ip}:6443"
+  vm_id    = terraform_data.vm_id.output
+  ip       = cidrhost(var.network.cidr, local.vm_id)
+  endpoint = "https://${local.ip}:6443"
 
   # talosctl's secrets bundle uses its own key names; the provider wants these.
   bundle = yamldecode(ephemeral.sops_file.secrets.raw)
@@ -73,6 +87,7 @@ module "vm" {
   source      = "../proxmox/vm_from_image"
   node_name   = var.vm.node_name
   name        = var.vm.name
+  vm_id       = local.vm_id
   description = var.vm.description
   tags        = ["talos"]
 
@@ -87,7 +102,7 @@ module "vm" {
 
   network_devices = [{
     bridge  = var.vm.bridge
-    address = "${var.ip}/${var.network.prefix_length}"
+    address = "${local.ip}/${split("/", var.network.cidr)[1]}"
     gateway = var.network.gateway
   }]
   initialization    = true
@@ -109,14 +124,14 @@ ephemeral "talos_machine_configuration" "this" {
 ephemeral "talos_client_configuration" "this" {
   cluster_name    = var.cluster_name
   machine_secrets = local.machine_secrets
-  endpoints       = [var.ip]
-  nodes           = [var.ip]
+  endpoints       = [local.ip]
+  nodes           = [local.ip]
 }
 
 resource "talos_machine" "this" {
   depends_on = [module.vm]
 
-  node                     = var.ip
+  node                     = local.ip
   client_configuration_wo  = ephemeral.talos_client_configuration.this.client_configuration
   machine_configuration_wo = ephemeral.talos_machine_configuration.this.machine_configuration
   # Changing talos_version upgrades the node in place.
@@ -128,7 +143,7 @@ resource "talos_machine" "this" {
 resource "talos_cluster" "this" {
   depends_on = [talos_machine.this]
 
-  node                    = var.ip
+  node                    = local.ip
   client_configuration_wo = ephemeral.talos_client_configuration.this.client_configuration
   kubernetes_version      = var.kubernetes_version
 }
