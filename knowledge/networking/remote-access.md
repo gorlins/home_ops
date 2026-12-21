@@ -3,8 +3,9 @@ type: Platform Component
 title: Remote access
 description: How the admin laptop works away from home as on the LAN, through UniFi Teleport on the gateway; setup and how to test it.
 tags: [network, vpn, unifi, remote-access]
-generated: { by: "process:claude-code", at: "2026-12-20T19:34:20Z" }
+generated: { by: "process:claude-code", at: "2026-12-21T02:02:14Z" }
 verified:
+  - { by: "human:gorlins", at: "2026-12-21T02:03:16Z", x-home-ops-via: pr }
   - { by: "human:gorlins", at: "2026-12-20T19:37:36Z", x-home-ops-via: pr }
 ---
 
@@ -32,4 +33,5 @@ Test only from outside: on the home LAN the laptop's tunnel loops back to its ow
 
 # Decisions
 
+- [Rejected: Tailscale on the Proxmox hosts as a backup](../decisions/2026-12-20-tailscale-backup-rejected.md) (2026-12-20)
 - [Remote admin access through UniFi Teleport](../decisions/2026-12-20-remote-access-through-unifi-teleport.md) (2026-12-20)

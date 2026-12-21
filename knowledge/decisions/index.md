@@ -39,6 +39,7 @@ How to add one: [Recording decisions](../okf/decision-records.md).
 
 # Superseded and rejected
 
+* [Rejected: Tailscale on the Proxmox hosts as a backup to Teleport](2026-12-20-tailscale-backup-rejected.md) - drafted, not adopted: Teleport alone is enough for non-critical remote access.
 * [Superseded: Backrest is a Komodo stack on the NAS, reading its own read-only mounts](2026-12-18-backrest-komodo-stack-with-its-own-mounts.md) - replaced by [Backrest backs up the NAS's own mounts](2026-12-20-backrest-backs-up-the-nas-mounts.md) before `client.backup` was set up.
 * [Superseded: OMV's web UI certificate comes from certbot on the NAS, imported through OMV's RPC](2026-12-18-omv-certificate-from-certbot-on-the-host.md) - replaced by [Traefik on each Docker host](2026-12-18-traefik-on-each-docker-host.md) once Docker apps (Backrest) and OMV's plugins on the NAS needed HTTPS too.
 * [Superseded: Serve CephFS shares over SMB from a samba-container pod on Kubernetes](2026-12-12-smb-gateway-samba-container-on-kubernetes.md) - replaced by [OpenMediaVault on one VM is the NAS](2026-12-17-one-nas-vm-for-shares-and-backups.md) before it was deployed.
