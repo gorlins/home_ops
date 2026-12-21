@@ -1,0 +1,16 @@
+---
+# Omni and its Dex terminate TLS themselves on the mgmt node (no ingress there), both with this certificate.
+# yaml-language-server: $schema=https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/cert-manager.io/certificate_v1.json
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: omni
+spec:
+  secretName: omni-tls
+  dnsNames:
+    - "omni.${SECRET_DOMAIN}"
+  issuerRef:
+    name: letsencrypt-production
+    kind: ClusterIssuer
+  privateKey:
+    algorithm: ECDSA
