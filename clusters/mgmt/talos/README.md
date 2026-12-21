@@ -1,7 +1,7 @@
 # mgmt cluster: Talos
 
-A single-node Talos cluster in a Proxmox HA VM that runs Omni ([`clusters/mgmt`](../../clusters/mgmt)). Terraform
-builds the VM and owns its Talos config, upgrades and bootstrap ([`talos.tf`](../../talos.tf): the VM from [`modules/proxmox/talos_vm`](../../modules/proxmox/talos_vm), the cluster from [`modules/talos_cluster`](../../modules/talos_cluster)), with the
+A single-node Talos cluster in a Proxmox HA VM that runs Omni ([`clusters/mgmt`](..)). Terraform
+builds the VM and owns its Talos config, upgrades and bootstrap ([`talos.tf`](../../../talos.tf): the VM from [`modules/proxmox/talos_vm`](../../../modules/proxmox/talos_vm), the cluster from [`modules/talos_cluster`](../../../modules/talos_cluster)), with the
 `siderolabs/talos` provider. Omni can't manage the cluster it runs on, so this is the one cluster outside it.
 
 The node's address is static, `10.10.10.<VM ID>`; the VM ID is the lowest free one when the VM is created, so read
@@ -19,8 +19,8 @@ decrypts it ephemerally and passes it to the provider through write-only argumen
 the Terraform state. Create it once, before the first apply, and keep a copy backed up offline:
 
 ```sh
-talosctl gen secrets -o talos/mgmt/secrets.enc.yaml
-sops -e -i talos/mgmt/secrets.enc.yaml
+talosctl gen secrets -o clusters/mgmt/talos/secrets.enc.yaml
+sops -e -i clusters/mgmt/talos/secrets.enc.yaml
 ```
 
 Never regenerate it for a running cluster: a new bundle is a new cluster identity.
@@ -31,7 +31,7 @@ talosconfig and kubeconfig aren't stored anywhere. Derive them from the bundle w
 
 ```sh
 IP=$(terraform output -raw talos_mgmt_ip)
-talosctl gen config mgmt https://$IP:6443 --with-secrets <(sops -d talos/mgmt/secrets.enc.yaml) \
+talosctl gen config mgmt https://$IP:6443 --with-secrets <(sops -d clusters/mgmt/talos/secrets.enc.yaml) \
   --output-types talosconfig -o talosconfig
 talosctl --talosconfig talosconfig -e $IP -n $IP kubeconfig
 ```

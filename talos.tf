@@ -90,7 +90,7 @@
 # #   node                 = [for k, v in var.node_data.controlplanes : k][0]
 # # }
 
-# The mgmt cluster: one Talos VM under Proxmox HA that runs Omni (talos/mgmt/README.md, clusters/mgmt).
+# The mgmt cluster: one Talos VM under Proxmox HA that runs Omni (clusters/mgmt/talos/README.md, clusters/mgmt).
 module "talos_mgmt_vm" {
   source      = "./modules/proxmox/talos_vm"
   name        = "talos-mgmt"
@@ -119,7 +119,7 @@ module "talos_mgmt" {
   source       = "./modules/talos_cluster"
   cluster_name = "mgmt"
   endpoint     = "https://${module.talos_mgmt_vm.ip}:6443"
-  secrets_file = "talos/mgmt/secrets.enc.yaml" # created once with talosctl gen secrets (talos/mgmt/README.md)
+  secrets_file = "clusters/mgmt/talos/secrets.enc.yaml" # created once with talosctl gen secrets (clusters/mgmt/talos/README.md)
 
   config_contract    = "v1.14"
   kubernetes_version = "v1.36.7"

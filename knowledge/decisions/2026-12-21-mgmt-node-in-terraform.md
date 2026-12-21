@@ -6,7 +6,7 @@ tags: [decision, talos, terraform, kubernetes, secrets]
 status: stable
 x-home-ops-decided: 2026-12-21
 x-home-ops-confidence: confirmed
-generated: { by: "process:claude-code", at: "2026-12-21T16:44:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-21T16:54:00Z" }
 sources:
   - id: platform-draft
     resource: 2026-12-13-kubernetes-platform-and-hardware.md
@@ -15,7 +15,7 @@ sources:
   - id: talos-cluster
     resource: ../../modules/talos_cluster
   - id: mgmt-talos
-    resource: ../../talos/mgmt
+    resource: ../../clusters/mgmt/talos
   - id: talos-provider-ephemeral
     resource: https://registry.terraform.io/providers/siderolabs/talos/latest/docs/guides/using_ephemeral_resources
     title: Using ephemeral resources in the Talos provider
@@ -44,7 +44,7 @@ configures today's Talos cluster, is archived.
 
 Option 1 (owner, 2026-12-21). Since 0.12 the provider manages a node declaratively: `talos_machine` applies the config and
 upgrades the OS when the installer image changes, and `talos_cluster` bootstraps etcd and runs `upgrade-k8s` when the
-Kubernetes version changes. The PKI is a `talosctl gen secrets` bundle in SOPS (`talos/mgmt/secrets.enc.yaml`, admin key),
+Kubernetes version changes. The PKI is a `talosctl gen secrets` bundle in SOPS (`clusters/mgmt/talos/secrets.enc.yaml`, admin key),
 decrypted by the `sops_file` ephemeral resource; the machine config and the client config are ephemeral resources built
 from it and passed through `*_wo` arguments, so the state holds only hashes. The VM, its config and its upgrades are one
 `terraform apply`, next to the other VMs. The node's static address is set on the VM's cloud-init drive and read by

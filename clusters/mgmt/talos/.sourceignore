@@ -1,0 +1,3 @@
+# The node's Talos PKI and docs are for Terraform and the admin, never for the cluster: keep the whole folder out of
+# Flux's source artifact, so nothing here is reconciled or reaches the cluster.
+*
