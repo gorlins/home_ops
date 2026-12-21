@@ -3,7 +3,7 @@ type: Platform Component
 title: Proxmox
 description: The Proxmox VE cluster, its Ceph storage, and the Terraform-built VM templates.
 tags: [proxmox, ceph, terraform, iac]
-generated: { by: "process:claude-code", at: "2026-12-11T02:55:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-21T11:35:25Z" }
 verified: { by: "human:gorlins", at: "2026-11-30T03:42:24Z" }
 sources:
   - id: proxmox-tf
@@ -51,9 +51,12 @@ sources:
   ([`ansible/roles/pve_ceph/README.md`](../../ansible/roles/pve_ceph/README.md)): one radosgw per node on localhost, served over
   TLS by the node's nginx on port 7443 (`https://ceph.<domain>:7443` through the VIP). The role
   configures RGW only; S3 users and buckets are made by hand or by other roles.
-- Terraform state lives in HCP Terraform (org `soybagel`, workspace `local`). Secrets come from SOPS (see [Secrets](../gitops/secrets.md)).
+- Terraform state is in a versioned bucket on that RGW, with an encrypted off-site copy ([Terraform state](terraform-state.md)).
+  Secrets come from SOPS (see [Secrets](../gitops/secrets.md)).
 
 # Decisions
+
+- [Terraform state in Ceph RGW, with an encrypted off-site copy](../decisions/2026-12-21-terraform-state-in-ceph-rgw.md) (2026-12-21)
 
 ## Float a keepalived VIP across the Proxmox nodes for the web UIs
 

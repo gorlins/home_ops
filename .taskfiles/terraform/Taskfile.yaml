@@ -1,0 +1,22 @@
+---
+# yaml-language-server: $schema=https://taskfile.dev/schema.json
+version: '3'
+
+tasks:
+
+  apply:
+    desc: terraform apply, then back up the state off-site [extra args after --]
+    dir: '{{.ROOT_DIR}}'
+    cmds:
+      # defer: a failed apply can still have written part of its changes to state.
+      - defer: { task: backup-state }
+      - terraform apply {{.CLI_ARGS}}
+    preconditions:
+      - which terraform sops yq aws
+
+  backup-state:
+    desc: Save an encrypted copy of the Terraform state locally and off-site
+    dir: '{{.ROOT_DIR}}'
+    cmd: '{{.SCRIPTS_DIR}}/terraform/backup-state.sh'
+    preconditions:
+      - which terraform sops yq aws
