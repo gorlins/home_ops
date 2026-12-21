@@ -30,10 +30,11 @@ ansible-playbook ansible/playbooks/site.yml --limit omv      # one host
 
 | Playbook | What |
 |----------|------|
-| `playbooks/site.yml` | Everything: `proxmox.yml`, then `ceph.yml`, then `vms.yml` |
+| `playbooks/site.yml` | Everything: `proxmox.yml`, `ceph.yml`, `vms.yml`, then `komodo.yml` |
 | `playbooks/proxmox.yml` | Proxmox nodes (`pve`) and the backup server (`pbs`) |
 | `playbooks/ceph.yml` | Ceph extras on the Proxmox nodes (`pve_ceph`): the dashboard and RGW. Run after `proxmox.yml`, which sets up nginx |
-| `playbooks/vms.yml` | The VMs, one play per host or host group: base setup on every Debian/Ubuntu VM, Komodo Core on `komodo`, Komodo agents (Docker, Periphery, Traefik's files), Nextcloud AIO, and the OpenMediaVault NAS (`omv`) |
+| `playbooks/vms.yml` | The VMs: base setup on every Debian/Ubuntu VM (`qemu_vm`, `common`), Nextcloud AIO's Caddy, and the OpenMediaVault NAS (`cephfs_client`, `omv`, `backrest`, on `omv`) |
+| `playbooks/komodo.yml` | Komodo as one layer across its VMs: Core on `komodo`, Periphery as a systemd service on `komodo_agents` (VMs tagged `komodo-agent`, plus `omv`), Traefik's files (`traefik`) on all of them, and Docker (`docker`, `docker_data_disk` on VMs tagged `docker-data`) except on `omv`, whose Docker comes from OMV |
 | `playbooks/update_all.yml` | `apt full-upgrade` one host at a time, rebooting where needed. Proxmox nodes go first (`pve_upgrade`) and wait for Ceph. Not in `site.yml`: it reboots hosts, so run it on purpose |
 | `playbooks/k3s/` | The k3s cluster |
 
@@ -102,7 +103,7 @@ does, for the Cloudflare DNS token.
 
 ## OpenMediaVault and HTTPS
 
-The NAS (`omv`, its own play in `vms.yml`) serves its web UIs through the host's Traefik (`stacks/traefik`, deployed by
+The NAS (`omv`, named in `vms.yml` and `komodo.yml`) serves its web UIs through the host's Traefik (`stacks/traefik`, deployed by
 Komodo), which holds a wildcard certificate. `roles/omv` moves OMV's own UI to plain HTTP on port 8000 behind it, and
 `roles/traefik` writes the per-host files: the Cloudflare token and the routes to OMV and its plugins
 ([why](../knowledge/decisions/2026-12-18-traefik-on-each-docker-host.md)). The earlier certbot role and its hook into

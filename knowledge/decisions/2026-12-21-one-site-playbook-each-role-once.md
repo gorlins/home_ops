@@ -6,14 +6,14 @@ tags: [decision, ansible]
 status: stable
 x-home-ops-decided: 2026-12-21
 x-home-ops-confidence: confirmed
-generated: { by: "process:claude-code", at: "2026-12-21T02:13:43Z" }
+generated: { by: "process:claude-code", at: "2026-12-21T11:36:57Z" }
 sources:
   - id: topic
     resource: ../hardware/ansible.md
   - id: site
     resource: ../../ansible/playbooks/site.yml
-  - id: vms
-    resource: ../../ansible/playbooks/vms.yml
+  - id: komodo
+    resource: ../../ansible/playbooks/komodo.yml
 ---
 
 # Context and problem
@@ -34,29 +34,33 @@ duplicated, whether through dependencies or by a host being given a role in more
 # Considered options
 
 1. **`site.yml` imports the per-layer playbooks; plays stay by host or host group**, over host patterns that exclude
-   each other wherever they share a role; no meta dependencies on shared roles.
+   each other wherever they share a role; no meta dependencies on shared roles. Komodo keeps its own playbook.
 2. **One play per role** (by service), each listing the hosts that need it. Duplicates are impossible by construction.
 3. **Keep meta dependencies** and rely on Ansible's de-duplication, merging everything into one play so it applies.
+4. **As option 1, with `komodo.yml` folded into `vms.yml`** as host-group plays.
 
 # Outcome
 
-Option 1 (agent, from the owner's ask). It keeps [playbooks by host or host group](2026-12-18-playbooks-per-host-or-host-group.md)
-and its cluster exception: `proxmox.yml` and `ceph.yml` still run on their own, and `site.yml` only imports them in order.
-`komodo.yml` is folded into `vms.yml` as host-group plays (Komodo Core, Komodo agents, OMV), so each host's plays list
-everything it runs, Docker included. `omv` gets Periphery and Traefik's files in its own play, after the `omv` role
-frees ports 80 and 443. `update_all.yml` stays out of `site.yml`: it reboots hosts, an operation rather than
-configuration. The k3s playbooks are left alone.
+Option 1 (the owner, in review of PR 409). It keeps [playbooks by host or host group](2026-12-18-playbooks-per-host-or-host-group.md)
+and its cluster exception: `proxmox.yml` and `ceph.yml` still run on their own, and `site.yml` only imports them in order,
+then `vms.yml`, then `komodo.yml`. Komodo spans its VMs much like a cluster, so it stays one playbook managed as a
+layer, the way the cluster exception treats Proxmox and Ceph: Core on `komodo`, the agents, and `omv`'s Periphery,
+each host in exactly one of its plays, each listing Docker and Traefik's files where they come from Ansible. `vms.yml`
+runs first so that on `omv` the `omv` role frees ports 80 and 443 before Traefik takes them. `update_all.yml` stays out
+of `site.yml`: it reboots hosts, an operation rather than configuration. The k3s playbooks are left alone.
 
-Option 2 would reverse the host-group decision and lose per-host ordering. Option 3 hides what a host runs inside role
-metadata, and a `when` on a dependency (as `komodo_periphery` had) still lets another play apply the role.
+Option 4, the first draft of PR 409, made each host's plays complete in one file, but the owner found Komodo useful as
+a playbook of its own. Option 2 would reverse the host-group decision and lose per-host ordering. Option 3 hides what a
+host runs inside role metadata, and a `when` on a dependency (as `komodo_periphery` had) still lets another play apply
+the role.
 
 # Consequences
 
 - Good: `ansible-playbook ansible/playbooks/site.yml` converges every host; `--limit` narrows it to one.
-- Good: a host's roles are all visible in the plays that name it.
+- Good: a host's roles are all visible in the plays that name it, in `vms.yml` and `komodo.yml`.
 - Bad: a role shared by disjoint groups is still listed in each of their plays, and the patterns must keep excluding
   each other (`komodo_agents:!komodo:!omv`) as hosts are added.
-- `komodo_periphery_install_docker` is gone: a play either lists `docker`, or the host brings its own Docker, and
+- `komodo_periphery_install_docker` is gone: a play either lists `docker`, or the host brings its own Docker (`omv`), and
   `komodo_periphery` and `traefik` refuse to run without it.
 
 # Confirmation

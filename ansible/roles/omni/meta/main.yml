@@ -1,6 +1,6 @@
 ---
 # Docker isn't a dependency: the play that runs omni lists the docker role, so no host gets it twice
-# (ansible/playbooks/vms.yml). The partition is omni's own disk.
+# (ansible/playbooks/komodo.yml). The partition is omni's own disk.
 dependencies:
   - role: partition
     name: Mount omni data directory

@@ -11,7 +11,7 @@ Plans, repositories and users are set in Backrest's UI.
 3. Make a B2 application key limited to the backup bucket, and set the bucket's lifecycle to "Keep only the last
    version" (restic's s3 backend only hides deleted files, so B2 would otherwise keep them). Store the key's ID and
    secret in Parameter Store under the names in the `backrest` role's defaults.
-4. Run `vms.yml` with `--limit omv`; Komodo deploys the Stack from
+4. Run `vms.yml` and then `komodo.yml` with `--limit omv` (or `site.yml`); Komodo deploys the Stack from
    [`stacks/komodo.toml`](../komodo.toml).
 5. In Backrest, add the repository:
    - URI `s3:https://s3.<region>.backblazeb2.com/<bucket>/<path>`: B2's S3-compatible API, not restic's native `b2:`

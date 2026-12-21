@@ -11,13 +11,13 @@ DNS-01. Why: [decision](../../knowledge/decisions/2026-12-18-traefik-on-each-doc
 
 ## Adding a host
 
-1. Run `ansible-playbook ansible/playbooks/vms.yml --limit <host>` with an AWS session. If the host still runs the Traefik that the old
+1. Run `ansible-playbook ansible/playbooks/komodo.yml --limit <host>` with an AWS session. If the host still runs the Traefik that the old
    `home_server` repo deployed from `/etc/traefik`, the role stops it and deletes its files, so the host's apps are
    offline until step 2. Take the host out of `home_server`'s `traefik` play, or a rerun there brings it back.
 2. Add a `traefik-<host>` Stack to [`stacks/komodo.toml`](../komodo.toml).
 3. Give each app a LAN DNS record pointing at the host.
 
-On `omv`, the same play's `omv` role first moves OMV's own UI off 80/443 to plain HTTP on 8000, so it is at
+On `omv`, the `omv` role in `vms.yml` (run it first) moves OMV's own UI off 80/443 to plain HTTP on 8000, so it is at
 `http://omv.<domain>:8000` until Traefik is deployed (and whenever Traefik is down).
 
 After rotating the Cloudflare token: rerun step 1, then redeploy the Stack (Traefik reads the token only at start).

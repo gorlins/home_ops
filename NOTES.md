@@ -121,7 +121,7 @@ cat age.flux.key | kubectl create secret generic sops-age --namespace=flux-syste
 
 Every Docker host keeps Docker's data directory on its own disk (serial and label `docker-data`), so it can be handed to
 a rebuilt VM. The AIO readme recommends this for keeping the installation on a separate drive. The `docker_data_disk`
-role (`vms.yml`, VMs tagged `docker-data`) formats a blank disk and mounts it at `/var/lib/docker`.
+role (`komodo.yml`, VMs tagged `docker-data`) formats a blank disk and mounts it at `/var/lib/docker`.
 
 First give the VM the disk and the `docker-data` tag. A Terraform VM has both in `proxmox.tf`: `terraform plan` must show
 it updated in place, never replaced. For a hand-built VM, tag it in the Proxmox UI and add the disk on a Proxmox node:
@@ -132,9 +132,9 @@ Then, one host at a time (for Nextcloud AIO, stop its containers in the AIO inte
 ```sh
 sudo systemctl stop docker.socket docker.service                 # 1. stop Docker
 sudo mv /var/lib/docker /var/lib/docker.pre-disk                   # 2. set the old data aside
-ansible-playbook ansible/playbooks/vms.yml --limit <vm> --tags docker_data_disk --skip-tags docker_start  # 3. mount
+ansible-playbook ansible/playbooks/komodo.yml --limit <vm> --tags docker_data_disk --skip-tags docker_start  # 3. mount
 sudo rsync -aHAXS --numeric-ids /var/lib/docker.pre-disk/ /var/lib/docker/   # 4. copy the data onto it
-ansible-playbook ansible/playbooks/vms.yml --limit <vm>            # 5. (from the repo) starts Docker; then the containers
+ansible-playbook ansible/playbooks/komodo.yml --limit <vm>         # 5. (from the repo) starts Docker; then the containers
 ```
 
 Step 3 runs only the `docker_data_disk` role, without its last task, which keeps Docker running. Step 5 is the normal run, which starts Docker again. Check the apps; after a day of normal

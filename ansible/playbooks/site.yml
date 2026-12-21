@@ -1,7 +1,7 @@
 # Configure every host Ansible manages, except the k3s cluster (playbooks/k3s/), in dependency order.
 #   ansible-playbook ansible/playbooks/site.yml [--limit <host>] [--check --diff]
 # Needs an AWS session for Parameter Store (traefik, backrest; ansible/README.md). Each playbook below also runs on its
-# own. Every host gets each role once: no role is applied by two plays to the same host (see vms.yml).
+# own. Every host gets each role once: no role is applied by two plays to the same host.
 #
 # update_all.yml isn't here: it upgrades packages and reboots hosts, which is an operation to run on purpose, not
 # configuration to converge.
@@ -15,3 +15,6 @@
 
 - name: Proxmox VMs
   ansible.builtin.import_playbook: vms.yml
+
+- name: Komodo, its Docker hosts and Traefik
+  ansible.builtin.import_playbook: komodo.yml
