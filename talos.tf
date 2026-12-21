@@ -108,13 +108,16 @@ module "talos_mgmt_vm" {
 
   cpu_cores     = 4
   memory        = 8192
-  boot_disk_gib = 64
+  boot_disk_gib = 32
+  # Omni's state (clusters/mgmt/omni/omni/volume.yaml), apart from Talos's own disk so a reset or reinstall keeps it.
+  additional_disks = { scsi1 = { size = 32, serial = "omni-data" } }
 
   # The address is 10.10.10.<VM ID> (terraform output talos_mgmt_ip).
   networks = [{ bridge = local.cluster_bridge, cidr = "10.10.10.0/24", gateway = "10.10.10.1" }]
 
   talos_version = local.talos_mgmt_version # first boot only
-  # Only the Proxmox guest agent; nothing of prod's proxmox_vm schematic (storage tools for Longhorn) is needed here.
+  # Only the Proxmox guest agent. Prod's storage extensions (iscsi-tools, util-linux-tools) serve Longhorn, which mgmt
+  # doesn't run: its one volume is a static local one.
   schematic = yamlencode({
     customization = { systemExtensions = { officialExtensions = ["siderolabs/qemu-guest-agent"] } }
   })
@@ -135,6 +138,14 @@ module "talos_mgmt" {
       ip           = module.talos_mgmt_vm.ip
       controlplane = true
       installer    = module.talos_mgmt_vm.installer
+      # The data disk above, mounted at /var/mnt/omni.
+      patches = [yamlencode({
+        apiVersion   = "v1alpha1"
+        kind         = "UserVolumeConfig"
+        name         = "omni"
+        provisioning = { diskSelector = { match = "disk.serial == \"omni-data\"" }, grow = true }
+        filesystem   = { type = "xfs" }
+      })]
     }
   }
   # One node: it is the control plane and runs the workloads. Talos defaults otherwise.
