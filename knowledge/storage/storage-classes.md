@@ -3,7 +3,7 @@ type: Platform Component
 title: Storage classes
 description: The storage classes on the Talos cluster (ceph-rbd from Proxmox Ceph, Longhorn, local-path), the principles for choosing between them, and the known gaps.
 tags: [storage, ceph, rook, longhorn]
-generated: { by: "process:claude-code", at: "2026-12-21T13:55:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-21T15:40:00Z" }
 verified:
   - { by: "human:gorlins", at: "2026-12-21T15:27:00Z", x-home-ops-via: pr }
   - { by: "human:gorlins", at: "2026-12-14T22:41:48Z", x-home-ops-via: pr }
@@ -34,6 +34,9 @@ sources:
   important file storage (Paperless, Nextcloud, the NAS shares), especially large data; how it's divided is in [CephFS layout](cephfs.md).
 - **Apps that replicate themselves get plain local disk.**
 
+Which workload goes where on `prod`, and how each gets an off-site copy, is in
+[Ceph for critical data, Longhorn for cluster-local data](../decisions/2026-12-21-storage-split-ceph-critical-longhorn-local.md).
+
 # Current state
 
 | Class | Backend | Use for | Examples |
@@ -62,11 +65,10 @@ To move a PVC between classes, use `korb` (see [`NOTES.md`](../../NOTES.md)).
 - **A Longhorn volume can't be bigger than one disk.** Ceph can spread a volume across disks.
 - **Proxmox-managed Ceph is awkward**: it doesn't work well with the Ceph dashboard, and Proxmox has no tooling for S3 (RGW).
   The `pve_ceph` Ansible role sets RGW up itself (see [Proxmox](../hardware/proxmox.md)).
-- The storage plan is a draft: [Ceph for critical data, Longhorn for cluster-local data](../decisions/2026-12-21-storage-split-ceph-critical-longhorn-local.md).
 
 # Decisions
 
-- [Proposed: Ceph for critical data, Longhorn for cluster-local data](../decisions/2026-12-21-storage-split-ceph-critical-longhorn-local.md) (draft, 2026-12-21)
+- [Ceph for critical data, Longhorn for cluster-local data](../decisions/2026-12-21-storage-split-ceph-critical-longhorn-local.md) (2026-12-21)
 - [Longhorn backs up only volumes that opt in](../decisions/2026-12-14-longhorn-backups-opt-in.md) (2026-12-14)
 
 ## Use the hypervisor's Ceph instead of running Ceph in the cluster

@@ -1,12 +1,12 @@
 ---
 type: Decision
-title: "Proposed: Ceph for critical data, Longhorn for cluster-local data"
-description: "Draft: prod keeps Kubernetes off Proxmox Ceph except for critical or large data; Longhorn on each worker's NVMe and bare-metal disks is the default class; open choices per workload (Gitea, CloudNativePG, Immich, observability, off-site copies)."
+title: "Ceph for critical data, Longhorn for cluster-local data"
+description: "Kubernetes uses Proxmox Ceph only for critical or large data (Immich, on a CephFS subvolume); Longhorn on each worker's NVMe and bare-metal disks is the default class; Gitea's repos back up to B2 through Longhorn; databases stay on local-path; everything not rebuildable has one off-site copy."
 tags: [decision, storage, ceph, longhorn, backup]
-status: draft
+status: stable
 x-home-ops-decided: 2026-12-21
 x-home-ops-confidence: confirmed
-generated: { by: "process:claude-code", at: "2026-12-21T13:55:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-21T15:40:00Z" }
 verified:
   - { by: "human:gorlins", at: "2026-12-21T15:27:00Z", x-home-ops-via: pr }
 sources:
@@ -65,7 +65,7 @@ wherever possible. Gitea is the uncertain case: Longhorn with Longhorn backups t
 
 # Outcome
 
-Proposed: option 1. Option 2 couples the cluster to Ceph for data that doesn't need it and spends scarce Ceph capacity
+Option 1. Option 2 couples the cluster to Ceph for data that doesn't need it and spends scarce Ceph capacity
 on data that can be rebuilt. Option 3 puts the most valuable data on the storage with the weakest integrity checks and
 caps it at one disk.
 
@@ -77,30 +77,30 @@ caps it at one disk.
 | `local-path` | Same disks (`data` user volume) | Apps that replicate themselves (CloudNativePG) | The app's own tool (barman-cloud) |
 | `ceph-rbd` / CephFS | Proxmox Ceph | Critical or large data that must not be lost or outgrows one disk | See open choice 4 |
 
-**Open choices, with recommendations.** Each is the owner's to make; the record moves to `stable` once they are.
+**Per workload.** Each choice below was proposed in PR 416 and adopted by the owner as written (2026-12-21).
 
-1. **Observability (Prometheus, Loki, Alertmanager).** Recommend: `longhorn`, never backed up. All of it can be lost
+1. **Observability (Prometheus, Loki, Alertmanager).** `longhorn`, never backed up. All of it can be lost
    without harm and it must keep working when Ceph is down, since it is what shows Ceph is down. Alternative: a
    single-replica Longhorn class for rebuildable data, to save NVMe space; not worth a second class until space is tight.
-2. **CloudNativePG.** Recommend: keep `local-path` (existing decision in [Storage classes](../storage/storage-classes.md)).
+2. **CloudNativePG.** Keep `local-path` (existing decision in [Storage classes](../storage/storage-classes.md)).
    CloudNativePG already keeps 3 replicas and barman-cloud sends WAL and base backups to B2, so neither Ceph nor Longhorn
    replication adds anything. Longhorn `strict-local` single-replica is the alternative if Longhorn's snapshots or UI
    turn out to be wanted.
-3. **Gitea's repositories.** Recommend: `longhorn`, opted into the `backup` group (and `default`, to keep snapshots).
+3. **Gitea's repositories.** `longhorn`, opted into the `backup` group (and `default`, to keep snapshots).
    The data is small; Gitea keeps working through a Ceph outage; B2 gives the off-site copy it lacks today; the
    database already restores from B2 on its own. Ceph's advantage is scrubbing and surviving the loss of the whole
    cluster without a restore, which matters less for a few private repos that also live on the machines that push to
    them. Alternative: `ceph-rbd`, which still needs its own off-site copy (choice 5).
-4. **Immich's library.** Recommend: stays on Ceph, as the clearest case of critical, large data. Open sub-choice: keep
-   `ceph-rbd` or move to a CephFS subvolume in the `csi` group ([CephFS layout](../storage/cephfs.md)). CephFS is
-   recommended, because the NAS's Backrest could then copy it to B2 like the other shares, which RBD has no path for.
+4. **Immich's library.** Stays on Ceph, as the clearest case of critical, large data, and moves from `ceph-rbd` to a CephFS
+   subvolume in the `csi` group ([CephFS layout](../storage/cephfs.md)), so the NAS's Backrest can copy it to B2 like the
+   other shares; RBD has no such path.
    That needs Talos 1.15 (kernel 7.0) for aes256k mounts.
-5. **What goes to B2.** Recommend the rule: every volume that holds data not rebuildable from git or another source has
+5. **What goes to B2.** The rule: every volume that holds data not rebuildable from git or another source has
    an off-site copy, made by the tool closest to the data. CloudNativePG uses barman-cloud; Longhorn volumes use the
    opt-in `backup` group; CephFS data uses Backrest on the NAS. Rebuildable data (metrics, logs, caches, the Gitea
-   runner's `/data`) has none. A `ceph-rbd` volume needs an answer before it is used for critical data; with choice 4 as
-   recommended, none is. Velero or VolSync are not proposed: they would add a second backup path beside the three above.
-6. **Which disks Longhorn gets.** Recommend: each pinned `prod` worker's NVMe (one Talos user volume shared by Longhorn
+   runner's `/data`) has none. A `ceph-rbd` volume needs an answer before it is used for critical data; with choice 4,
+   none is. Velero and VolSync are not used: they would add a second backup path beside the three above.
+6. **Which disks Longhorn gets.** Each pinned `prod` worker's NVMe (one Talos user volume shared by Longhorn
    and `local-path`, as today), plus local disks on the bare-metal workers (7050 Micro). Not the Ceph OSD SSDs, and not
    disks on Ceph RBD: a Longhorn replica on Ceph would bring back the dependency this split removes.
 
