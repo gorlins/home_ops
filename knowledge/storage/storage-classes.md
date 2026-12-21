@@ -3,7 +3,7 @@ type: Platform Component
 title: Storage classes
 description: The storage classes on the Talos cluster (ceph-rbd from Proxmox Ceph, Longhorn, local-path), the principles for choosing between them, and the known gaps.
 tags: [storage, ceph, rook, longhorn]
-generated: { by: "process:claude-code", at: "2026-12-14T22:40:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-21T13:55:00Z" }
 verified:
   - { by: "human:gorlins", at: "2026-12-14T22:41:48Z", x-home-ops-via: pr }
   - { by: "human:gorlins", at: "2026-12-12T05:33:56Z", x-home-ops-via: pr }
@@ -56,14 +56,17 @@ To move a PVC between classes, use `korb` (see [`NOTES.md`](../../NOTES.md)).
 
 ## Known gaps
 
-- **Longhorn has no bitrot protection** of the kind Ceph's scrubbing gives. That makes me less comfortable trusting it with important data.
+- **Longhorn's bitrot protection is weaker than Ceph's.** `snapshotDataIntegrity: enabled` hashes snapshots and rebuilds a
+  corrupt replica, but data written since the last snapshot isn't checked, and nothing matches Ceph's deep scrub. That makes me
+  less comfortable trusting it with important data.
 - **A Longhorn volume can't be bigger than one disk.** Ceph can spread a volume across disks.
 - **Proxmox-managed Ceph is awkward**: it doesn't work well with the Ceph dashboard, and Proxmox has no tooling for S3 (RGW).
   The `pve_ceph` Ansible role sets RGW up itself (see [Proxmox](../hardware/proxmox.md)).
-- There is **no cohesive storage plan** yet. See [open questions](../open-questions.md).
+- The storage plan is a draft: [Ceph for critical data, Longhorn for cluster-local data](../decisions/2026-12-21-storage-split-ceph-critical-longhorn-local.md).
 
 # Decisions
 
+- [Proposed: Ceph for critical data, Longhorn for cluster-local data](../decisions/2026-12-21-storage-split-ceph-critical-longhorn-local.md) (draft, 2026-12-21)
 - [Longhorn backs up only volumes that opt in](../decisions/2026-12-14-longhorn-backups-opt-in.md) (2026-12-14)
 
 ## Use the hypervisor's Ceph instead of running Ceph in the cluster

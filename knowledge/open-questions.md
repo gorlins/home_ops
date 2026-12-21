@@ -3,7 +3,7 @@ type: Backlog
 title: Open questions and loose ends
 description: Migrations in progress, decisions still to make, and the few facts worth recording.
 tags: [backlog]
-generated: { by: "process:claude-code", at: "2026-12-21T03:31:59Z" }
+generated: { by: "process:claude-code", at: "2026-12-21T13:55:00Z" }
 verified:
   - { by: "human:gorlins", at: "2026-12-21T03:34:08Z", x-home-ops-via: pr }
   - { by: "human:gorlins", at: "2026-12-18T22:22:25Z", x-home-ops-via: pr }
@@ -40,8 +40,8 @@ This bundle doesn't try to document everything: only what is worth knowing later
 - [ ] **Replace talhelper (archived 2026-08-26).** Draft: [Talos clusters managed by Omni from a small management cluster](decisions/2026-12-13-kubernetes-platform-and-hardware.md). Manage Talos with Omni or Terraform (`talos.tf` and `modules/talos_cluster` already exist),
       or drop Talos for k3s. Whatever is picked decides the fate of `stacks/omni` and the Terraform Talos module.
       ([Talos cluster](clusters/talos-cluster.md))
-- [ ] **A cohesive storage plan.** Longhorn lacks bitrot protection and can't span disks. Proxmox-managed Ceph is awkward
-      (Ceph dashboard, S3). In-cluster Rook is blocked on a storage network. ([Storage classes](storage/storage-classes.md))
+- [ ] **The storage split, workload by workload.** Draft: [Ceph for critical data, Longhorn for cluster-local data](decisions/2026-12-21-storage-split-ceph-critical-longhorn-local.md).
+      Open: Gitea's repositories, Immich on RBD or CephFS, CloudNativePG's class, which disks Longhorn gets, the off-site rule.
 - [ ] **Storage network** (10.10.11.0/24, MTU 9000, the Ceph network): commented out on every Talos worker. It's only useful if
       Rook or Longhorn get a dedicated storage NIC, which needs Multus working with Cilium. ([Cilium](networking/cilium.md))
 - [ ] **What the k3s cluster is for.** ([k3s cluster](clusters/k3s-cluster.md))

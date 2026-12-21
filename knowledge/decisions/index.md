@@ -42,6 +42,7 @@ How to add one: [Recording decisions](../okf/decision-records.md).
 # Proposed (not yet decided)
 
 * [Proposed: Talos clusters managed by Omni from a small management cluster](2026-12-13-kubernetes-platform-and-hardware.md) - Draft: a single-node Talos management cluster in a Proxmox HA VM runs Omni, which manages a Talos prod cluster and an on-demand Talos dev cluster; k3s retired; Optiplex back to Proxmox/Ceph; 7050 Micro a bare-metal Talos worker; Mac mini a Proxmox node if it can be, else Pi 4 as a QDevice.
+* [Proposed: Ceph for critical data, Longhorn for cluster-local data](2026-12-21-storage-split-ceph-critical-longhorn-local.md) - Draft: prod keeps Kubernetes off Proxmox Ceph except for critical or large data; Longhorn on each worker's NVMe and bare-metal disks is the default class; open choices per workload (Gitea, CloudNativePG, Immich, observability, off-site copies).
 
 # Superseded and rejected
 
