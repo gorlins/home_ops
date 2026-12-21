@@ -70,7 +70,7 @@ stringData:
 apiVersion: v1
 kind: Secret
 metadata:
-  name: omni-dex
+  name: dex
 stringData:
   OMNI_CLIENT_SECRET: <client secret>
   ADMIN_PASSWORD_HASH: <bcrypt hash>
