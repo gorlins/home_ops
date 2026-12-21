@@ -14,6 +14,10 @@ cephfs_client_mounts:
   # - target: /volumes/apps/backrest/<uuid>
   #   path: /var/mnt/backrest
 
+# Docker on OMV comes from OMV's compose plugin (omv-extras), which owns Docker's apt source; the docker role only
+# checks it is there.
+docker_install: false
+
 # Web UIs on omv outside Docker, served by Traefik on 443 with the wildcard certificate
 # (knowledge/decisions/2026-12-18-traefik-on-each-docker-host.md). Each is set once in OMV's UI to plain HTTP (no
 # certificate selected) on the port below; each name needs a LAN DNS record pointing at omv.
