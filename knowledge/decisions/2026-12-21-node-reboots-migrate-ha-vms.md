@@ -7,6 +7,8 @@ status: stable
 x-home-ops-decided: 2026-12-21
 x-home-ops-confidence: confirmed
 generated: { by: "process:claude-code", at: "2026-12-21T12:58:47Z" }
+verified:
+  - { by: "human:gorlins", at: "2026-12-21T13:15:50Z", x-home-ops-via: pr }
 sources:
   - id: topic
     resource: ../hardware/ansible.md

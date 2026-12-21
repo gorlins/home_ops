@@ -4,7 +4,9 @@ title: Proxmox
 description: The Proxmox VE cluster, its Ceph storage, and the Terraform-built VM templates.
 tags: [proxmox, ceph, terraform, iac]
 generated: { by: "process:claude-code", at: "2026-12-21T12:58:47Z" }
-verified: { by: "human:gorlins", at: "2026-11-30T03:42:24Z" }
+verified:
+  - { by: "human:gorlins", at: "2026-12-21T13:15:50Z", x-home-ops-via: pr }
+  - { by: "human:gorlins", at: "2026-11-30T03:42:24Z" }
 sources:
   - id: proxmox-tf
     resource: ../../proxmox.tf
