@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-12-20
+* **Verification**: The owner signed off on PR 407 (review, 2026-12-21T01:46:31Z): `security/third-party-dependencies`.
 * **Verification**: The owner signed off on PR 403 (review, 2026-12-20T19:43:43Z): `security/third-party-dependencies`.
 * **Verification**: The owner signed off on PR 405 (review, 2026-12-20T19:47:22Z): `security/third-party-dependencies`.
 * **Verification**: The owner signed off on PR 402 (review, 2026-12-20T19:42:13Z): `security/third-party-dependencies`.
