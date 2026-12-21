@@ -7,15 +7,25 @@
     group: root
     mode: "0700"
 
-# Read only when the container is created: after a change, redeploy the stack in Komodo.
-- name: Write restic's environment
-  become: true
-  vars:
+- name: Read restic's environment from Parameter Store
+  ansible.builtin.set_fact:
     backrest_parameters: >-
       {{ lookup('ansible.builtin.pipe',
                 'aws ssm get-parameters-by-path --with-decryption --output json --query Parameters'
                 ~ ' --region ' ~ (backrest_aws_region | quote)
                 ~ ' --path ' ~ (backrest_parameter_path | quote)) | from_json }}
+  no_log: true
+
+# secrets.env single-quotes each value, so Compose takes it literally; a single quote inside would end it early.
+- name: Check no value contains a single quote
+  ansible.builtin.assert:
+    that: backrest_parameters | map(attribute='Value') | select('search', "'") | list | length == 0
+    fail_msg: A parameter under {{ backrest_parameter_path }} contains a single quote, which secrets.env can't hold.
+  no_log: true
+
+# Read only when the container is created: after a change, redeploy the stack in Komodo.
+- name: Write restic's environment
+  become: true
   ansible.builtin.template:
     src: secrets.env
     dest: /etc/backrest/secrets.env
