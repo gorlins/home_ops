@@ -1,12 +1,12 @@
 ---
 type: Decision
 title: One site playbook, and each host gets each role once
-description: "ansible/playbooks/site.yml runs every non-k3s playbook in order; no role pulls in a shared role through meta dependencies, and a role listed in several plays is only in plays whose host patterns exclude each other."
+description: "ansible/playbooks/site.yml runs every non-k3s playbook in order; no role pulls in a shared role through meta dependencies, and plays name their hosts explicitly, without exclusions, so a role listed in several plays is only in plays whose hosts do not overlap."
 tags: [decision, ansible]
 status: stable
 x-home-ops-decided: 2026-12-21
 x-home-ops-confidence: confirmed
-generated: { by: "process:claude-code", at: "2026-12-21T11:37:43Z" }
+generated: { by: "process:claude-code", at: "2026-12-21T11:41:55Z" }
 sources:
   - id: topic
     resource: ../hardware/ansible.md
@@ -33,11 +33,13 @@ duplicated, whether through dependencies or by a host being given a role in more
 
 # Considered options
 
-1. **`site.yml` imports the per-layer playbooks; plays stay by host or host group**, over host patterns that exclude
-   each other wherever they share a role; no meta dependencies on shared roles. Komodo keeps its own playbook.
+1. **`site.yml` imports the per-layer playbooks; plays stay by host or host group**, each naming its hosts explicitly
+   (a host, a static group or a tag group), with no host in two plays that share a role; no meta dependencies on shared
+   roles. Komodo keeps its own playbook.
 2. **One play per role** (by service), each listing the hosts that need it. Duplicates are impossible by construction.
 3. **Keep meta dependencies** and rely on Ansible's de-duplication, merging everything into one play so it applies.
 4. **As option 1, with `komodo.yml` folded into `vms.yml`** as host-group plays.
+5. **As option 1, keeping plays apart with exclusions** such as `komodo_agents:!komodo:!omv`.
 
 # Outcome
 
@@ -50,7 +52,8 @@ each host in exactly one of its plays, each listing Docker and Traefik's files w
 runs first so that on `omv` the `omv` role frees ports 80 and 443 before Traefik takes them. `update_all.yml` stays out
 of `site.yml`: it reboots hosts, an operation rather than configuration. The k3s playbooks are left alone.
 
-Option 4, the first draft of PR 409, made each host's plays complete in one file, but the owner found Komodo useful as
+Option 5, in the second draft, kept plays apart with exclusions; the owner found them fragile, since a pattern written
+for one host goes on matching whatever joins a group later. Option 4, the first draft of PR 409, made each host's plays complete in one file, but the owner found Komodo useful as
 a playbook of its own. Option 2 would reverse the host-group decision and lose per-host ordering. Option 3 hides what a
 host runs inside role metadata, and a `when` on a dependency (as `komodo_periphery` had) still lets another play apply
 the role.
@@ -59,8 +62,10 @@ the role.
 
 - Good: `ansible-playbook ansible/playbooks/site.yml` converges every host; `--limit` narrows it to one.
 - Good: a host's roles are all visible in the plays that name it, in `hosts.yml` and `komodo.yml`.
-- Bad: a role shared by disjoint groups is still listed in each of their plays, and the patterns must keep excluding
-  each other (`komodo_agents:!komodo:!omv`) as hosts are added.
+- Bad: a role shared by disjoint groups is still listed in each of their plays.
+- Bad: nothing enforces the disjointness. In `komodo.yml` the plays target `komodo`, `tag_komodo_agent` and `omv`, so
+  neither `komodo` nor `omv` may carry the `komodo-agent` tag; `omv` stays in the static `komodo_agents` group only for
+  its variables.
 - `komodo_periphery_install_docker` is gone: a play either lists `docker`, or the host brings its own Docker (`omv`), and
   `komodo_periphery` and `traefik` refuse to run without it.
 

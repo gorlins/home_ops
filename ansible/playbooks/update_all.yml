@@ -18,6 +18,6 @@
 # VMs from the Proxmox dynamic inventory, by their OS tag. Hand-built VMs need the tag set in the Proxmox UI
 # and their login in host_vars (see inventory/group_vars/tag_debian.yml).
 - name: Debian and Ubuntu VMs
-  hosts: tag_debian:tag_ubuntu:!microos
+  hosts: tag_debian:tag_ubuntu
   roles:
     - rolling_upgrade

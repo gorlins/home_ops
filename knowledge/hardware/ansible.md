@@ -3,7 +3,7 @@ type: Platform Component
 title: Ansible
 description: How non-Talos hosts are configured with Ansible, and how the inventory combines static bare metal with Proxmox VMs discovered by tag.
 tags: [ansible, inventory, proxmox, iac]
-generated: { by: "process:claude-code", at: "2026-12-21T11:37:43Z" }
+generated: { by: "process:claude-code", at: "2026-12-21T11:41:55Z" }
 verified:
   - { by: "human:gorlins", at: "2026-12-19T01:47:50Z", x-home-ops-via: pr }
   - { by: "human:gorlins", at: "2026-12-19T00:27:25Z", x-home-ops-via: pr }
@@ -40,7 +40,7 @@ playbook per layer (Proxmox, Ceph, k3s)
 | [`ceph.yml`](../../ansible/playbooks/ceph.yml) | Proxmox nodes (run after `proxmox.yml`, which sets up nginx) | `pve_ceph` (dashboard, Ceph RGW) |
 | [`update_all.yml`](../../ansible/playbooks/update_all.yml) | Proxmox nodes, then other bare metal, then `tag_debian`/`tag_ubuntu` VMs | `pve_upgrade`, `rolling_upgrade` |
 | [`hosts.yml`](../../ansible/playbooks/hosts.yml) | Hosts outside any cluster or layer: `tag_debian`/`tag_ubuntu` VMs, `nextcloud-aio`, `omv` | `qemu_vm`, `common`, `nextcloud_aio`, `cephfs_client`, `omv`, `backrest` |
-| [`komodo.yml`](../../ansible/playbooks/komodo.yml) | Komodo as one layer: `komodo`, `komodo_agents` (`tag_komodo_agent` VMs and `omv`) | `docker_data_disk`, `docker` (not on `omv`), `traefik`, `komodo`, `komodo_periphery` |
+| [`komodo.yml`](../../ansible/playbooks/komodo.yml) | Komodo as one layer: `komodo`, `tag_komodo_agent` VMs, `omv` | `docker_data_disk`, `docker` (not on `omv`), `traefik`, `komodo`, `komodo_periphery` |
 | [`k3s/`](../../ansible/playbooks/k3s) | The k3s cluster | see [k3s cluster](../clusters/k3s-cluster.md) |
 
 The roles of the old private Ansible repo are still being moved in, one PR at a time, with their secrets converted to SOPS
@@ -60,8 +60,8 @@ session: `traefik` (the Cloudflare token). `certbot`, the first to do so, was re
   that app's own role (e.g. `omv`), and the host's play composes them.
 - A templated shell script over Python when Python isn't needed.
 - No third-party roles or dependencies that the upstream project doesn't maintain itself.
-- A role doesn't pull in a shared role (such as `docker`) through `meta/main.yml`; the play lists it. A role in
-  more than one play is only in plays whose host patterns exclude each other.
+- A role doesn't pull in a shared role (such as `docker`) through `meta/main.yml`; the play lists it. Plays name
+  their hosts explicitly, without exclusions; a role in more than one play is only in plays whose hosts don't overlap.
 - Variables shared across roles live in `inventory/group_vars/all.yml`, not in one role's defaults.
 
 # Decisions
