@@ -44,12 +44,20 @@ variable "boot_disk_gib" {
   type = number
 }
 
-variable "network" {
-  type = object({
+variable "networks" {
+  description = "NICs in order. With a cidr, a NIC's address is <VM ID> in that subnet; without one, DHCP. The first is the node's address (output ip), so it needs a cidr."
+  type = list(object({
     bridge  = string
-    cidr    = string
-    gateway = string
-  })
+    vlan_id = optional(number)
+    mtu     = optional(number)
+    cidr    = optional(string)
+    gateway = optional(string) # usually only on one NIC
+  }))
+
+  validation {
+    condition     = length(var.networks) > 0 && var.networks[0].cidr != null
+    error_message = "The first NIC needs a cidr: it's the node's address."
+  }
 }
 
 variable "schematic" {

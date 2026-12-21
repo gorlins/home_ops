@@ -3,7 +3,13 @@ output "vm_id" {
 }
 
 output "ip" {
-  value = local.ip
+  description = "The first NIC's address: the node's address for Talos and Kubernetes."
+  value       = local.ips[0]
+}
+
+output "ips" {
+  description = "Each NIC's static address, null where it uses DHCP."
+  value       = local.ips
 }
 
 output "installer_image" {

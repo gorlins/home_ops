@@ -1,8 +1,9 @@
 # A Proxmox VM that boots Talos in maintenance mode, ready for a machine config: an Image Factory image for its
 # schematic, imported into a vm_from_image VM. It knows nothing about clusters (see modules/talos_cluster).
 #
-# The address is static, 10.x.y.<VM ID> (knowledge/networking/lan.md), set on the cloud-init drive: Talos's nocloud
-# image reads it in maintenance mode, so it's known before the first config and needs no DHCP reservation.
+# A NIC with a cidr gets the static address <VM ID> in that subnet (10.x.y.<VM ID>, knowledge/networking/lan.md), set on
+# the cloud-init drive: Talos's nocloud image reads it in maintenance mode, so it's known before the first config and
+# needs no DHCP reservation. A NIC without one uses DHCP.
 
 terraform {
   required_providers {
@@ -30,7 +31,7 @@ resource "terraform_data" "vm_id" {
 
 locals {
   vm_id = terraform_data.vm_id.output
-  ip    = cidrhost(var.network.cidr, local.vm_id)
+  ips   = [for n in var.networks : n.cidr == null ? null : cidrhost(n.cidr, local.vm_id)]
 }
 
 resource "talos_image_factory_schematic" "this" {
@@ -75,11 +76,13 @@ module "vm" {
   memory_floating = null
   boot_disk       = { size = var.boot_disk_gib }
 
-  network_devices = [{
-    bridge  = var.network.bridge
-    address = "${local.ip}/${split("/", var.network.cidr)[1]}"
-    gateway = var.network.gateway
+  network_devices = [for i, n in var.networks : {
+    bridge  = n.bridge
+    vlan_id = n.vlan_id
+    mtu     = n.mtu
+    address = n.cidr == null ? "dhcp" : "${local.ips[i]}/${split("/", n.cidr)[1]}"
+    gateway = n.gateway
   }]
-  initialization    = true  # the cloud-init drive, for the address only
+  initialization    = true  # the cloud-init drive, for the addresses only
   pre_enrolled_keys = false # Talos enrolls its own Secure Boot keys
 }
