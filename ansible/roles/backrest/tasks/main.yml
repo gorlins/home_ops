@@ -8,14 +8,14 @@
     mode: "0700"
 
 # Read only when the container is created: after a change, redeploy the stack in Komodo.
-- name: Write the backup repository's credentials
+- name: Write restic's environment
   become: true
   vars:
-    _ssm: >-
-      aws ssm get-parameter --with-decryption --output text --query Parameter.Value
-      --region {{ backrest_aws_region | quote }} --name
-    backrest_s3_access_key_id: "{{ lookup('ansible.builtin.pipe', _ssm ~ ' ' ~ (backrest_s3_access_key_id_parameter | quote)) }}"
-    backrest_s3_secret_access_key: "{{ lookup('ansible.builtin.pipe', _ssm ~ ' ' ~ (backrest_s3_secret_access_key_parameter | quote)) }}"
+    backrest_parameters: >-
+      {{ lookup('ansible.builtin.pipe',
+                'aws ssm get-parameters-by-path --with-decryption --output json --query Parameters'
+                ~ ' --region ' ~ (backrest_aws_region | quote)
+                ~ ' --path ' ~ (backrest_parameter_path | quote)) | from_json }}
   ansible.builtin.template:
     src: secrets.env
     dest: /etc/backrest/secrets.env

@@ -1,6 +1,6 @@
-# Credentials for the backup repository's S3 API (B2 today; only the repository URI in Backrest names the provider),
-# read from AWS SSM Parameter Store with the admin's AWS session and written only to /etc/backrest/secrets.env.
-# Backrest passes its environment on to restic, so they never enter Backrest's config.
-backrest_s3_access_key_id_parameter: /home-ops/omv/S3_ACCESS_KEY_ID
-backrest_s3_secret_access_key_parameter: /home-ops/omv/S3_SECRET_ACCESS_KEY
+# Every SecureString parameter under this path becomes one variable in Backrest's environment, named after the
+# parameter (e.g. /home-ops/restic/RESTIC_PASSWORD). Backrest passes its environment on to restic, so the repository
+# password and credentials never enter Backrest's config. Read with the admin's AWS session, written only to
+# /etc/backrest/secrets.env. restic's variables: https://restic.readthedocs.io/en/stable/040_backup.html#environment-variables
+backrest_parameter_path: /home-ops/restic
 backrest_aws_region: us-east-1  # keep in sync with aws.tf
