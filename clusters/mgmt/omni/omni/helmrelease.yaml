@@ -79,10 +79,9 @@ spec:
       - name: tls
         mountPath: /tls
         readOnly: true
-    # Omni's own state (embedded etcd, SQLite), on the default storage class: a local volume on the VM's disk, which
-    # lives on Ceph RBD and moves with the VM under Proxmox HA.
+    # Omni's own state (embedded etcd, SQLite), on the node's data disk (volume.yaml).
     persistence:
-      size: 16Gi
+      existingClaim: omni-data
     service:
       # Reached on the node's ports, not through Services.
       wireguard:

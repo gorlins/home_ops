@@ -7,4 +7,5 @@ resources:
   - ./certificate.yaml
   - ./helmrelease.yaml
   - ./ocirepository.yaml
+  - ./volume.yaml
   # TODO: add ./secret.sops.yaml once it exists (see ../README.md, "Secrets").

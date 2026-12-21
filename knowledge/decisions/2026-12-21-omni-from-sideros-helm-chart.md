@@ -6,7 +6,7 @@ tags: [decision, omni, talos, kubernetes, flux]
 status: stable
 x-home-ops-decided: 2026-12-21
 x-home-ops-confidence: confirmed
-generated: { by: "process:claude-code", at: "2026-12-21T11:19:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-21T17:01:00Z" }
 sources:
   - id: platform-draft
     resource: 2026-12-13-kubernetes-platform-and-hardware.md
@@ -50,7 +50,7 @@ and Omni's flags-only Compose config would stay outside Flux.
 
 - Good: Omni upgrades are chart bumps that Renovate can propose; the chart's version tracks Omni's.
 - Good: `mgmt` stays close to Talos defaults: no ingress, LoadBalancer or extra CNI. Omni runs in the host network and
-  serves TLS itself, as the Compose stack did; the cluster only needs cert-manager and a default storage class.
+  serves TLS itself, as the Compose stack did; the cluster only needs cert-manager. Its state is a static local volume on the node's data disk: no storage system.
 - Bad: Omni can't run until `mgmt` exists, so it waits on the VM, its Talos config and Flux bootstrap.
 - Bad: Omni binds ports on the node and its WireGuard interface lives in the node's network namespace; fine on a node
   that only runs Omni. Its name needs a LAN DNS record that doesn't come from `prod`'s k8s-gateway.

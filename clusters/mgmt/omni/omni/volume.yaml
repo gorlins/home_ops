@@ -1,0 +1,38 @@
+---
+# Omni's state on the mgmt node's data disk, which Talos mounts at /var/mnt/omni (UserVolumeConfig `omni` in
+# talos.tf). A static local volume: one node and one claim need no provisioner, Longhorn or Rook. The disk lives on
+# Ceph RBD and moves with the VM under Proxmox HA.
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: omni-data
+spec:
+  capacity:
+    storage: 32Gi
+  accessModes: ["ReadWriteOnce"]
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  claimRef:
+    namespace: omni
+    name: omni-data
+  local:
+    path: /var/mnt/omni
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: kubernetes.io/hostname
+              operator: In
+              values: ["talos-mgmt"]
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: omni-data
+spec:
+  accessModes: ["ReadWriteOnce"]
+  storageClassName: ""
+  volumeName: omni-data
+  resources:
+    requests:
+      storage: 32Gi
