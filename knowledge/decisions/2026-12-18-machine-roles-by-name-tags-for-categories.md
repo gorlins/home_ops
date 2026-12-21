@@ -13,7 +13,7 @@ sources:
   - id: topic
     resource: ../hardware/ansible.md
   - id: vms
-    resource: ../../ansible/playbooks/vms.yml
+    resource: ../../ansible/playbooks/hosts.yml
 ---
 
 # Context and problem

@@ -21,14 +21,27 @@ ansible-playbook ansible/playbooks/k3s/site.yml
 
 ## Playbooks
 
+`playbooks/site.yml` runs every playbook below except `update_all.yml` and `k3s/`, in order. Each also runs on its own.
+
+```bash
+ansible-playbook ansible/playbooks/site.yml --check --diff   # see what would change
+ansible-playbook ansible/playbooks/site.yml --limit omv      # one host
+```
+
 | Playbook | What |
 |----------|------|
+| `playbooks/site.yml` | Everything: `proxmox.yml`, `ceph.yml`, `hosts.yml`, then `komodo.yml` |
 | `playbooks/proxmox.yml` | Proxmox nodes (`pve`) and the backup server (`pbs`) |
 | `playbooks/ceph.yml` | Ceph extras on the Proxmox nodes (`pve_ceph`): the dashboard and RGW. Run after `proxmox.yml`, which sets up nginx |
-| `playbooks/update_all.yml` | `apt full-upgrade` one host at a time, rebooting where needed. Proxmox nodes go first (`pve_upgrade`) and wait for Ceph |
-| `playbooks/vms.yml` | Debian/Ubuntu VMs (`qemu_vm`, `common`), Nextcloud AIO's Caddy, everything on the OpenMediaVault NAS (`cephfs_client`, `omv`, `backrest`, on `omv`), CephFS mounts, and Docker data disks (`docker_data_disk`, hosts tagged `docker-data`) |
-| `playbooks/komodo.yml` | Komodo Core on `komodo`; Periphery as a systemd service on `komodo_agents` (VMs tagged `komodo-agent`, plus `omv`); Traefik's files (`traefik`) on all of them. Both pull in `docker`, except on `omv`, whose Docker comes from OMV |
+| `playbooks/hosts.yml` | Hosts outside any cluster or layer, one play per host or host group: base setup on every Debian/Ubuntu VM (`qemu_vm`, `common`), Nextcloud AIO's Caddy, and the OpenMediaVault NAS (`cephfs_client`, `omv`, `backrest`, on `omv`) |
+| `playbooks/komodo.yml` | Komodo as one layer across its VMs: Core on `komodo`, Periphery as a systemd service on `komodo_agents` (VMs tagged `komodo-agent`, plus `omv`), Traefik's files (`traefik`) and Docker (`docker`, `docker_data_disk` on VMs tagged `docker-data`) on all of them. On `omv`, OMV installs Docker and the `docker` role only checks it (`docker_install: false`) |
+| `playbooks/update_all.yml` | `apt full-upgrade` one host at a time, rebooting where needed. Proxmox nodes go first (`pve_upgrade`) and wait for Ceph. Not in `site.yml`: it reboots hosts, so run it on purpose |
 | `playbooks/k3s/` | The k3s cluster |
+
+No host gets a role twice. Roles don't pull in other roles through `meta/main.yml` dependencies, except `partition`, which a role calls once per disk;
+the play lists every role its hosts need. Each play names its hosts explicitly (a host,
+a static group, or a tag group), without exclusions, and a role listed in more than one play (`docker`, `traefik`,
+`komodo_periphery`) is only in plays whose hosts don't overlap: in `komodo.yml`, `komodo` and `komodo_agents`.
 
 VMs that Terraform builds log in with the cloud-init user and password from `terraform_data_secrets.enc.yaml`
 (`inventory/group_vars/tag_debian.yml`). A VM built by hand gets its `debian` or `ubuntu` tag in the Proxmox UI,
@@ -91,7 +104,7 @@ does, for the Cloudflare DNS token.
 
 ## OpenMediaVault and HTTPS
 
-The NAS (`omv`, named in `vms.yml`) serves its web UIs through the host's Traefik (`stacks/traefik`, deployed by
+The NAS (`omv`, named in `hosts.yml` and `komodo.yml`) serves its web UIs through the host's Traefik (`stacks/traefik`, deployed by
 Komodo), which holds a wildcard certificate. `roles/omv` moves OMV's own UI to plain HTTP on port 8000 behind it, and
 `roles/traefik` writes the per-host files: the Cloudflare token and the routes to OMV and its plugins
 ([why](../knowledge/decisions/2026-12-18-traefik-on-each-docker-host.md)). The earlier certbot role and its hook into
@@ -99,7 +112,7 @@ OMV's certificates were removed; `roles/omv` cleans their leftovers off the host
 
 ## CephFS mounts
 
-`roles/cephfs_client` mounts CephFS from the Proxmox Ceph cluster on VMs tagged `cephfs-client` (`vms.yml`).
+`roles/cephfs_client` mounts CephFS from the Proxmox Ceph cluster on VMs tagged `cephfs-client` (`hosts.yml`).
 Each host mounts as its own cephx user, `client.<hostname>`, unless its vars set `cephfs_client_user`; `client.admin` is refused.
 The key is read from the cluster on every run (`ceph auth print-key`, on the first Proxmox node), so it is never in git.
 Create the user once on a Proxmox node before the first run. These are the caps `ceph fs authorize cephfs client.omv / rw`

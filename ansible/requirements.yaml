@@ -7,7 +7,7 @@ collections:
     version: 2.1.0
   - name: community.docker  # docker_compose_v2 in the komodo roles
     version: 5.4.1
-  - name: community.general  # snap in the docker role
+  - name: community.general  # snap in the docker role, ini_file in the pve_ceph role
     version: 14.1.0
   # Renovate needs a workaround to look this up; see the ansible-galaxy packageRule in .renovaterc.jsonc.
   - name: https://github.com/k3s-io/k3s-ansible.git
@@ -15,5 +15,3 @@ collections:
     version: 1.2.2
   - name: ansible.posix  # mount in the cephfs_client and partition roles
     version: 2.2.2
-  - name: community.general  # ini_file in the pve_ceph role
-    version: 14.1.0

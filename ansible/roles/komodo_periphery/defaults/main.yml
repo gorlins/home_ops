@@ -7,6 +7,3 @@ komodo_periphery_connect_as: "{{ inventory_hostname }}"
 # rebuilt one replaces its old public key in Core, so nothing in /etc/komodo/keys needs keeping. Without it, a rebuilt
 # agent's new key is rejected until it is updated in Core by hand.
 komodo_periphery_onboarding_key: ""
-# Install Docker with the docker role (meta/main.yml). Set false on a host whose Docker comes from elsewhere,
-# such as omv, where OMV's compose plugin installs it; Docker must then already be there.
-komodo_periphery_install_docker: true

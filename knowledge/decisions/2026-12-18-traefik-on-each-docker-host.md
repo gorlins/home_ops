@@ -14,7 +14,7 @@ sources:
   - id: role
     resource: ../../ansible/roles/traefik
   - id: playbook
-    resource: ../../ansible/playbooks/vms.yml
+    resource: ../../ansible/playbooks/hosts.yml
   - id: stack
     resource: ../../stacks/traefik
   - id: topic

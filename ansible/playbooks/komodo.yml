@@ -1,27 +1,40 @@
-# Komodo: Core on the komodo VM, Periphery on every host in komodo_agents (VMs tagged komodo-agent, plus omv).
+# Komodo, managed as one layer across its VMs, like a cluster: Core on komodo, Periphery on every host in
+# komodo_agents (VMs tagged komodo-agent, plus omv), with Docker and Traefik's per-host files on each.
 #   ansible-playbook ansible/playbooks/komodo.yml [--limit <vm>]
-# Komodo Core runs on the komodo VM. Tag any other Docker VM komodo-agent in Proxmox (proxmox.tf) to add Periphery;
-# a VM Terraform doesn't build is named under komodo_agents in inventory/00-static.yml instead.
+# Part of site.yml, after hosts.yml (on omv, the omv role frees ports 80 and 443 before Traefik takes them).
+# Tag any other Docker VM komodo-agent in Proxmox (proxmox.tf) to add Periphery; a VM Terraform doesn't build is named
+# under komodo_agents in inventory/00-static.yml instead.
 # Secrets come from SOPS: host_vars/komodo.sops.yaml for Core, group_vars/komodo_agents.sops.yaml for the agents'
-# onboarding key (see each role's defaults/main.yml and ansible/README.md). Every Docker host also gets Traefik's
-# per-host files, which need an AWS session for Parameter Store.
+# onboarding key (see each role's defaults/main.yml and ansible/README.md). Traefik's files need an AWS session for
+# Parameter Store.
+#
+# Each host is in exactly one play here, so no host gets a role twice, and no role pulls in docker through meta
+# dependencies (knowledge/decisions/2026-12-21-one-site-playbook-each-role-once.md). komodo isn't a komodo agent: Core
+# runs its own Periphery.
 
-- name: Komodo common setup
-  hosts: komodo, komodo_agents
-  roles:
-    - docker_data_disk
-    - docker
-
+# Core, Traefik and Core's local Periphery (in Core's compose project). Ansible deploys Traefik here itself
+# (knowledge/decisions/2026-12-19-ansible-deploys-traefik-on-the-komodo-host.md). First, since agents connect to Core.
 - name: Komodo Core
   hosts: komodo
   roles:
+    - role: docker_data_disk
+      tags: [docker_data_disk]  # NOTES.md, "Move Docker's data directory to its own disk", runs it alone
+    - docker
     - role: traefik
       vars:
         traefik_deploy: true
     - komodo
 
-- name: Komodo Periphery agents
+# Every other host with Periphery: VMs tagged komodo-agent, plus omv (inventory/00-static.yml). Docker goes on its own
+# disk on VMs tagged docker-data; adding the disk and moving existing data are manual: NOTES.md, "Move Docker's data
+# directory to its own disk". On omv, Docker comes from OMV (docker_install: false in its host_vars). Komodo deploys
+# their Traefik stack.
+- name: Komodo agents
   hosts: komodo_agents
   roles:
+    - role: docker_data_disk
+      when: "'tag_docker_data' in group_names"
+      tags: [docker_data_disk]
+    - docker
     - komodo_periphery
     - traefik

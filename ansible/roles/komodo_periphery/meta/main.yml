@@ -1,4 +1,0 @@
-dependencies:
-  # Skipped where something else installs Docker (OMV's compose plugin on omv).
-  - role: docker
-    when: komodo_periphery_install_docker | bool

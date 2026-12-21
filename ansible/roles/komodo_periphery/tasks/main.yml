@@ -2,20 +2,7 @@
 # (https://komo.do/docs/setup/connect-servers#systemd). Does what scripts/setup-periphery.py does,
 # but with a pinned version and a templated config.
 
-- name: Check that Docker is installed
-  ansible.builtin.stat:
-    path: /usr/bin/docker
-  register: komodo_periphery_docker
-  when: not komodo_periphery_install_docker | bool
-
-- name: Refuse to run without Docker
-  ansible.builtin.assert:
-    that: komodo_periphery_docker.stat.exists
-    fail_msg: >-
-      {{ inventory_hostname }} has no Docker and komodo_periphery_install_docker is false.
-      Install Docker first (on OMV: omv-extras, then the compose plugin's Docker install).
-  when: not komodo_periphery_install_docker | bool
-
+# Docker comes from the docker role, which runs before this one in the play.
 - name: Install packages
   become: true
   ansible.builtin.apt:

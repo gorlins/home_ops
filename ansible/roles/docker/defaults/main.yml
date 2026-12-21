@@ -1,0 +1,3 @@
+# Install Docker Engine from Docker's apt repository. Set false on a host whose Docker comes from elsewhere (omv, where
+# OMV's compose plugin installs it); the role then only checks it is there and applies the shared settings.
+docker_install: true

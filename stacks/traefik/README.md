@@ -17,7 +17,7 @@ DNS-01. Why: [decision](../../knowledge/decisions/2026-12-18-traefik-on-each-doc
 2. Add a `traefik-<host>` Stack to [`stacks/komodo.toml`](../komodo.toml).
 3. Give each app a LAN DNS record pointing at the host.
 
-On `omv`, the same play's `omv` role first moves OMV's own UI off 80/443 to plain HTTP on 8000, so it is at
+On `omv`, the `omv` role in `hosts.yml` (run it first) moves OMV's own UI off 80/443 to plain HTTP on 8000, so it is at
 `http://omv.<domain>:8000` until Traefik is deployed (and whenever Traefik is down).
 
 After rotating the Cloudflare token: rerun step 1, then redeploy the Stack (Traefik reads the token only at start).

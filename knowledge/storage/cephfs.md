@@ -13,7 +13,7 @@ sources:
   - id: pve-ceph-role
     resource: ../../ansible/roles/pve_ceph
   - id: vms-playbook
-    resource: ../../ansible/playbooks/vms.yml
+    resource: ../../ansible/playbooks/hosts.yml
   - id: proxmox-tf
     resource: ../../proxmox.tf
   - id: paperless-stack
