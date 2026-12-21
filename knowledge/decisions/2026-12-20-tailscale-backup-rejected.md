@@ -7,6 +7,8 @@ status: deprecated
 x-home-ops-decided: 2026-12-20
 x-home-ops-confidence: confirmed
 generated: { by: "process:claude-code", at: "2026-12-21T02:02:14Z" }
+verified:
+  - { by: "human:gorlins", at: "2026-12-21T02:03:16Z", x-home-ops-via: pr }
 sources:
   - id: topic
     resource: ../networking/remote-access.md

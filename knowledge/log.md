@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-12-20
+* **Verification**: The owner signed off on PR 399 (review, 2026-12-21T02:03:16Z): `networking/remote-access`, [Rejected: Tailscale on the Proxmox hosts as a backup](decisions/2026-12-20-tailscale-backup-rejected.md).
 * **Decision**: [Rejected: Tailscale on the Proxmox hosts as a backup to Teleport](decisions/2026-12-20-tailscale-backup-rejected.md): drafted in PR 399, not adopted; Teleport alone is enough.
 * **Verification**: The owner signed off on PR 407 (review, 2026-12-21T01:46:31Z): `security/third-party-dependencies`.
 * **Verification**: The owner signed off on PR 403 (review, 2026-12-20T19:43:43Z): `security/third-party-dependencies`.

@@ -5,6 +5,7 @@ description: How the admin laptop works away from home as on the LAN, through Un
 tags: [network, vpn, unifi, remote-access]
 generated: { by: "process:claude-code", at: "2026-12-21T02:02:14Z" }
 verified:
+  - { by: "human:gorlins", at: "2026-12-21T02:03:16Z", x-home-ops-via: pr }
   - { by: "human:gorlins", at: "2026-12-20T19:37:36Z", x-home-ops-via: pr }
 ---
 
