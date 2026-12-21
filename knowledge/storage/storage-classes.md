@@ -3,10 +3,10 @@ type: Platform Component
 title: Storage classes
 description: The storage classes on the Talos cluster (ceph-rbd from Proxmox Ceph, Longhorn, local-path), the principles for choosing between them, and the known gaps.
 tags: [storage, ceph, rook, longhorn]
-generated: { by: "process:claude-code", at: "2026-12-21T15:40:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-21T15:33:00Z" }
 verified:
+  - { by: "human:gorlins", at: "2026-12-21T15:34:42Z", x-home-ops-via: pr }
   - { by: "human:gorlins", at: "2026-12-21T15:27:00Z", x-home-ops-via: pr }
-  - { by: "human:gorlins", at: "2026-12-14T22:41:48Z", x-home-ops-via: pr }
 sources:
   - id: rook-ceph-pve
     resource: ../../kubernetes/apps/rook-ceph-pve/rook-ceph-pve/helmrelease.yaml
