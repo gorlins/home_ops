@@ -6,8 +6,8 @@ Plans, repositories and users are set in Backrest's UI.
 ## One-time setup
 
 1. In OMV's UI, install omv-extras, then the compose plugin, and Docker from it.
-2. Create the `backrest` subvolume in the `apps` group, give `client.omv` rw on it, and uncomment its mount in
-   `host_vars/omv.yaml`.
+2. Create the `backrest` subvolume in the `apps` group, give `client.omv` rw on it,
+   and put its path in the `/var/mnt/backrest` mount in `host_vars/omv.yaml`.
 3. Make a B2 application key limited to the backup bucket, and set the bucket's lifecycle to "Keep only the last
    version" (restic's s3 backend only hides deleted files, so B2 would otherwise keep them). Store restic's
    environment in Parameter Store as SecureStrings under `/home-ops/restic/`, one per variable:

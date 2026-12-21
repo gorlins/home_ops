@@ -10,9 +10,8 @@ cephfs_client_mounts:
     path: /var/mnt/shoebox
   - target: /volumes/apps/paperless/f94e44e6-525a-404e-95f7-e43cabe3dedc
     path: /var/mnt/paperless
-  # TODO: uncomment with the subvolume's path once apps/backrest is created (client.omv needs rw on it).
-  # - target: /volumes/apps/backrest/<uuid>
-  #   path: /var/mnt/backrest
+  - target: /volumes/apps/backrest/2b06c83a-49b7-4ee0-836c-d15dedc57656
+    path: /var/mnt/backrest
 
 # Docker on OMV comes from OMV's compose plugin (omv-extras), which owns Docker's apt source; the docker role only
 # checks it is there.
