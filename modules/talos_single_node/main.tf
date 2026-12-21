@@ -48,9 +48,10 @@ resource "talos_image_factory_schematic" "this" {
 }
 
 data "talos_image_factory_urls" "this" {
-  schematic_id      = talos_image_factory_schematic.this.id
-  talos_version     = var.talos_version
-  platform          = "metal"
+  schematic_id  = talos_image_factory_schematic.this.id
+  talos_version = var.talos_version
+  # nocloud reads its network config from the Proxmox cloud-init drive, also in maintenance mode.
+  platform          = "nocloud"
   disk_image_format = "qcow2"
 }
 
@@ -60,7 +61,7 @@ resource "proxmox_download_file" "image" {
   content_type = "import"
   node_name    = var.vm.node_name
   url          = data.talos_image_factory_urls.this.urls.disk_image_secureboot
-  file_name    = "talos-${var.talos_version}-${substr(talos_image_factory_schematic.this.id, 0, 8)}-metal-amd64-secureboot.qcow2"
+  file_name    = "talos-${var.talos_version}-${substr(talos_image_factory_schematic.this.id, 0, 8)}-nocloud-amd64-secureboot.qcow2"
 
   lifecycle {
     # A newer image must not replace the VM it was imported into.
@@ -72,7 +73,6 @@ module "vm" {
   source      = "../proxmox/vm_from_image"
   node_name   = var.vm.node_name
   name        = var.vm.name
-  vm_id       = var.vm.vm_id
   description = var.vm.description
   tags        = ["talos"]
 
@@ -85,8 +85,12 @@ module "vm" {
   memory_floating = null
   boot_disk       = { size = var.vm.boot_disk_gib }
 
-  network_devices   = [{ bridge = var.vm.bridge, mac_address = var.mac_address }]
-  initialization    = false
+  network_devices = [{
+    bridge  = var.vm.bridge
+    address = "${var.ip}/${var.network.prefix_length}"
+    gateway = var.network.gateway
+  }]
+  initialization    = true
   pre_enrolled_keys = false # Talos enrolls its own Secure Boot keys
 }
 

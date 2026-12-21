@@ -4,6 +4,10 @@ A single-node Talos cluster in a Proxmox HA VM that runs Omni ([`clusters/mgmt`]
 builds the VM and owns its Talos config, upgrades and bootstrap (`module "talos_mgmt"` in [`talos.tf`](../../talos.tf), built on [`modules/talos_single_node`](../../modules/talos_single_node)), with the
 `siderolabs/talos` provider. Omni can't manage the cluster it runs on, so this is the one cluster outside it.
 
+The node's address is static: Terraform sets it on the VM's cloud-init drive, and the Image Factory `nocloud` image
+reads it from there before Talos has a config, so nothing depends on a DHCP reservation. The node runs Talos's
+default networking (Flannel, kube-proxy); with one node there is nothing for another CNI to add.
+
 ## Secrets
 
 The cluster's PKI is a `talosctl gen secrets` bundle, SOPS-encrypted with the admin key (`secrets.enc.yaml`). Terraform

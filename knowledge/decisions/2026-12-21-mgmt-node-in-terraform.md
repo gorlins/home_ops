@@ -6,7 +6,7 @@ tags: [decision, talos, terraform, kubernetes, secrets]
 status: stable
 x-home-ops-decided: 2026-12-21
 x-home-ops-confidence: confirmed
-generated: { by: "process:claude-code", at: "2026-12-21T03:52:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-21T11:24:00Z" }
 sources:
   - id: platform-draft
     resource: 2026-12-13-kubernetes-platform-and-hardware.md
@@ -45,7 +45,9 @@ upgrades the OS when the installer image changes, and `talos_cluster` bootstraps
 Kubernetes version changes. The PKI is a `talosctl gen secrets` bundle in SOPS (`talos/mgmt/secrets.enc.yaml`, admin key),
 decrypted by the `sops_file` ephemeral resource; the machine config and the client config are ephemeral resources built
 from it and passed through `*_wo` arguments, so the state holds only hashes. The VM, its config and its upgrades are one
-`terraform apply`, next to the other VMs.
+`terraform apply`, next to the other VMs. The node's static address is set on the VM's cloud-init drive and read by
+Talos's `nocloud` image, so it is declared once in Terraform rather than as a DHCP reservation on the router. The node
+keeps Talos's default networking: on one node another CNI has nothing to add.
 
 talstomize is a one-person project and would be a new tool for one node. Plain `talosctl` isn't declarative: nothing
 notices drift or drives upgrades.

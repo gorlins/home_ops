@@ -126,10 +126,14 @@ resource "proxmox_virtual_environment_vm" "vm" {
 
       vendor_data_file_id = var.vendor_data_file_id
 
-      user_account {
-        username = var.user_account.username
-        password = var.user_account.password
-        keys     = var.user_account.keys
+      # Talos ignores cloud-init users, so VMs without a username get none.
+      dynamic "user_account" {
+        for_each = var.user_account.username != null ? [var.user_account] : []
+        content {
+          username = user_account.value.username
+          password = user_account.value.password
+          keys     = user_account.value.keys
+        }
       }
 
       # dns { # Issues with reapplying empty strings
@@ -143,6 +147,7 @@ resource "proxmox_virtual_environment_vm" "vm" {
         content {
           ipv4 {
             address = nic.value.address
+            gateway = nic.value.gateway
           }
         }
       }

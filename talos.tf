@@ -101,13 +101,12 @@ module "talos_mgmt" {
   config_contract    = "v1.14"
   kubernetes_version = "v1.36.7"
 
-  # Matches the VM ID (knowledge/networking/lan.md). Talos gets it by DHCP: reserve it for the MAC in UniFi first.
-  ip          = "10.10.10.120"
-  mac_address = "BC:24:11:77:A5:0C"
+  # Static, from the low (static) range of Cluster Public (knowledge/networking/lan.md).
+  ip      = "10.10.10.120"
+  network = { prefix_length = 24, gateway = "10.10.10.1" }
 
   vm = {
     name          = "talos-mgmt"
-    vm_id         = 120
     node_name     = local.template_node
     datastore_id  = local.shared_datastore
     image_store   = local.shared_fs
@@ -119,7 +118,6 @@ module "talos_mgmt" {
   }
 
   config_patches = [
-    file("talos/patches/global/cilium.yaml"),
     file("talos/patches/global/machine-kubelet.yaml"),
     file("talos/patches/global/machine-network.yaml"),
     file("talos/patches/controller/cluster.yaml"),

@@ -33,19 +33,21 @@ variable "config_patches" {
 }
 
 variable "ip" {
-  description = "The node's address. Talos gets it by DHCP, so reserve it for mac_address."
+  description = "The node's static address, set through Proxmox cloud-init (nocloud) so Talos has it before its first config."
   type        = string
 }
 
-variable "mac_address" {
-  type = string
+variable "network" {
+  type = object({
+    prefix_length = number
+    gateway       = string
+  })
 }
 
 variable "vm" {
   description = "The Proxmox VM: on a shared datastore, under Proxmox HA, so it can restart on any node."
   type = object({
     name          = string
-    vm_id         = number
     node_name     = string
     datastore_id  = string
     image_store   = string # file storage for the downloaded disk image
