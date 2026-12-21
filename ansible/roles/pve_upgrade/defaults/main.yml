@@ -3,3 +3,8 @@ pve_upgrade_ceph_clean_pg_state: '^active\+clean(\+(scrubbing|deep|snaptrim|snap
 
 # How long to wait for all placement groups to be active+clean after a reboot (retries of 10 s).
 pve_upgrade_ceph_retries: 90
+
+# The node's name in the Proxmox cluster, which HA maintenance mode takes.
+pve_upgrade_ha_node: "{{ ansible_facts['hostname'] }}"
+# How long to wait for HA to migrate resources off the node, or back to it (retries of 10 s).
+pve_upgrade_ha_retries: 90

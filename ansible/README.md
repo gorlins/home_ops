@@ -35,7 +35,7 @@ ansible-playbook ansible/playbooks/site.yml --limit omv      # one host
 | `playbooks/ceph.yml` | Ceph extras on the Proxmox nodes (`pve_ceph`): the dashboard and RGW. Run after `proxmox.yml`, which sets up nginx |
 | `playbooks/hosts.yml` | Hosts outside any cluster or layer, one play per host or host group: base setup on every Debian/Ubuntu VM (`qemu_vm`, `common`), Nextcloud AIO's Caddy, and the OpenMediaVault NAS (`cephfs_client`, `omv`, `backrest`, on `omv`) |
 | `playbooks/komodo.yml` | Komodo as one layer across its VMs: Core on `komodo`, Periphery as a systemd service on `komodo_agents` (VMs tagged `komodo-agent`, plus `omv`), Traefik's files (`traefik`) and Docker (`docker`, `docker_data_disk` on VMs tagged `docker-data`) on all of them. On `omv`, OMV installs Docker and the `docker` role only checks it (`docker_install: false`) |
-| `playbooks/update_all.yml` | `apt full-upgrade` one host at a time, rebooting where needed. Proxmox nodes go first (`pve_upgrade`) and wait for Ceph. Not in `site.yml`: it reboots hosts, so run it on purpose |
+| `playbooks/update_all.yml` | `apt full-upgrade` one host at a time, rebooting where needed. Proxmox nodes go first (`pve_upgrade`): each moves its HA VMs away in HA maintenance mode and waits for Ceph. Not in `site.yml`: it reboots hosts, so run it on purpose |
 | `playbooks/k3s/` | The k3s cluster |
 
 No host gets a role twice. Roles don't pull in other roles through `meta/main.yml` dependencies, except `partition`, which a role calls once per disk;

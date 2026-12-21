@@ -3,8 +3,10 @@ type: Platform Component
 title: Proxmox
 description: The Proxmox VE cluster, its Ceph storage, and the Terraform-built VM templates.
 tags: [proxmox, ceph, terraform, iac]
-generated: { by: "process:claude-code", at: "2026-12-11T02:55:00Z" }
-verified: { by: "human:gorlins", at: "2026-11-30T03:42:24Z" }
+generated: { by: "process:claude-code", at: "2026-12-21T12:58:47Z" }
+verified:
+  - { by: "human:gorlins", at: "2026-12-21T13:15:50Z", x-home-ops-via: pr }
+  - { by: "human:gorlins", at: "2026-11-30T03:42:24Z" }
 sources:
   - id: proxmox-tf
     resource: ../../proxmox.tf
@@ -42,6 +44,9 @@ sources:
   Ansible's one Proxmox API token (`ansible/README.md`). The owner wants Proxmox configured with `community.proxmox`
   modules, not raw `pvenode` commands; where no module exists, the steps are documented instead.
 - The cluster VMs use the `cluster` bridge.
+- Datacenter options (`datacenter.cfg`) are in [`proxmox.tf`](../../proxmox.tf) (`proxmox_cluster_options`), with the HA rules.
+  The HA `shutdown_policy` is `migrate`, so a node that reboots or shuts down live-migrates its HA VMs away first
+  ([Proxmox node reboots live-migrate HA VMs](../decisions/2026-12-21-node-reboots-migrate-ha-vms.md)).
 - Templates are defined in [`proxmox.tf`](../../proxmox.tf): Ubuntu 20/22/24/26 LTS, Debian 12/13, openSUSE MicroOS.
   A cloud-init vendor snippet installs `qemu-guest-agent`.
 - [`coreos.tf`](../../coreos.tf) can build a Fedora CoreOS image and a test VM, configured from a Butane template in
@@ -54,6 +59,8 @@ sources:
 - Terraform state lives in HCP Terraform (org `soybagel`, workspace `local`). Secrets come from SOPS (see [Secrets](../gitops/secrets.md)).
 
 # Decisions
+
+- [Proxmox node reboots live-migrate HA VMs](../decisions/2026-12-21-node-reboots-migrate-ha-vms.md) (2026-12-21)
 
 ## Float a keepalived VIP across the Proxmox nodes for the web UIs
 

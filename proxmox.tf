@@ -333,6 +333,21 @@ resource "proxmox_harule" "racks_v3" {
   strict = true
 }
 
+# Datacenter options (datacenter.cfg). The resource owns the whole file: an option set in the UI but not here shows up
+# in the plan as one to remove, so copy it here instead.
+resource "proxmox_cluster_options" "options" {
+  # On a node reboot or shutdown, live-migrate its HA resources away (as HA maintenance mode does) instead of the
+  # default 'conditional', which stops them on a reboot and starts them again once the node is back. The Ansible
+  # update_all playbook also uses maintenance mode explicitly; this covers reboots made any other way.
+  ha_shutdown_policy = "migrate"
+}
+
+# TODO: remove once the options above are applied; the datacenter options always exist, so Terraform must adopt them.
+import {
+  to = proxmox_cluster_options.options
+  id = "cluster"
+}
+
 resource "proxmox_download_file" "talos_img" {
   datastore_id = local.shared_fs
   content_type = "import"

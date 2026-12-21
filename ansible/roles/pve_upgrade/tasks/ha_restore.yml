@@ -1,0 +1,17 @@
+# Take the node out of HA maintenance mode once it is back and Ceph has recovered. HA then moves the resources it
+# moved off back to this node (upstream default); wait for that, so the next node's drain doesn't overlap it.
+# TODO: use a community.proxmox module once one exists (see ha_drain.yml).
+- name: Disable HA maintenance mode
+  ansible.builtin.command: ha-manager crm-command node-maintenance disable {{ pve_upgrade_ha_node }}
+  register: pve_upgrade_ha_disable
+  # pmxcfs may not be writable for a moment after the reboot.
+  until: pve_upgrade_ha_disable.rc == 0
+  retries: 30
+  delay: 10
+  changed_when: true
+
+- name: Wait for HA to bring the node back
+  ansible.builtin.include_tasks: ha_status.yml
+  vars:
+    pve_upgrade_ha_wait_name: Wait for the node to be online in HA with no migrations still running
+    pve_upgrade_ha_node_state: online
