@@ -1,6 +1,10 @@
 # Directory Update Log
 
 ## 2026-12-21
+* **Verification**: The owner signed off on PR 416 again (review, 2026-12-21T15:34:42Z), with the decision adopted: `open-questions`, `storage/storage-classes`, [Ceph for critical data, Longhorn for cluster-local data](decisions/2026-12-21-storage-split-ceph-critical-longhorn-local.md).
+* **Decision**: [Ceph for critical data, Longhorn for cluster-local data](decisions/2026-12-21-storage-split-ceph-critical-longhorn-local.md) is decided: the owner adopted all six per-workload choices as proposed; the storage-split open question is closed.
+* **Verification**: The owner signed off on PR 416 (review, 2026-12-21T15:27:00Z), as a draft: `open-questions`, `storage/storage-classes`, [Proposed: Ceph for critical data, Longhorn for cluster-local data](decisions/2026-12-21-storage-split-ceph-critical-longhorn-local.md).
+* **Decision**: [Proposed: Ceph for critical data, Longhorn for cluster-local data](decisions/2026-12-21-storage-split-ceph-critical-longhorn-local.md) (draft): the owner's storage split, with open choices per workload; replaces the "cohesive storage plan" open question. Notes that Gitea's repositories have no off-site copy today (`storage/storage-classes`).
 * **Update**: `AGENTS.md` asks for one concept per line (semantic line breaks) in docs and comments,
   so a change to one idea shows in a diff as that line only.
 * **Verification**: The owner signed off on PR 414 (review, 2026-12-21T13:15:50Z): `hardware/ansible`, `hardware/proxmox`, [Proxmox node reboots live-migrate HA VMs](decisions/2026-12-21-node-reboots-migrate-ha-vms.md).

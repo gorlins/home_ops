@@ -29,6 +29,7 @@ How to add one: [Recording decisions](../okf/decision-records.md).
 
 # Storage
 
+* [Ceph for critical data, Longhorn for cluster-local data](2026-12-21-storage-split-ceph-critical-longhorn-local.md) - Kubernetes uses Proxmox Ceph only for critical or large data (Immich, on a CephFS subvolume); Longhorn on each worker's NVMe and bare-metal disks is the default class; Gitea's repos back up to B2 through Longhorn; databases stay on local-path; everything not rebuildable has one off-site copy.
 * [Longhorn backs up only volumes that opt in](2026-12-14-longhorn-backups-opt-in.md) - Only Longhorn volumes labelled into the backup recurring-job group go to B2; the monthly system backup keeps Longhorn's resources but no volume data; local snapshots still cover every volume.
 * [One CephFS file system, and Proxmox keeps its defaults](2026-12-11-one-cephfs-proxmox-keeps-defaults.md) - Keep the single Proxmox-made CephFS with Proxmox's storage at its root; everything else goes under /volumes; no dedicated file system for Proxmox.
 * [Every CephFS mount is a subvolume, grouped by data type](2026-12-11-cephfs-mounts-are-subvolumes-grouped-by-data-type.md) - Each non-Proxmox CephFS mount is one subvolume; groups are kinds of data (share, apps, csi), not consumers; access is granted per subvolume.

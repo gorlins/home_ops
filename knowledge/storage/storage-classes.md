@@ -3,10 +3,10 @@ type: Platform Component
 title: Storage classes
 description: The storage classes on the Talos cluster (ceph-rbd from Proxmox Ceph, Longhorn, local-path), the principles for choosing between them, and the known gaps.
 tags: [storage, ceph, rook, longhorn]
-generated: { by: "process:claude-code", at: "2026-12-14T22:40:00Z" }
+generated: { by: "process:claude-code", at: "2026-12-21T15:33:00Z" }
 verified:
-  - { by: "human:gorlins", at: "2026-12-14T22:41:48Z", x-home-ops-via: pr }
-  - { by: "human:gorlins", at: "2026-12-12T05:33:56Z", x-home-ops-via: pr }
+  - { by: "human:gorlins", at: "2026-12-21T15:34:42Z", x-home-ops-via: pr }
+  - { by: "human:gorlins", at: "2026-12-21T15:27:00Z", x-home-ops-via: pr }
 sources:
   - id: rook-ceph-pve
     resource: ../../kubernetes/apps/rook-ceph-pve/rook-ceph-pve/helmrelease.yaml
@@ -34,6 +34,9 @@ sources:
   important file storage (Paperless, Nextcloud, the NAS shares), especially large data; how it's divided is in [CephFS layout](cephfs.md).
 - **Apps that replicate themselves get plain local disk.**
 
+Which workload goes where on `prod`, and how each gets an off-site copy, is in
+[Ceph for critical data, Longhorn for cluster-local data](../decisions/2026-12-21-storage-split-ceph-critical-longhorn-local.md).
+
 # Current state
 
 | Class | Backend | Use for | Examples |
@@ -56,14 +59,16 @@ To move a PVC between classes, use `korb` (see [`NOTES.md`](../../NOTES.md)).
 
 ## Known gaps
 
-- **Longhorn has no bitrot protection** of the kind Ceph's scrubbing gives. That makes me less comfortable trusting it with important data.
+- **Longhorn's bitrot protection is weaker than Ceph's.** `snapshotDataIntegrity: enabled` hashes snapshots and rebuilds a
+  corrupt replica, but data written since the last snapshot isn't checked, and nothing matches Ceph's deep scrub. That makes me
+  less comfortable trusting it with important data.
 - **A Longhorn volume can't be bigger than one disk.** Ceph can spread a volume across disks.
 - **Proxmox-managed Ceph is awkward**: it doesn't work well with the Ceph dashboard, and Proxmox has no tooling for S3 (RGW).
   The `pve_ceph` Ansible role sets RGW up itself (see [Proxmox](../hardware/proxmox.md)).
-- There is **no cohesive storage plan** yet. See [open questions](../open-questions.md).
 
 # Decisions
 
+- [Ceph for critical data, Longhorn for cluster-local data](../decisions/2026-12-21-storage-split-ceph-critical-longhorn-local.md) (2026-12-21)
 - [Longhorn backs up only volumes that opt in](../decisions/2026-12-14-longhorn-backups-opt-in.md) (2026-12-14)
 
 ## Use the hypervisor's Ceph instead of running Ceph in the cluster
