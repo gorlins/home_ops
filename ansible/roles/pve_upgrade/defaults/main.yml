@@ -1,3 +1,6 @@
+# PG states counted as recovered: active+clean, optionally while a scrub or snapshot trim runs.
+pve_upgrade_ceph_clean_pg_state: '^active\+clean(\+(scrubbing|deep|snaptrim|snaptrim_wait))*$'
+
 # How long to wait for all placement groups to be active+clean after a reboot (retries of 10 s).
 pve_upgrade_ceph_retries: 90
 
