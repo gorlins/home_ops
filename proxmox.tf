@@ -342,12 +342,6 @@ resource "proxmox_cluster_options" "options" {
   ha_shutdown_policy = "migrate"
 }
 
-# TODO: remove once the options above are applied; the datacenter options always exist, so Terraform must adopt them.
-import {
-  to = proxmox_cluster_options.options
-  id = "cluster"
-}
-
 resource "proxmox_download_file" "talos_img" {
   datastore_id = local.shared_fs
   content_type = "import"
