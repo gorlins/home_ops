@@ -3,7 +3,7 @@ type: Inventory
 title: External services
 description: Third-party services the homelab depends on, and what each one is used for.
 tags: [inventory, cloud]
-generated: { by: "process:claude-code", at: "2026-12-20T14:54:06Z" }
+generated: { by: "process:claude-code", at: "2026-12-21T11:35:25Z" }
 verified:
   - { by: "human:gorlins", at: "2026-12-20T19:37:36Z", x-home-ops-via: pr }
   - { by: "human:gorlins", at: "2026-12-12T05:33:56Z", x-home-ops-via: pr }
@@ -21,8 +21,7 @@ sources:
 | Service | Used for | If it disappears |
 |---------|----------|------------------|
 | Cloudflare | DNS for `${SECRET_DOMAIN}`, the tunnel for public ingress, DNS-01 certificate challenges | Public access and certificate renewals stop. LAN access keeps working until certificates expire |
-| Backblaze B2 (`us-west-000`) | Off-site backups: CloudNativePG (`/cnpg`), Longhorn (`/longhorn`) | No off-site copy. The running system is unaffected |
-| HCP Terraform (org `soybagel`) | Terraform state for the Proxmox templates | Terraform can't plan or apply |
+| Backblaze B2 (`us-west-000`) | Off-site backups: CloudNativePG (`/cnpg`), Longhorn (`/longhorn`), encrypted Terraform state copies ([Terraform state](terraform-state.md)) | No off-site copy. The running system is unaffected |
 | AWS (SSM Parameter Store, IAM) | Credentials that work from the internet, read by External Secrets ([Secrets](../gitops/secrets.md)); IAM in `aws.tf` | Existing Kubernetes Secrets keep working; new or changed ones, and a cluster rebuild, wait |
 | Ubiquiti cloud (UniFi Teleport) | Remote access for the admin laptop ([Remote access](../networking/remote-access.md)) | No remote access. The LAN is unaffected |
 | GitHub | This repo, the Flux source, Renovate, CI | Flux stops getting changes. The clusters keep running their last state |

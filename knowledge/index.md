@@ -21,7 +21,8 @@ description: How this homelab is built and why. Covers hardware, clusters, GitOp
 * [Nodes](hardware/nodes.md) - Every machine in both clusters, with IPs, roles and disks
 * [Proxmox](hardware/proxmox.md) - Hypervisor cluster, its Ceph storage, and the Terraform-built VM templates
 * [Ansible](hardware/ansible.md) - How non-Talos hosts are configured, and the static + Proxmox-tag inventory
-* [External services](hardware/external-services.md) - Cloudflare, Backblaze B2, HCP Terraform, GitHub
+* [Terraform state](hardware/terraform-state.md) - State in a versioned Ceph RGW bucket, encrypted off-site copy on B2, and how to restore it
+* [External services](hardware/external-services.md) - Cloudflare, Backblaze B2, AWS, GitHub
 
 # Clusters
 

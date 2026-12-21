@@ -16,6 +16,7 @@ kubeconfig
 talosconfig
 # Misc.
 .private/
+.mise.local.toml
 .task/
 .venv/
 .DS_Store

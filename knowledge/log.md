@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-12-21
+* **Decision**: [Terraform state in Ceph RGW, with an encrypted off-site copy](decisions/2026-12-21-terraform-state-in-ceph-rgw.md): the `s3` backend replaces HCP Terraform; `task terraform:apply` saves a SOPS-encrypted copy locally and to B2. New [Terraform state](hardware/terraform-state.md) concept with setup, migration and restore steps.
 * **Verification**: The owner signed off on PR 356 (review, 2026-12-21T03:34:08Z), as a draft: `clusters/k3s-cluster`, `clusters/talos-cluster`, `hardware/nodes`, `open-questions`, [Proposed: Talos clusters managed by Omni from a small management cluster](decisions/2026-12-13-kubernetes-platform-and-hardware.md).
 
 ## 2026-12-20

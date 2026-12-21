@@ -21,6 +21,10 @@ How to add one: [Recording decisions](../okf/decision-records.md).
 * [Komodo follows git by polling](2026-12-19-komodo-gitops-by-polling.md) - stacks/komodo.toml declares Stacks and a 5-minute Procedure that applies it and redeploys changed Stacks; no webhooks, Komodo is LAN-only.
 * [Ansible deploys Traefik on the Komodo host](2026-12-19-ansible-deploys-traefik-on-the-komodo-host.md) - On the komodo host the traefik role runs the stack itself, since Komodo's UI is behind that Traefik; other hosts keep the Komodo Stack.
 
+# Terraform
+
+* [Terraform state in Ceph RGW, with an encrypted off-site copy](2026-12-21-terraform-state-in-ceph-rgw.md) - State moves off HCP Terraform to a versioned Ceph RGW bucket (s3 backend, use_lockfile); after every apply a SOPS-encrypted copy goes to .private/ and a write-only B2 bucket.
+
 # Security
 
 * [Credentials that work from the internet live in AWS SSM Parameter Store](2026-12-12-internet-credentials-in-aws-parameter-store.md) - External Secrets reads every credential that works from the internet (Authentik's key too) from AWS SSM Parameter Store; its IAM key is loaded by hand.
