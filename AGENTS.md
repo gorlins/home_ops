@@ -25,6 +25,12 @@ Where documentation goes:
   Don't restate config (e.g. which roles a host runs, beside the play that assigns them) or compile lists of things
   defined elsewhere (every stack, every role that reads a store): they go stale and turn each change into edits in
   several files. Each concept is documented once, in its one obvious place; elsewhere, link to it.
+- **One concept per line.** In Markdown and in comments, put each idea that might change on its own line
+  (semantic line breaks), rather than filling or wrapping a paragraph by width.
+  A later edit to one idea then shows in a diff as a change to that line only,
+  not to the unrelated text that happened to share it.
+  Markdown renders consecutive lines as one paragraph, so the output looks the same.
+  Write new and edited text this way; don't reflow existing text just to apply it.
 - **Mark workarounds as temporary.** A workaround for an upstream bug or missing feature gets a `TODO:` comment
   at the code that says what it works around, links the upstream issue or source if there is one, and says
   when it can be removed (e.g. `# TODO: remove once <project> fixes <bug> (<link>)`).
