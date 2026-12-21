@@ -6,7 +6,7 @@ tags: [decision, ansible]
 status: stable
 x-home-ops-decided: 2026-12-21
 x-home-ops-confidence: confirmed
-generated: { by: "process:claude-code", at: "2026-12-21T11:36:57Z" }
+generated: { by: "process:claude-code", at: "2026-12-21T11:37:43Z" }
 sources:
   - id: topic
     resource: ../hardware/ansible.md
@@ -43,9 +43,10 @@ duplicated, whether through dependencies or by a host being given a role in more
 
 Option 1 (the owner, in review of PR 409). It keeps [playbooks by host or host group](2026-12-18-playbooks-per-host-or-host-group.md)
 and its cluster exception: `proxmox.yml` and `ceph.yml` still run on their own, and `site.yml` only imports them in order,
-then `vms.yml`, then `komodo.yml`. Komodo spans its VMs much like a cluster, so it stays one playbook managed as a
+then `hosts.yml`, then `komodo.yml`. `vms.yml` is renamed `hosts.yml` (the owner, in review): it holds hosts that aren't
+part of a cluster or layer. Komodo spans its VMs much like a cluster, so it stays one playbook managed as a
 layer, the way the cluster exception treats Proxmox and Ceph: Core on `komodo`, the agents, and `omv`'s Periphery,
-each host in exactly one of its plays, each listing Docker and Traefik's files where they come from Ansible. `vms.yml`
+each host in exactly one of its plays, each listing Docker and Traefik's files where they come from Ansible. `hosts.yml`
 runs first so that on `omv` the `omv` role frees ports 80 and 443 before Traefik takes them. `update_all.yml` stays out
 of `site.yml`: it reboots hosts, an operation rather than configuration. The k3s playbooks are left alone.
 
@@ -57,7 +58,7 @@ the role.
 # Consequences
 
 - Good: `ansible-playbook ansible/playbooks/site.yml` converges every host; `--limit` narrows it to one.
-- Good: a host's roles are all visible in the plays that name it, in `vms.yml` and `komodo.yml`.
+- Good: a host's roles are all visible in the plays that name it, in `hosts.yml` and `komodo.yml`.
 - Bad: a role shared by disjoint groups is still listed in each of their plays, and the patterns must keep excluding
   each other (`komodo_agents:!komodo:!omv`) as hosts are added.
 - `komodo_periphery_install_docker` is gone: a play either lists `docker`, or the host brings its own Docker (`omv`), and

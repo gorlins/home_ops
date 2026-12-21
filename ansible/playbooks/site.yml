@@ -13,8 +13,8 @@
 - name: Ceph on the Proxmox nodes
   ansible.builtin.import_playbook: ceph.yml
 
-- name: Proxmox VMs
-  ansible.builtin.import_playbook: vms.yml
+- name: Hosts outside any cluster or layer
+  ansible.builtin.import_playbook: hosts.yml
 
 - name: Komodo, its Docker hosts and Traefik
   ansible.builtin.import_playbook: komodo.yml

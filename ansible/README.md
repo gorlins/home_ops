@@ -30,10 +30,10 @@ ansible-playbook ansible/playbooks/site.yml --limit omv      # one host
 
 | Playbook | What |
 |----------|------|
-| `playbooks/site.yml` | Everything: `proxmox.yml`, `ceph.yml`, `vms.yml`, then `komodo.yml` |
+| `playbooks/site.yml` | Everything: `proxmox.yml`, `ceph.yml`, `hosts.yml`, then `komodo.yml` |
 | `playbooks/proxmox.yml` | Proxmox nodes (`pve`) and the backup server (`pbs`) |
 | `playbooks/ceph.yml` | Ceph extras on the Proxmox nodes (`pve_ceph`): the dashboard and RGW. Run after `proxmox.yml`, which sets up nginx |
-| `playbooks/vms.yml` | The VMs: base setup on every Debian/Ubuntu VM (`qemu_vm`, `common`), Nextcloud AIO's Caddy, and the OpenMediaVault NAS (`cephfs_client`, `omv`, `backrest`, on `omv`) |
+| `playbooks/hosts.yml` | Hosts outside any cluster or layer, one play per host or host group: base setup on every Debian/Ubuntu VM (`qemu_vm`, `common`), Nextcloud AIO's Caddy, and the OpenMediaVault NAS (`cephfs_client`, `omv`, `backrest`, on `omv`) |
 | `playbooks/komodo.yml` | Komodo as one layer across its VMs: Core on `komodo`, Periphery as a systemd service on `komodo_agents` (VMs tagged `komodo-agent`, plus `omv`), Traefik's files (`traefik`) on all of them, and Docker (`docker`, `docker_data_disk` on VMs tagged `docker-data`) except on `omv`, whose Docker comes from OMV |
 | `playbooks/update_all.yml` | `apt full-upgrade` one host at a time, rebooting where needed. Proxmox nodes go first (`pve_upgrade`) and wait for Ceph. Not in `site.yml`: it reboots hosts, so run it on purpose |
 | `playbooks/k3s/` | The k3s cluster |
@@ -103,7 +103,7 @@ does, for the Cloudflare DNS token.
 
 ## OpenMediaVault and HTTPS
 
-The NAS (`omv`, named in `vms.yml` and `komodo.yml`) serves its web UIs through the host's Traefik (`stacks/traefik`, deployed by
+The NAS (`omv`, named in `hosts.yml` and `komodo.yml`) serves its web UIs through the host's Traefik (`stacks/traefik`, deployed by
 Komodo), which holds a wildcard certificate. `roles/omv` moves OMV's own UI to plain HTTP on port 8000 behind it, and
 `roles/traefik` writes the per-host files: the Cloudflare token and the routes to OMV and its plugins
 ([why](../knowledge/decisions/2026-12-18-traefik-on-each-docker-host.md)). The earlier certbot role and its hook into
@@ -111,7 +111,7 @@ OMV's certificates were removed; `roles/omv` cleans their leftovers off the host
 
 ## CephFS mounts
 
-`roles/cephfs_client` mounts CephFS from the Proxmox Ceph cluster on VMs tagged `cephfs-client` (`vms.yml`).
+`roles/cephfs_client` mounts CephFS from the Proxmox Ceph cluster on VMs tagged `cephfs-client` (`hosts.yml`).
 Each host mounts as its own cephx user, `client.<hostname>`, unless its vars set `cephfs_client_user`; `client.admin` is refused.
 The key is read from the cluster on every run (`ceph auth print-key`, on the first Proxmox node), so it is never in git.
 Create the user once on a Proxmox node before the first run. These are the caps `ceph fs authorize cephfs client.omv / rw`

@@ -1,7 +1,7 @@
 # Komodo, managed as one layer across its VMs, like a cluster: Core on komodo, Periphery on every host in
 # komodo_agents (VMs tagged komodo-agent, plus omv), with Docker and Traefik's per-host files on each.
 #   ansible-playbook ansible/playbooks/komodo.yml [--limit <vm>]
-# Part of site.yml, after vms.yml (on omv, the omv role frees ports 80 and 443 before Traefik takes them).
+# Part of site.yml, after hosts.yml (on omv, the omv role frees ports 80 and 443 before Traefik takes them).
 # Tag any other Docker VM komodo-agent in Proxmox (proxmox.tf) to add Periphery; a VM Terraform doesn't build is named
 # under komodo_agents in inventory/00-static.yml instead.
 # Secrets come from SOPS: host_vars/komodo.sops.yaml for Core, group_vars/komodo_agents.sops.yaml for the agents'
