@@ -8,20 +8,26 @@
     group: docker
 
 # Secrets come from SOPS (inventory/host_vars/komodo.sops.yaml, infra key), so a rebuilt VM gets the same ones and
-# Core can still open the Mongo database on Docker's data disk. See defaults/main.yml for the variables.
+# Core can still open the Mongo database on Docker's data disk. The webhook secret comes from Parameter Store instead.
+# See defaults/main.yml for the variables.
 - name: Check that the secrets are set
   ansible.builtin.assert:
     that:
       - komodo_database_password | length > 0
       - komodo_jwt_secret | length > 0
-      - komodo_webhook_secret | length > 0
     fail_msg: >-
-      Set komodo_database_password, komodo_jwt_secret and komodo_webhook_secret in
+      Set komodo_database_password and komodo_jwt_secret in
       ansible/inventory/host_vars/{{ inventory_hostname }}.sops.yaml (ansible/README.md, "Komodo secrets").
     quiet: true
 
 - name: Write the secrets
   become: true
+  vars:
+    komodo_webhook_secret: >-
+      {{ lookup('ansible.builtin.pipe',
+                'aws ssm get-parameter --with-decryption --output text --query Parameter.Value'
+                ~ ' --region ' ~ (komodo_aws_region | quote)
+                ~ ' --name ' ~ (komodo_webhook_secret_parameter | quote)) }}
   ansible.builtin.template:
     src: secrets.env
     dest: /etc/komodo/secrets.env

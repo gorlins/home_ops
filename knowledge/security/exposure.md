@@ -4,7 +4,7 @@ title: External exposure and threat model
 description: What may be reachable from the internet, the LAN and the management plane, the principles for each, and the design-level hardening plan.
 tags: [security, exposure, threat-model, cloudflare, network]
 status: draft
-generated: { by: "process:claude-code", at: "2026-12-20T14:54:06Z" }
+generated: { by: "process:claude-code", at: "2026-12-21T15:25:37Z" }
 verified:
   - { by: "human:gorlins", at: "2026-12-20T19:37:36Z", x-home-ops-via: pr }
   - { by: "human:gorlins", at: "2026-12-12T05:33:56Z", x-home-ops-via: pr }
@@ -70,7 +70,7 @@ Compose stacks' tunnel):
 |-------|-------------------|
 | Talos cluster | The cluster tunnel forwards `*.${SECRET_DOMAIN}` to **`envoy-external` only**, with a catch-all 404 ([config](../../kubernetes/apps/network/cloudflare-tunnel/helmrelease.yaml)). An app is public only if its `HTTPRoute` attaches to `envoy-external`. The public apps are listed in [Ingress and DNS](../networking/ingress-and-dns.md). The Flux webhook is one of them; it checks GitHub's HMAC signature, and a forged call can only trigger a reconcile |
 | k3s cluster | No tunnel; nothing is public |
-| Compose stacks | Their own tunnel ([`stacks/cloudflared`](../../stacks/cloudflared/docker-compose.yml)), whose routes are not yet in git (finding 5). See [Compose stacks](../apps/compose-stacks.md) |
+| Compose stacks | Their own tunnel ([`stacks/cloudflared`](../../stacks/cloudflared/docker-compose.yml)), whose routes are not yet in git (finding 5). See [Compose stacks](../apps/compose-stacks.md). Komodo's webhook is one of its routes: Traefik on the komodo host serves its host name for the `gitops` Procedure's listener path only ([decision](../decisions/2026-12-21-komodo-gitops-by-webhook.md)); it checks GitHub's HMAC signature, and a forged call can only run that Procedure |
 
 Properties that hold for the Talos cluster, checked in config:
 
@@ -145,7 +145,7 @@ The owner's own access to internal apps and the management plane goes over UniFi
 Cloudflare's tunnel already avoids open ports. Adding **Cloudflare Access** with social login (Google/GitHub) means
 an unauthenticated request never reaches the origin. Access is free for up to 50 users.
 
-**Exceptions:** The Flux webhook can't log in. It stays HMAC-protected, with an Access bypass for that one hostname.
+**Exceptions:** The Flux and Komodo webhooks can't log in. They stay HMAC-protected, with an Access bypass for those host names.
 Mobile and API clients (the Immich app) need service tokens or a bypass, to verify.
 
 **Trade-offs:** More dependence on Cloudflare, and a second login for family members unless the app trusts Cloudflare's identity.

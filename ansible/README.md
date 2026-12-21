@@ -137,14 +137,15 @@ so on trixie the role installs it from Proxmox's `ceph-tentacle` repository, and
 ## Komodo secrets
 
 Core's secrets live in `inventory/host_vars/komodo.sops.yaml`. The agents' privileged onboarding key lives in
-`inventory/group_vars/komodo_agents.sops.yaml`. Both use the infra key. The variables are listed in each role's
-`defaults/main.yml`. Nothing under `/etc/komodo` is generated on the host, so a rebuilt VM gets the same files.
+`inventory/group_vars/komodo_agents.sops.yaml`. Both use the infra key. The webhook secret, which works from the
+internet, is read from Parameter Store instead (setup in [`stacks/README.md`](../stacks/README.md)). The variables are
+listed in each role's `defaults/main.yml`. Nothing under `/etc/komodo` is generated on the host, so a rebuilt VM gets the same files.
 
 To carry over an existing Core's secrets, which Mongo needs (they're in `/etc/komodo/compose.env` before this role
 first runs, and in `secrets.env` after):
 
 ```bash
-ssh komodo "sudo grep -hE '^KOMODO_(DATABASE_PASSWORD|INIT_ADMIN_PASSWORD|JWT_SECRET|WEBHOOK_SECRET|AWS_[A-Z_]+)=.' \
+ssh komodo "sudo grep -hE '^KOMODO_(DATABASE_PASSWORD|INIT_ADMIN_PASSWORD|JWT_SECRET|AWS_[A-Z_]+)=.' \
     /etc/komodo/compose.env /etc/komodo/secrets.env 2>/dev/null" \
   | awk '{ i = index($0, "="); printf "%s: '\''%s'\''\n", tolower(substr($0, 1, i - 1)), substr($0, i + 1) }' \
   | sops encrypt --filename-override ansible/inventory/host_vars/komodo.sops.yaml --input-type yaml --output-type yaml \

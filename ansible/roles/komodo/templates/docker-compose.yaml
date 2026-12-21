@@ -60,6 +60,14 @@ services:
       - "traefik.http.services.komodo.loadbalancer.server.port=9120"
       - "traefik.http.routers.komodo.service=komodo"
       - "traefik.http.routers.komodo.tls.certresolver=leresolver"
+      # GitHub's push webhook, the only part of Komodo the Compose stacks' Cloudflare tunnel reaches
+      # (knowledge/decisions/2026-12-21-komodo-gitops-by-webhook.md). Only the `gitops` Procedure's listener: any other
+      # path on this host name, the UI and API included, gets Traefik's 404. Requests are signed with
+      # KOMODO_WEBHOOK_SECRET, and a valid one can only run that Procedure, which applies what is on `main`.
+      - "traefik.http.routers.komodo-webhook.rule=Host(`komodo-webhook.{{ home_domain }}`) && Path(`/listener/github/procedure/gitops/main`) && Method(`POST`)"
+      - "traefik.http.routers.komodo-webhook.entrypoints=websecure"
+      - "traefik.http.routers.komodo-webhook.service=komodo"
+      - "traefik.http.routers.komodo-webhook.tls.certresolver=leresolver"
 
   ## Deploy Periphery container using this block,
   ## or deploy the Periphery binary with systemd using 

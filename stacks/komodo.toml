@@ -8,13 +8,17 @@ name = "home-ops"
 linked_repo = "home_ops"
 resource_path = ["stacks/komodo.toml"]
 
-# Komodo isn't reachable from the internet, so GitHub can't send webhooks: this polls instead.
+# Runs on every push to `main`: GitHub's webhook calls /listener/github/procedure/gitops/main, the one Komodo path
+# reachable from the internet (ansible/roles/komodo/templates/docker-compose.yaml; setup in stacks/README.md).
+# The hourly schedule catches pushes whose webhook was lost, e.g. while Komodo or the tunnel was down; GitHub doesn't
+# redeliver on its own (knowledge/decisions/2026-12-21-komodo-gitops-by-webhook.md).
+# Keep the name: the webhook URL and Traefik's route for it use it. Komodo's default `webhook_enabled = true` applies.
 [[procedure]]
 name = "gitops"
 [procedure.config]
-# Cron, not English: "Every 5 minutes" converts to `0/5`, which Komodo's cron parser rejects.
+# Cron, not English: Komodo's cron parser rejects some English forms ("Every 5 minutes" converts to `0/5`).
 schedule_format = "Cron"
-schedule = "0 */5 * * * *"  # second minute hour day month weekday
+schedule = "0 0 * * * *"  # second minute hour day month weekday
 schedule_timezone = "America/New_York"
 schedule_alert = false
 failure_alert = true

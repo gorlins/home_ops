@@ -3,7 +3,7 @@ type: Platform Component
 title: Ingress and DNS
 description: How traffic reaches apps. Envoy Gateway with internal and external Gateways, a Cloudflare tunnel, split DNS (UniFi records, then k8s-gateway as fallback), and cert-manager.
 tags: [network, ingress, dns, gateway-api]
-generated: { by: "process:claude-code", at: "2026-12-20T14:54:06Z" }
+generated: { by: "process:claude-code", at: "2026-12-21T15:25:37Z" }
 verified:
   - { by: "human:gorlins", at: "2026-12-20T19:37:36Z", x-home-ops-via: pr }
   - { by: "human:gorlins", at: "2026-12-13T05:48:02Z", x-home-ops-via: pr }
@@ -28,7 +28,8 @@ sources:
 | cert-manager | Wildcard certificate via Cloudflare DNS-01 |
 | Traefik | Still runs only for forward auth (Authentik middleware) and the Longhorn UI Ingress |
 
-Public today: Immich, Authentik, the Flux webhook. Everything else (Grafana, Gitea, Gatus, ...) is internal only.
+Public today: Immich, Authentik, the Flux webhook, and Komodo's webhook, through the Compose stacks' tunnel
+([decision](../decisions/2026-12-21-komodo-gitops-by-webhook.md)). Everything else (Grafana, Gitea, Gatus, ...) is internal only.
 
 The k3s cluster uses **Cilium's** Gateway API instead (see [k3s cluster](../clusters/k3s-cluster.md)).
 

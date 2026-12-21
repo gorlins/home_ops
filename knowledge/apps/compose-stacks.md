@@ -3,7 +3,7 @@ type: Application
 title: Compose stacks
 description: Services that run as Docker Compose stacks outside Kubernetes, deployed with Komodo, and why.
 tags: [docker, services]
-generated: { by: "process:claude-code", at: "2026-12-20T13:30:49Z" }
+generated: { by: "process:claude-code", at: "2026-12-21T15:25:37Z" }
 verified:
   - { by: "human:gorlins", at: "2026-12-20T13:36:38Z", x-home-ops-via: pr }
   - { by: "human:gorlins", at: "2026-12-19T14:09:11Z", x-home-ops-via: pr }
@@ -14,8 +14,10 @@ sources:
 
 # Current state
 
-The stacks live in [`stacks/`](../../stacks) and are deployed with **Komodo**, which follows `main` by polling
-([`stacks/komodo.toml`](../../stacks/komodo.toml), [decision](../decisions/2026-12-19-komodo-gitops-by-polling.md)).
+The stacks live in [`stacks/`](../../stacks) and are deployed with **Komodo**, which follows `main` through a GitHub
+push webhook, with an hourly run as fallback ([`stacks/komodo.toml`](../../stacks/komodo.toml),
+[decision](../decisions/2026-12-21-komodo-gitops-by-webhook.md)). The webhook's listener path is the only part of Komodo
+reachable from the internet, through the Compose stacks' tunnel.
 
 | Stack | Why it's outside Kubernetes | Future |
 |-------|-----------------------------|--------|

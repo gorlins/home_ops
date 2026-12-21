@@ -3,7 +3,7 @@ type: Platform Component
 title: Ansible
 description: How non-Talos hosts are configured with Ansible, and how the inventory combines static bare metal with Proxmox VMs discovered by tag.
 tags: [ansible, inventory, proxmox, iac]
-generated: { by: "process:claude-code", at: "2026-12-21T12:58:47Z" }
+generated: { by: "process:claude-code", at: "2026-12-21T15:25:37Z" }
 verified:
   - { by: "human:gorlins", at: "2026-12-21T13:15:50Z", x-home-ops-via: pr }
   - { by: "human:gorlins", at: "2026-12-21T11:55:47Z", x-home-ops-via: pr }
@@ -181,6 +181,9 @@ so a rebuilt agent re-registers its new key pair on its own.
 **Trade-offs:** Mongo keeps the password it was created with, so `komodo_database_password` must never change on its
 own. The JWT and webhook secrets would let anyone who reaches Komodo log in or trigger deploys; they are as safe as the
 infra key. A privileged onboarding key can replace any Server's key in Core.
+
+**Since 2026-12-21:** the webhook secret comes from Parameter Store instead, because GitHub's webhook reaches Komodo from
+the internet ([decision](../decisions/2026-12-21-komodo-gitops-by-webhook.md)). The other secrets stay in SOPS.
 
 **Previously:** Generated once on the host into `/etc/komodo/secrets.env` and never committed (2026-12-08), which meant
 copying that file by hand whenever the VM was rebuilt. Before that, all of Komodo's secrets were in plaintext in the
