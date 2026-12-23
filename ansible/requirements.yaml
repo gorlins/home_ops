@@ -2,7 +2,7 @@
 # Python: the Proxmox inventory needs `requests`; community.sops needs the sops binary (Brewfile).
 collections:
   - name: community.sops
-    version: 2.5.1
+    version: 2.5.2
   - name: community.proxmox
     version: 2.1.0
   - name: community.docker  # docker_compose_v2 in the komodo roles
