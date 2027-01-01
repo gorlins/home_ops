@@ -13,6 +13,16 @@
     enabled: true
     state: started
 
+# Deleted files only give their space back to the VM's storage (Ceph RBD, LVM-thin) once the guest trims them.
+# Ubuntu and OpenMediaVault turn this weekly timer on themselves; plain Debian may not.
+# It does nothing for a disk without discard=on in Proxmox, which the Terraform modules set by default.
+- name: Trim file systems weekly
+  become: true
+  ansible.builtin.systemd_service:
+    name: fstrim.timer
+    enabled: true
+    state: started
+
 - name: Keep SSH host keys when the cloud-init config changes
   become: true
   ansible.builtin.copy:
