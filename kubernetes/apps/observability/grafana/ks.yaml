@@ -17,7 +17,7 @@ spec:
     substitute:
       APP: *app
       # renovate: datasource=github-tags depName=ceph/ceph
-      CEPH_TAG: v20.2.5
+      CEPH_TAG: v20.2.6
   prune: true
   sourceRef:
     kind: GitRepository
